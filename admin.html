@@ -1739,6 +1739,7 @@
               address: ord.address || ord.city || ''
             },
             type: 'box',
+            contents: itemsSummary,
             description: itemsSummary,
             parts: [{ weight: calcOrderWeightKg(ord) }],
             deliveryType: 'address',
