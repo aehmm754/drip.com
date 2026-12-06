@@ -1646,7 +1646,8 @@
       let data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) {}
       if (!res.ok || !data || data.status === 'error' || data.error) {
-        throw new Error((data && (data.message || data.error)) || 'فشل الاتصال بخدمة بابل إكسبريس');
+        const errMsg = (data && (data.errorMessage || data.message || data.error || (Array.isArray(data.errors) ? data.errors.join(' - ') : ''))) || ('فشل الاتصال بخدمة بابل إكسبريس (' + res.status + ')');
+        throw new Error(errMsg);
       }
       return data;
     }
@@ -1727,8 +1728,10 @@
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'جارٍ الإرسال...'; }
       try {
         const codObj = calcBabelCodPayload(ord);
+        const itemsSummary = (ord.items || []).map(it => `${it.name} x${it.qty}`).join('، ') || 'منتجات متجر Drip';
         const payload = {
           delivery: {
+            reference: String(ord.id),
             receiver: {
               name: ord.customerName || 'زبون Drip',
               phone: phoneObj,
@@ -1736,6 +1739,7 @@
               address: ord.address || ord.city || ''
             },
             type: 'box',
+            description: itemsSummary,
             parts: [{ weight: calcOrderWeightKg(ord) }],
             deliveryType: 'address',
             payer: 'receiver',
