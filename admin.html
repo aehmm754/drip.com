@@ -601,13 +601,17 @@
           <input id="pImage" type="text" placeholder="أو الصق رابط صورة مباشرة..." oninput="const _u=safeMediaUrl(this.value,''); const _p=document.getElementById('pImgPreview'); if(_u){_p.src=_u;_p.classList.remove('hidden');}else{_p.classList.add('hidden');}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-xs outline-none" dir="ltr">
         </div>
         <div class="rounded-2xl border border-stone-200 bg-white p-3.5 space-y-2.5">
-          <div class="text-xs font-black text-stone-800">ألوان القطعة (اختياري)</div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-stone-800">ألوان القطعة ومخزون كل لون (اختياري)</span>
+            <span class="text-[11px] font-bold text-stone-400">يُحسب المخزون الكلي تلقائياً</span>
+          </div>
           <div class="flex items-center gap-2">
             <input id="pNewColorHex" type="color" value="#1c1917" class="w-10 h-10 rounded-xl border border-stone-200 p-1 bg-white cursor-pointer shrink-0">
-            <input id="pNewColorName" type="text" maxlength="40" placeholder="اسم اللون (مثال: أسود، أبيض، برونزي)" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs outline-none">
+            <input id="pNewColorName" type="text" maxlength="40" placeholder="اسم اللون (مثال: أسود)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 text-xs outline-none">
+            <input id="pNewColorStock" type="number" min="0" value="5" placeholder="الكمية" class="w-20 px-2.5 py-2 rounded-xl border border-stone-200 text-xs text-center outline-none" dir="ltr">
             <button type="button" onclick="addDraftProductColor()" class="px-3.5 py-2 rounded-xl brand-bg text-white text-xs font-extrabold shrink-0 hover:opacity-90 transition">إضافة</button>
           </div>
-          <div id="pColorsList" class="flex flex-wrap gap-1.5"></div>
+          <div id="pColorsList" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="rounded-2xl border border-stone-200 bg-white p-3.5 space-y-2.5">
@@ -1088,7 +1092,7 @@
           }
           const mappedOrders = data.orders.map(o => {
             const sh = shipMap[o.id] || {};
-            const isGov = Boolean(o.is_governorates || sh.is_governorates);
+            const isGov = Boolean(o.is_governorates || sh.is_governorates || (sh.shipping_status && String(sh.shipping_status).toLowerCase() === 'pending') || o.babel_neighbourhood_id != null || sh.neighbourhood_id != null);
             const nbId = o.babel_neighbourhood_id != null ? Number(o.babel_neighbourhood_id) : (sh.neighbourhood_id != null ? Number(sh.neighbourhood_id) : null);
             const shipCost = o.shipping_cost != null ? Number(o.shipping_cost) : (sh.shipping_cost != null ? Number(sh.shipping_cost) : null);
             const shipCurr = o.shipping_currency || sh.shipping_currency || 'SYP';
@@ -1568,7 +1572,7 @@
               ${o.notes ? `<div class="text-stone-500">ملاحظة: ${escapeHTML(o.notes)}</div>` : ''}
             </div>
 
-            ${o.isGovernorates ? renderBabelOrderPanel(o) : ''}
+            ${(o.isGovernorates || (o.shippingStatus && String(o.shippingStatus).toLowerCase() === 'pending') || o.awbNumber) ? renderBabelOrderPanel(o) : ''}
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
@@ -1647,6 +1651,21 @@
       return data;
     }
 
+    function copyBabelAwb(awb) {
+      const val = String(awb || '').trim();
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast('تم نسخ رقم التتبع: ' + val)).catch(() => showToast('تعذر نسخ رقم التتبع'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('تم نسخ رقم التتبع: ' + val); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
     function renderBabelOrderPanel(o) {
       const safeId = escapeHTML(o.id);
       const shipLabel = o.shippingCost != null
@@ -1666,19 +1685,21 @@
                 ${shipLabel ? `أجرة الشحن: ${escapeHTML(shipLabel)} — ` : ''}الوزن: ${calcOrderWeightKg(o)} كغ
               </div>
             </div>
-            <button type="button" data-id="${safeId}" onclick="sendOrderToBabel(this.dataset.id, this)" class="px-3.5 py-2 rounded-xl brand-bg brand-bg-hover text-white text-xs font-extrabold shadow-xs transition">إرسال لبابل إكسبريس</button>
+            <button type="button" data-id="${safeId}" onclick="sendOrderToBabel(this.dataset.id, this)" class="px-3.5 py-2 rounded-xl brand-bg brand-bg-hover text-white text-xs font-extrabold shadow-xs transition">إرسال إلى Babel Express</button>
           </div>
         `;
       }
+      const safeAwb = escapeHTML(o.awbNumber);
       return `
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-black text-emerald-800 flex items-center gap-1">
                 <i data-lucide="package-check" class="w-4 h-4"></i>
-                <span>بوليصة Babel Express:</span>
+                <span>رقم التتبع (AWB):</span>
               </span>
-              <span class="font-mono font-black text-stone-900 bg-white px-2 py-0.5 rounded-lg border border-emerald-200" dir="ltr">${escapeHTML(o.awbNumber)}</span>
+              <span class="font-mono font-black text-stone-900 bg-white px-2 py-0.5 rounded-lg border border-emerald-200 select-all" dir="ltr">${safeAwb}</span>
+              <button type="button" data-awb="${safeAwb}" onclick="copyBabelAwb(this.dataset.awb)" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 text-[11px] font-bold text-stone-700 hover:bg-stone-50 transition">نسخ</button>
             </div>
             <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">${escapeHTML(o.shippingStatus || 'تم إنشاء الشحنة')}</span>
           </div>
@@ -1723,16 +1744,20 @@
           }
         };
         const data = await callBabelProxyAdmin('/createShipment', payload, ord.id);
-        const awb = data.awb || data.awb_number || (data.shipment && data.shipment.awb) || '';
+        const awb = data.awb || data.awb_number || data.tracking_number || data.barcode || (data.shipment && (data.shipment.awb || data.shipment.tracking_number || data.shipment.barcode)) || '';
         if (!awb) throw new Error('تم الإرسال لكن لم يتم استلام رقم البوليصة');
         ord.awbNumber = String(awb);
         ord.shippingStatus = data.shipping_status || 'تم إنشاء الشحنة';
         ord.status = 'shipped';
+        const { enabled } = getSupaCreds();
+        if (enabled && adminToken) {
+          try { await supaRpc('admin_update_order_status', { p_token: adminToken, p_order_id: ord.id, p_status: 'shipped' }); } catch (e) {}
+        }
         try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
         renderOrders();
-        showToast('تم إنشاء الشحنة بنجاح برقم بوليصة: ' + ord.awbNumber);
+        showToast('تم إنشاء الشحنة بنجاح برقم تتبع: ' + ord.awbNumber);
       } catch (e) {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'إرسال لبابل إكسبريس'; }
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'إرسال إلى Babel Express'; }
         showToast(e.message || 'تعذر إنشاء الشحنة عبر بابل إكسبريس');
       }
     }
@@ -1947,6 +1972,13 @@
     ];
     let draftProductColors = [];
 
+    function syncTotalStockFromColors() {
+      if (!draftProductColors.length) return;
+      const sum = draftProductColors.reduce((acc, c) => acc + Math.max(0, Math.trunc(Number(c.stock) || 0)), 0);
+      const stockInp = document.getElementById('pStock');
+      if (stockInp) stockInp.value = sum;
+    }
+
     function renderDraftProductColors() {
       const box = document.getElementById('pColorsList');
       if (!box) return;
@@ -1955,19 +1987,23 @@
         return;
       }
       box.innerHTML = draftProductColors.map((c, idx) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-xs font-bold text-stone-800">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-100 border border-stone-200 text-xs font-bold text-stone-800">
           <span class="w-3.5 h-3.5 rounded-full border border-stone-300 shrink-0" style="background-color:${escapeHTML(c.hex || '#1c1917')};"></span>
           <span>${escapeHTML(c.name)}</span>
+          <input type="number" min="0" value="${Math.max(0, Math.trunc(Number(c.stock) || 0))}" onchange="updateDraftProductColorStock(${idx}, this.value)" class="w-14 px-1.5 py-0.5 rounded-lg border border-stone-300 bg-white text-[11px] text-center outline-none" dir="ltr">
           <button type="button" onclick="removeDraftProductColor(${idx})" class="text-stone-400 hover:text-red-600 font-black px-0.5">&times;</button>
-        </span>
+        </div>
       `).join('');
+      syncTotalStockFromColors();
     }
 
     function addDraftProductColor() {
       const nameEl = document.getElementById('pNewColorName');
       const hexEl = document.getElementById('pNewColorHex');
+      const stockEl = document.getElementById('pNewColorStock');
       const name = (nameEl.value || '').trim();
       const hex = (hexEl.value || '#1c1917').trim();
+      const colorStock = Math.max(0, Math.trunc(Number(stockEl ? stockEl.value : 5) || 0));
       if (!name) {
         showToast('يرجى كتابة اسم اللون أولاً');
         return;
@@ -1976,9 +2012,16 @@
         showToast('هذا اللون مضاف مسبقاً');
         return;
       }
-      draftProductColors.push({ name, hex: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#1c1917' });
+      draftProductColors.push({ name, hex: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#1c1917', stock: colorStock });
       nameEl.value = '';
+      if (stockEl) stockEl.value = 5;
       renderDraftProductColors();
+    }
+
+    function updateDraftProductColorStock(idx, val) {
+      if (!draftProductColors[idx]) return;
+      draftProductColors[idx].stock = Math.max(0, Math.trunc(Number(val) || 0));
+      syncTotalStockFromColors();
     }
 
     function removeDraftProductColor(idx) {
@@ -2046,7 +2089,11 @@
       document.getElementById('pIsNew').checked = p ? !!p.isNew : true;
 
       draftProductColors = p && Array.isArray(p.colors)
-        ? p.colors.map(c => typeof c === 'string' ? { name: c, hex: '#1c1917' } : { name: c.name, hex: c.hex || '#1c1917' })
+        ? p.colors.map(c => {
+            if (typeof c === 'string') return { name: c, hex: '#1c1917', stock: Math.max(0, Math.trunc(Number(p.stock) || 0)) };
+            const hasStock = c.stock !== undefined && c.stock !== null && Number.isFinite(Number(c.stock));
+            return { name: c.name, hex: c.hex || '#1c1917', stock: hasStock ? Math.max(0, Math.trunc(Number(c.stock))) : Math.max(0, Math.trunc(Number(p.stock) || 0)) };
+          })
         : [];
       const newColorInp = document.getElementById('pNewColorName');
       if (newColorInp) newColorInp.value = '';
@@ -2080,9 +2127,11 @@
         cost: parseFloat(document.getElementById('pCost').value) || 0,
         price: parseFloat(document.getElementById('pPrice').value) || 0,
         oldPrice: parseFloat(document.getElementById('pOldPrice').value) || 0,
-        stock: parseInt(document.getElementById('pStock').value, 10) || 0,
+        stock: draftProductColors.length
+          ? draftProductColors.reduce((sum, c) => sum + Math.max(0, Math.trunc(Number(c.stock) || 0)), 0)
+          : (parseInt(document.getElementById('pStock').value, 10) || 0),
         weight_kg: parseFloat(document.getElementById('pWeightKg').value) > 0 ? Number(parseFloat(document.getElementById('pWeightKg').value).toFixed(2)) : 0.25,
-        colors: draftProductColors.map(c => ({ name: c.name, hex: c.hex })),
+        colors: draftProductColors.map(c => ({ name: c.name, hex: c.hex, stock: Math.max(0, Math.trunc(Number(c.stock) || 0)) })),
         weight_options: collectProductWeightsFromEditor(parseFloat(document.getElementById('pPrice').value) || 0),
         image: safeMediaUrl(document.getElementById('pImage').value.trim(), ASSETS.v60),
         desc: document.getElementById('pDesc').value.trim(),

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="app-version" content="2026.12.06.2">
+  <meta name="app-version" content="2026.12.06.3">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Drip — متجر أدوات القهوة المقطرة والمختصة</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1486,7 +1486,7 @@
       const isFav = favorites.includes(p.id);
       const hasDiscount = Number(p.oldPrice) > Number(p.price);
       const discountPct = hasDiscount ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
-      const outOfStock = Number(p.stock) <= 0;
+      const outOfStock = getProductEffectiveStock(p) <= 0;
       const widthClass = isGrid ? 'w-full' : 'w-[185px] sm:w-[220px] shrink-0 snap-start';
       const safeId = escapeHTML(p.id);
       const safeName = escapeHTML(p.name);
@@ -1642,16 +1642,57 @@
     }
 
     // ==================== CART ====================
+    function normalizeProductColors(p) {
+      if (!p || !Array.isArray(p.colors)) return [];
+      const fallbackStock = Math.max(0, Math.trunc(Number(p.stock) || 0));
+      return p.colors
+        .map(c => {
+          if (typeof c === 'string') return { name: c, hex: '#1c1917', stock: fallbackStock, hasOwnStock: false };
+          if (!c || !c.name) return null;
+          const hasOwn = c.stock !== undefined && c.stock !== null && c.stock !== '' && Number.isFinite(Number(c.stock));
+          return {
+            name: String(c.name),
+            hex: c.hex || '#1c1917',
+            stock: hasOwn ? Math.max(0, Math.trunc(Number(c.stock))) : fallbackStock,
+            hasOwnStock: hasOwn
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function getProductEffectiveStock(p, colorName = '') {
+      if (!p) return 0;
+      const baseStock = Math.max(0, Math.trunc(Number(p.stock) || 0));
+      const colors = normalizeProductColors(p);
+      if (!colors.length) return baseStock;
+      if (colorName) {
+        const match = colors.find(c => c.name === colorName);
+        if (match) return match.hasOwnStock ? match.stock : baseStock;
+      }
+      const anyOwnStock = colors.some(c => c.hasOwnStock);
+      if (anyOwnStock) return colors.reduce((sum, c) => sum + c.stock, 0);
+      return baseStock;
+    }
+
     function addToCart(pid, opts = null) {
       const p = storeData.products.find(x => x.id === pid);
-      if (!p || p.stock <= 0) return;
+      if (!p) return;
       const hasColors = Array.isArray(p.colors) && p.colors.length > 0;
       const hasWeights = Array.isArray(p.weight_options) && p.weight_options.length > 0;
       if (!opts && (hasColors || hasWeights)) {
+        if (getProductEffectiveStock(p) <= 0) {
+          showToast('نفدت الكمية لهذا المنتج حالياً');
+          return;
+        }
         openQuickView(pid);
         return;
       }
       const chosenColor = opts && opts.color ? String(opts.color) : '';
+      const availableStock = getProductEffectiveStock(p, chosenColor);
+      if (availableStock <= 0) {
+        showToast(chosenColor ? 'نفدت الكمية من اللون المختار حالياً' : 'نفدت الكمية لهذا المنتج حالياً');
+        return;
+      }
       const chosenWeightObj = opts && opts.weightOption ? opts.weightOption : null;
       const chosenWeightLabel = chosenWeightObj && chosenWeightObj.label ? String(chosenWeightObj.label) : '';
       const unitPrice = chosenWeightObj && Number(chosenWeightObj.price) > 0 ? Number(chosenWeightObj.price) : Number(p.price);
@@ -1660,8 +1701,12 @@
         : (Number(p.weight_kg) > 0 ? Number(p.weight_kg) : 0.25);
       const cartKey = [p.id, chosenColor, chosenWeightLabel].join('::');
 
-      const totalQtyForProduct = cart.filter(x => x.id === p.id).reduce((s, x) => s + (Number(x.qty) || 0), 0);
-      if (totalQtyForProduct >= Number(p.stock)) {
+      const colors = normalizeProductColors(p);
+      const matchedColor = chosenColor ? colors.find(c => c.name === chosenColor) : null;
+      const countInCart = matchedColor && matchedColor.hasOwnStock
+        ? cart.filter(x => x.id === p.id && x.color === chosenColor).reduce((s, x) => s + (Number(x.qty) || 0), 0)
+        : cart.filter(x => x.id === p.id).reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      if (countInCart >= availableStock) {
         showToast('وصلت للحد الأقصى المتاح في المخزون');
         return;
       }
@@ -1720,10 +1765,18 @@
       if (idx === -1) return;
       if (delta > 0) {
         const prod = storeData.products.find(p => p.id === cart[idx].id);
-        const totalForProd = cart.filter(x => x.id === cart[idx].id).reduce((s, x) => s + (Number(x.qty) || 0), 0);
-        if (prod && totalForProd >= Number(prod.stock)) {
-          showToast('وصلت للحد الأقصى المتاح في المخزون');
-          return;
+        if (prod) {
+          const itemColor = cart[idx].color || '';
+          const avail = getProductEffectiveStock(prod, itemColor);
+          const colors = normalizeProductColors(prod);
+          const matchedColor = itemColor ? colors.find(c => c.name === itemColor) : null;
+          const usedQty = matchedColor && matchedColor.hasOwnStock
+            ? cart.filter(x => x.id === cart[idx].id && x.color === itemColor).reduce((s, x) => s + (Number(x.qty) || 0), 0)
+            : cart.filter(x => x.id === cart[idx].id).reduce((s, x) => s + (Number(x.qty) || 0), 0);
+          if (usedQty >= avail) {
+            showToast('وصلت للحد الأقصى المتاح في المخزون');
+            return;
+          }
         }
       }
       cart[idx].qty += delta;
@@ -2591,18 +2644,20 @@
       const weightsList = document.getElementById('qvWeightsList');
       const weightNameEl = document.getElementById('qvSelectedWeightName');
 
-      const colors = Array.isArray(p.colors) ? p.colors.map(c => typeof c === 'string' ? { name: c, hex: '#1c1917' } : c).filter(c => c && c.name) : [];
+      const colors = normalizeProductColors(p);
       if (colors.length) {
         if (!qvSelectionState.color || !colors.some(c => c.name === qvSelectionState.color)) {
-          qvSelectionState.color = colors[0].name;
+          const firstAvail = colors.find(c => c.stock > 0);
+          qvSelectionState.color = firstAvail ? firstAvail.name : colors[0].name;
         }
         colorNameEl.textContent = qvSelectionState.color;
         colorsList.innerHTML = colors.map(c => {
           const active = qvSelectionState.color === c.name;
+          const isColorOut = c.stock <= 0;
           return `
-            <button type="button" data-color="${escapeHTML(c.name)}" onclick="selectQvColor(this.dataset.color)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${active ? 'brand-border brand-soft-bg brand-text' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'}">
+            <button type="button" data-color="${escapeHTML(c.name)}" onclick="selectQvColor(this.dataset.color)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${active ? 'brand-border brand-soft-bg brand-text' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'} ${isColorOut ? 'opacity-50' : ''}">
               <span class="w-3.5 h-3.5 rounded-full border border-stone-300 shrink-0" style="background-color:${escapeHTML(c.hex || '#1c1917')};"></span>
-              <span>${escapeHTML(c.name)}</span>
+              <span>${escapeHTML(c.name)}${isColorOut ? ' (نفد)' : ''}</span>
             </button>
           `;
         }).join('');
@@ -2639,6 +2694,16 @@
       const qvSyp = document.getElementById('qvPriceSyp');
       if (qvSyp) { qvSyp.dataset.usd = String(activePrice); qvSyp.textContent = fmtSYP(activePrice); }
       document.getElementById('qvOldPrice').textContent = !weights.length && Number(p.oldPrice) > Number(p.price) ? fmtUSD(p.oldPrice) : '';
+      const effectiveStock = getProductEffectiveStock(p, qvSelectionState.color);
+      const stockEl = document.getElementById('qvStock');
+      if (stockEl) {
+        stockEl.textContent = effectiveStock > 0 ? 'متوفر في المخزون' : 'نفدت الكمية';
+        stockEl.className = effectiveStock > 0
+          ? 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700'
+          : 'text-xs font-bold px-3 py-1 rounded-full bg-red-50 text-red-600';
+      }
+      const addBtn = document.getElementById('qvAddBtn');
+      if (addBtn) addBtn.disabled = effectiveStock <= 0;
     }
 
     function selectQvColor(colorName) {
@@ -2667,11 +2732,9 @@
       document.getElementById('qvTitle').textContent = p.name;
       document.getElementById('qvDesc').textContent = p.desc || 'أداة قهوة مختصة عالية الجودة من متجر Drip.';
       renderQvVariants(p);
-      document.getElementById('qvStock').textContent = p.stock > 0 ? `متوفر (${p.stock} قطعة)` : 'نفدت الكمية';
       const badge = document.getElementById('qvBadge');
       if (p.brand) { badge.textContent = p.brand; badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
       const btn = document.getElementById('qvAddBtn');
-      btn.disabled = p.stock <= 0;
       btn.onclick = () => {
         addToCart(p.id, {
           color: qvSelectionState.color,
