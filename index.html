@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="app-version" content="2026.12.06.3">
+  <meta name="app-version" content="2026.12.06.4">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Drip — متجر أدوات القهوة المقطرة والمختصة</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -612,6 +612,18 @@
                 </button>
               </div>
 
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-stone-600">طريقة استلام الشحنة *</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="babelDelAddressBtn" onclick="selectBabelDeliveryType('address')" class="p-2.5 rounded-xl border-2 brand-border brand-soft-bg text-right transition">
+                    <div class="text-xs font-extrabold text-stone-900">توصيل إلى باب المنزل (مندوب)</div>
+                  </button>
+                  <button type="button" id="babelDelBranchBtn" onclick="selectBabelDeliveryType('branch')" class="p-2.5 rounded-xl border-2 border-stone-200 bg-white text-right transition">
+                    <div class="text-xs font-extrabold text-stone-900">استلام من فرع بابل إكسبريس</div>
+                  </button>
+                </div>
+              </div>
+
               <div id="babelGpsDetectedBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 flex items-center justify-between gap-2">
                 <span id="babelGpsDetectedText"></span>
                 <button type="button" onclick="clearBabelGpsSelection()" class="text-[11px] text-stone-600 underline shrink-0">تغيير</button>
@@ -639,7 +651,7 @@
               </div>
 
               <div>
-                <label class="block text-[11px] font-bold text-stone-600 mb-1">العنوان التفصيلي للشحن *</label>
+                <label id="chkGovAddressLabel" class="block text-[11px] font-bold text-stone-600 mb-1">العنوان التفصيلي للشحن *</label>
                 <input id="chkGovAddress" type="text" maxlength="160" placeholder="الشارع، البناء، أقرب علامة مميزة" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs outline-none focus:border-stone-500">
               </div>
 
@@ -1822,6 +1834,7 @@
 
     const babelShippingState = {
       mode: 'local',
+      deliveryType: 'address',
       cities: [],
       areas: [],
       neighbourhoods: [],
@@ -1936,7 +1949,7 @@
         babelBox.classList.remove('hidden');
         if (chkCity) chkCity.required = false;
         if (chkAddress) chkAddress.required = false;
-        if (chkGovAddress) chkGovAddress.required = true;
+        if (chkGovAddress) chkGovAddress.required = babelShippingState.deliveryType !== 'branch';
         updateBabelPriceUI();
         if (!babelShippingState.cities.length) {
           await loadBabelCities();
@@ -2166,6 +2179,34 @@
       );
     }
 
+    function selectBabelDeliveryType(type) {
+      babelShippingState.deliveryType = type === 'branch' ? 'branch' : 'address';
+      const addrBtn = document.getElementById('babelDelAddressBtn');
+      const branchBtn = document.getElementById('babelDelBranchBtn');
+      const addrInput = document.getElementById('chkGovAddress');
+      const addrLabel = document.getElementById('chkGovAddressLabel');
+      if (babelShippingState.deliveryType === 'branch') {
+        if (addrBtn) addrBtn.className = 'p-2.5 rounded-xl border-2 border-stone-200 bg-white text-right transition';
+        if (branchBtn) branchBtn.className = 'p-2.5 rounded-xl border-2 brand-border brand-soft-bg text-right transition';
+        if (addrInput) {
+          addrInput.required = false;
+          addrInput.placeholder = 'اختياري — سيتم اعتماد الاستلام من الفرع';
+        }
+        if (addrLabel) addrLabel.textContent = 'العنوان التفصيلي للشحن (اختياري للاستلام من الفرع)';
+      } else {
+        if (addrBtn) addrBtn.className = 'p-2.5 rounded-xl border-2 brand-border brand-soft-bg text-right transition';
+        if (branchBtn) branchBtn.className = 'p-2.5 rounded-xl border-2 border-stone-200 bg-white text-right transition';
+        if (addrInput) {
+          addrInput.required = babelShippingState.mode === 'governorates';
+          addrInput.placeholder = 'الشارع، البناء، أقرب علامة مميزة';
+        }
+        if (addrLabel) addrLabel.textContent = 'العنوان التفصيلي للشحن *';
+      }
+      if (babelShippingState.mode === 'governorates' && babelShippingState.neighbourhoodId && babelShippingState.hasService) {
+        calculateBabelShippingPrice();
+      }
+    }
+
     async function calculateBabelShippingPrice() {
       if (!babelShippingState.neighbourhoodId || !babelShippingState.hasService) return;
       babelShippingState.loading = true;
@@ -2179,7 +2220,7 @@
             receiver: { neighbourhood: { id: Number(babelShippingState.neighbourhoodId) } },
             type: 'box',
             parts: [{ weight: weightKg }],
-            deliveryType: 'address',
+            deliveryType: babelShippingState.deliveryType === 'branch' ? 'branch' : 'address',
             payer: 'receiver'
           }
         });
@@ -2439,7 +2480,7 @@
           return;
         }
         const govAddr = String(document.getElementById('chkGovAddress').value || '').trim();
-        if (!govAddr) {
+        if (babelShippingState.deliveryType !== 'branch' && !govAddr) {
           showToast('يرجى إدخال العنوان التفصيلي للشحن');
           return;
         }
@@ -2464,8 +2505,10 @@
       const cityValue = isGov
         ? String(babelShippingState.cityName || 'محافظات').trim()
         : String(document.getElementById('chkCity').value || 'دمشق').trim();
+      const rawGovAddr = String(document.getElementById('chkGovAddress').value || '').trim();
+      const finalGovAddr = rawGovAddr || (babelShippingState.deliveryType === 'branch' ? 'استلام من الفرع' : '');
       const addressParts = isGov
-        ? [babelShippingState.areaName, babelShippingState.neighbourhoodName, String(document.getElementById('chkGovAddress').value || '').trim()].filter(Boolean)
+        ? [babelShippingState.areaName, babelShippingState.neighbourhoodName, finalGovAddr].filter(Boolean)
         : [String(document.getElementById('chkAddress').value || '').trim()].filter(Boolean);
       const safeLat = customerLocation.lat !== null && Number.isFinite(Number(customerLocation.lat)) ? Number(customerLocation.lat) : null;
       const safeLng = customerLocation.lng !== null && Number.isFinite(Number(customerLocation.lng)) ? Number(customerLocation.lng) : null;
@@ -2486,6 +2529,7 @@
         receipt_image: cleanReceipt,
         coupon_code: appliedCoupon && appliedCoupon.code ? String(appliedCoupon.code).trim() : '',
         is_governorates: Boolean(isGov),
+        delivery_type: isGov ? (babelShippingState.deliveryType === 'branch' ? 'branch' : 'address') : 'address',
         babel_neighbourhood_id: isGov ? Math.trunc(parsedNbId) : null,
         shipping_cost: Number.isFinite(shippingCostValue) && shippingCostValue >= 0 ? shippingCostValue : 0,
         shipping_currency: shippingCurrency,
@@ -2571,6 +2615,7 @@
           profit: Math.max(0, (subtotal - discount) - totalCost),
           status: 'new',
           isGovernorates: orderPayload.is_governorates,
+          deliveryType: orderPayload.delivery_type,
           babelNeighbourhoodId: orderPayload.babel_neighbourhood_id,
           shippingCost: orderPayload.shipping_cost,
           shippingCurrency: orderPayload.shipping_currency,
@@ -2627,6 +2672,7 @@
       babelShippingState.calculated = false;
       clearBabelGpsSelection(true);
       setBabelAlert('');
+      selectBabelDeliveryType('address');
       selectDeliveryMode('local');
       selectPaymentMethod('cod');
       backToCartStep();

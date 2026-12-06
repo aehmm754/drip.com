@@ -1100,6 +1100,8 @@
             const awbNum = o.awb_number || sh.awb_number || '';
             const awbUrl = o.awb_url || sh.awb_url || '';
             const shipStatus = o.shipping_status || sh.shipping_status || '';
+            const rawDelType = o.delivery_type || sh.delivery_type || ((o.address || '').includes('استلام من الفرع') ? 'branch' : 'address');
+            const delType = rawDelType === 'branch' ? 'branch' : 'address';
             return {
               id: o.id, date: o.order_date, createdAt: o.created_at,
               customerName: o.customer_name, phone: o.phone, city: o.city, address: o.address,
@@ -1110,6 +1112,7 @@
               shipping: Number(o.shipping), total: Number(o.total), profit: Number(o.profit),
               status: o.status, items: o.items || [],
               isGovernorates: isGov,
+              deliveryType: delType,
               babelNeighbourhoodId: nbId,
               shippingCost: shipCost,
               shippingCurrency: shipCurr,
@@ -1682,8 +1685,9 @@
                 <i data-lucide="truck" class="w-4 h-4"></i>
                 <span>شحن محافظات عبر Babel Express</span>
               </div>
-              <div class="text-[11px] text-stone-600 font-bold">
-                ${shipLabel ? `أجرة الشحن: ${escapeHTML(shipLabel)} — ` : ''}الوزن: ${calcOrderWeightKg(o)} كغ
+              <div class="text-[11px] text-stone-600 font-bold flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 brand-text font-extrabold">${o.deliveryType === 'branch' ? 'استلام من الفرع' : 'توصيل للبيت (مندوب)'}</span>
+                <span>${shipLabel ? `أجرة الشحن: ${escapeHTML(shipLabel)} — ` : ''}الوزن: ${calcOrderWeightKg(o)} كغ</span>
               </div>
             </div>
             <button type="button" data-id="${safeId}" onclick="sendOrderToBabel(this.dataset.id, this)" class="px-3.5 py-2 rounded-xl brand-bg brand-bg-hover text-white text-xs font-extrabold shadow-xs transition">إرسال إلى Babel Express</button>
@@ -1702,7 +1706,10 @@
               <span class="font-mono font-black text-stone-900 bg-white px-2 py-0.5 rounded-lg border border-emerald-200 select-all" dir="ltr">${safeAwb}</span>
               <button type="button" data-awb="${safeAwb}" onclick="copyBabelAwb(this.dataset.awb)" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 text-[11px] font-bold text-stone-700 hover:bg-stone-50 transition">نسخ</button>
             </div>
-            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">${escapeHTML(o.shippingStatus || 'تم إنشاء الشحنة')}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-stone-700 border border-stone-200">${o.deliveryType === 'branch' ? 'استلام من الفرع' : 'توصيل للبيت (مندوب)'}</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">${escapeHTML(o.shippingStatus || 'تم إنشاء الشحنة')}</span>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" data-id="${safeId}" onclick="openBabelAWBLink(this.dataset.id, this)" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-extrabold hover:opacity-90 transition">طباعة البوليصة (PDF)</button>
@@ -1729,6 +1736,7 @@
       try {
         const codObj = calcBabelCodPayload(ord);
         const itemsSummary = (ord.items || []).map(it => `${it.name} x${it.qty}`).join('، ') || 'منتجات متجر Drip';
+        const clientDeliveryType = ord.deliveryType === 'branch' ? 'branch' : 'address';
         const payload = {
           shipment: {
             reference: String(ord.id),
@@ -1736,13 +1744,14 @@
               name: ord.customerName || 'زبون Drip',
               phone: phoneObj,
               neighbourhood: { id: Number(ord.babelNeighbourhoodId) },
-              address: ord.address || ord.city || ''
+              address: ord.address || (clientDeliveryType === 'branch' ? 'استلام من الفرع' : (ord.city || ''))
             },
             type: 'box',
             contents: itemsSummary,
             description: itemsSummary,
             parts: [{ weight: calcOrderWeightKg(ord) }],
-            deliveryType: 'address',
+            pickupType: 'address',
+            deliveryType: clientDeliveryType,
             payer: 'receiver',
             cod: codObj,
             notes: ord.notes || ('طلب متجر Drip رقم ' + ord.id)
