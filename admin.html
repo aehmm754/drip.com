@@ -1730,7 +1730,7 @@
         const codObj = calcBabelCodPayload(ord);
         const itemsSummary = (ord.items || []).map(it => `${it.name} x${it.qty}`).join('، ') || 'منتجات متجر Drip';
         const payload = {
-          delivery: {
+          shipment: {
             reference: String(ord.id),
             receiver: {
               name: ord.customerName || 'زبون Drip',
