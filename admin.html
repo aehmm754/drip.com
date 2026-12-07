@@ -1113,7 +1113,7 @@
             const awbUrl = o.awb_url || sh.awb_url || '';
             const shipStatus = o.shipping_status || sh.shipping_status || '';
             const rawDelType = o.delivery_type || sh.delivery_type || ((o.address || '').includes('استلام من الفرع') ? 'branch' : 'address');
-            const delType = rawDelType === 'branch' ? 'branch' : 'address';
+            const delType = (rawDelType === 'branch' || rawDelType === 'hub') ? 'branch' : 'address';
             return {
               id: o.id, date: o.order_date, createdAt: o.created_at,
               customerName: o.customer_name, phone: o.phone, city: o.city, address: o.address,
@@ -1748,7 +1748,7 @@
       try {
         const codObj = calcBabelCodPayload(ord);
         const itemsSummary = (ord.items || []).map(it => `${it.name} x${it.qty}`).join('، ') || 'منتجات متجر Drip';
-        const clientDeliveryType = ord.deliveryType === 'branch' ? 'branch' : 'address';
+        const apiDeliveryType = (ord.deliveryType === 'branch' || ord.deliveryType === 'hub') ? 'hub' : 'address';
         const payload = {
           shipment: {
             reference: String(ord.id),
@@ -1756,14 +1756,14 @@
               name: ord.customerName || 'زبون Drip',
               phone: phoneObj,
               neighbourhood: { id: Number(ord.babelNeighbourhoodId) },
-              address: ord.address || (clientDeliveryType === 'branch' ? 'استلام من الفرع' : (ord.city || ''))
+              address: ord.address || (apiDeliveryType === 'hub' ? 'استلام من الفرع' : (ord.city || ''))
             },
             type: 'box',
             contents: itemsSummary,
             description: itemsSummary,
             parts: [{ weight: calcOrderWeightKg(ord) }],
             pickupType: 'address',
-            deliveryType: clientDeliveryType,
+            deliveryType: apiDeliveryType,
             payer: 'receiver',
             cod: codObj,
             notes: ord.notes || ('طلب متجر Drip رقم ' + ord.id)
@@ -1813,10 +1813,10 @@
       if (btnEl) btnEl.disabled = true;
       try {
         const data = await callBabelProxyAdmin('/trackShipment', { awb: ord.awbNumber });
-        const info = data.shipment || data.tracking || data;
-        const currentStatus = info.currentStatus || info.statusText || info.shipping_status || (typeof info.status === 'string' && info.status !== 'success' ? info.status : 'قيد المعالجة');
-        const currentLocation = info.location || info.currentLocation || info.branch || info.city || '';
-        const history = Array.isArray(info.history) ? info.history : (Array.isArray(info.events) ? info.events : (Array.isArray(data.history) ? data.history : []));
+        const info = data.tracking || data.shipment || data;
+        const currentStatus = (info.shipmentStatus && info.shipmentStatus.text) || info.currentStatus || info.statusText || info.shipping_status || (typeof info.status === 'string' && info.status !== 'success' ? info.status : 'قيد المعالجة');
+        const currentLocation = info.lastLocation || info.location || info.currentLocation || info.branch || info.city || '';
+        const history = Array.isArray(info.updates) ? info.updates : (Array.isArray(info.history) ? info.history : (Array.isArray(info.events) ? info.events : (Array.isArray(data.history) ? data.history : [])));
         ord.shippingStatus = String(currentStatus);
         try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
         renderOrders();
@@ -1829,12 +1829,14 @@
           </div>
         `;
         if (history.length) {
-          html += '<div class="space-y-2 pt-1">' + history.map(h => `
+          html += '<div class="space-y-2 pt-1">' + history.map(h => {
+            const timeLabel = h.time ? new Date(Number(h.time) * 1000).toLocaleString('ar-SY') : (h.date || h.createdAt || '');
+            return `
             <div class="rounded-xl border border-stone-100 p-2.5 bg-white">
-              <div class="font-extrabold text-stone-900">${escapeHTML(String(h.status || h.description || h.title || 'تحديث'))}</div>
-              <div class="text-[11px] text-stone-500 mt-0.5">${escapeHTML(String(h.location || h.branch || ''))}${h.date || h.createdAt ? ' — ' + escapeHTML(String(h.date || h.createdAt)) : ''}</div>
-            </div>
-          `).join('') + '</div>';
+              <div class="font-extrabold text-stone-900">${escapeHTML(String(h.text || h.status || h.description || h.title || 'تحديث'))}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${escapeHTML(String(h.location || h.branch || ''))}${timeLabel ? ' — ' + escapeHTML(String(timeLabel)) : ''}</div>
+            </div>`;
+          }).join('') + '</div>';
         }
         document.getElementById('babelTrackBody').innerHTML = html;
         document.getElementById('babelTrackModal').classList.remove('hidden');
