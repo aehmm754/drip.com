@@ -1068,10 +1068,16 @@
       }
     }
 
-    async function pullDashboardFromSupabase() {
+    let isPullingDashboard = false;
+    let lastDashboardPullAt = 0;
+
+    async function pullDashboardFromSupabase(force = false) {
       const { enabled } = getSupaCreds();
-      if (!enabled || !adminToken || isPersistingStore) return;
+      if (!enabled || !adminToken || isPersistingStore || isPullingDashboard) return;
       if (Date.now() - lastPersistDoneAt < 4000) return;
+      if (!force && (Date.now() - lastDashboardPullAt) < 60000) return;
+      isPullingDashboard = true;
+      lastDashboardPullAt = Date.now();
       const pullStartedAt = Date.now();
       try {
         const data = await supaRpc('admin_get_dashboard', { p_token: adminToken });
@@ -1139,7 +1145,7 @@
         }
         try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
         renderAll();
-      } catch (e) {}
+      } catch (e) {} finally { isPullingDashboard = false; }
     }
 
     // ==================== AUTHENTICATION (USERNAME + PASSWORD FROM DB) ====================
@@ -1689,7 +1695,8 @@
             ? fmtUSD(o.shippingCost)
             : Math.trunc(Math.round(Number(o.shippingCost))).toLocaleString('en-US', { maximumFractionDigits: 0 }) + (o.isNewSyp ? ' ل.س جديدة' : ' ل.س'))
         : '';
-      if (!o.awbNumber) {
+      const isCancelledShip = String(o.shippingStatus || '').toLowerCase() === 'cancelled';
+      if (!o.awbNumber || isCancelledShip) {
         return `
           <div class="rounded-2xl border border-orange-200 bg-orange-50/50 p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs space-y-0.5">
@@ -1698,7 +1705,7 @@
                 <span>شحن محافظات عبر Babel Express</span>
               </div>
               <div class="text-[11px] text-stone-600 font-bold flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 brand-text font-extrabold">${o.deliveryType === 'branch' ? 'استلام من الفرع' : 'توصيل للبيت (مندوب)'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 brand-text font-extrabold">${o.deliveryType === 'branch' ? 'استلام من الفرع' : 'توصيل للبيت (مندوب)'}</span>${isCancelledShip ? '<span class="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 font-extrabold">تم إلغاء الشحنة السابقة</span>' : ''}
                 <span>${shipLabel ? `أجرة الشحن: ${escapeHTML(shipLabel)} — ` : ''}الوزن: ${calcOrderWeightKg(o)} كغ</span>
               </div>
             </div>
@@ -1868,14 +1875,26 @@
         await callBabelProxyAdmin('/deleteShipment', { awb: ord.awbNumber }, ord.id);
         ord.awbNumber = '';
         ord.awbUrl = '';
-        ord.shippingStatus = '';
+        ord.shippingStatus = 'Cancelled';
         pendingBabelCancelOrderId = '';
         try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
         closeModal('babelCancelModal');
         renderOrders();
         showToast('تم إلغاء الشحنة لدى بابل إكسبريس بنجاح');
       } catch (e) {
-        showToast(e.message || 'تعذر إلغاء الشحنة');
+        const msg = String((e && e.message) || '');
+        if (msg.toLowerCase().includes('not found')) {
+          ord.awbNumber = '';
+          ord.awbUrl = '';
+          ord.shippingStatus = 'Cancelled';
+          pendingBabelCancelOrderId = '';
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (err) {}
+          closeModal('babelCancelModal');
+          renderOrders();
+          showToast('الشحنة ملغاة بالفعل لدى بابل إكسبريس');
+        } else {
+          showToast(msg || 'تعذر إلغاء الشحنة');
+        }
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -3032,7 +3051,7 @@ on conflict (username) do nothing;`;
         pullDashboardFromSupabase();
         checkNoonExchangeAndLowStockAlerts();
       }
-    }, 15000);
+    }, 180000);
   </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="app-version" content="2026.12.07.2">
+  <meta name="app-version" content="2026.12.08.1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Drip — متجر أدوات القهوة المقطرة والمختصة</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1054,12 +1054,37 @@
       };
     }
 
-    // Secure Read-Only Fetch from Supabase Public Table
-    async function syncPublicStoreFromSupabase() {
+    const SYNC_META_KEY = 'drip_public_sync_meta_v1';
+    const STORE_SYNC_TTL_MS = 5 * 60 * 1000;
+    let isSyncingStore = false;
+
+    async function syncPublicStoreFromSupabase(force = false) {
+      if (isSyncingStore) return;
       const { url, key, enabled } = getSupaCreds();
       if (!enabled) return;
+      const hasCachedStore = Array.isArray(storeData.products) && storeData.products.length > 0;
+      const meta = loadLocal(SYNC_META_KEY, { updatedAt: '', lastCheckedAt: 0 });
+      const now = Date.now();
+      if (!force && hasCachedStore && (now - Number(meta.lastCheckedAt || 0)) < STORE_SYNC_TTL_MS) {
+        return;
+      }
+      isSyncingStore = true;
       try {
-        const res = await fetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=payload`, {
+        let remoteUpdatedAt = '';
+        if (!force && hasCachedStore && meta.updatedAt) {
+          const headRes = await fetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=updated_at`, {
+            headers: supaHeaders(key)
+          });
+          if (headRes.ok) {
+            const headRows = await headRes.json();
+            remoteUpdatedAt = headRows && headRows[0] && headRows[0].updated_at ? String(headRows[0].updated_at) : '';
+            if (remoteUpdatedAt && remoteUpdatedAt === meta.updatedAt) {
+              saveLocal(SYNC_META_KEY, { updatedAt: remoteUpdatedAt, lastCheckedAt: now });
+              return;
+            }
+          }
+        }
+        const res = await fetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=payload,updated_at`, {
           headers: supaHeaders(key)
         });
         if (!res.ok) return;
@@ -1079,9 +1104,13 @@
             products: Array.isArray(pub.products) ? pub.products : storeData.products
           };
           saveLocal(STORE_KEY, storeData);
+          const nextUpdatedAt = rows[0].updated_at ? String(rows[0].updated_at) : (remoteUpdatedAt || '');
+          saveLocal(SYNC_META_KEY, { updatedAt: nextUpdatedAt, lastCheckedAt: now });
           renderAll();
         }
-      } catch (e) {}
+      } catch (e) {} finally {
+        isSyncingStore = false;
+      }
     }
 
     try {
@@ -1282,11 +1311,15 @@
       lucide.createIcons();
     }
 
-    async function checkAdminBroadcasts() {
+    let lastBroadcastCheckAt = 0;
+    async function checkAdminBroadcasts(force = false) {
+      const now = Date.now();
+      if (!force && (now - lastBroadcastCheckAt) < 5 * 60 * 1000) return;
       const { url, key, enabled } = getSupaCreds();
       if (!enabled) return;
+      lastBroadcastCheckAt = now;
       try {
-        const res = await fetch(`${url}/rest/v1/drip_broadcasts?order=created_at.desc&limit=1`, {
+        const res = await fetch(`${url}/rest/v1/drip_broadcasts?select=id,title,body&order=created_at.desc&limit=1`, {
           headers: supaHeaders(key)
         });
         if (!res.ok) return;
@@ -1417,7 +1450,7 @@
           <button type="button" data-id="${safeId}" onclick="selectCategory(this.dataset.id)" class="cat-circle-btn ${isActive ? 'active' : ''} flex flex-col items-center gap-2 group focus:outline-none">
             <div class="cat-circle-ring">
               <div class="cat-circle-inner" style="background-image: url('${ASSETS.pattern}');">
-                <img src="${safeImg}" alt="${safeName}" class="w-[84%] h-[84%] object-cover rounded-full shadow-sm bg-white/95">
+                <img src="${safeImg}" alt="${safeName}" loading="lazy" decoding="async" class="w-[84%] h-[84%] object-cover rounded-full shadow-sm bg-white/95">
               </div>
             </div>
             <span class="text-xs sm:text-sm font-bold text-stone-800 text-center leading-snug line-clamp-2">${safeName}</span>
@@ -1511,7 +1544,7 @@
             <div class="relative aspect-square rounded-xl bg-stone-50/70 overflow-hidden mb-2.5 flex items-center justify-center">
               ${hasDiscount ? `<span class="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full brand-bg text-white text-[10px] font-extrabold">-${discountPct}%</span>` : ''}
               ${safeBrand ? `<span class="absolute top-2 left-2 z-10 text-[10px] font-extrabold text-stone-500 bg-white/90 px-2 py-0.5 rounded-full border border-stone-100">${safeBrand}</span>` : ''}
-              <img src="${safeImg}" alt="${safeName}" data-id="${safeId}" onclick="openQuickView(this.dataset.id)" class="w-full h-full object-contain p-2 cursor-pointer transition hover:scale-105">
+              <img src="${safeImg}" alt="${safeName}" loading="lazy" decoding="async" data-id="${safeId}" onclick="openQuickView(this.dataset.id)" class="w-full h-full object-contain p-2 cursor-pointer transition hover:scale-105">
               <div class="absolute bottom-2 left-2 flex flex-col gap-1.5 z-10">
                 <button type="button" data-id="${safeId}" onclick="toggleFavorite(this.dataset.id)" aria-label="مفضلة" class="w-8 h-8 rounded-full bg-white shadow border border-stone-100 flex items-center justify-center ${isFav ? 'brand-text' : 'text-stone-500 hover:text-stone-800'} transition">
                   <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
@@ -2932,7 +2965,7 @@
     checkPeriodicCustomerReminder();
     checkAdminBroadcasts();
     setTimeout(maybeShowAutoNotifPrompt, 2800);
-    setInterval(() => { if (!document.hidden) { syncPublicStoreFromSupabase(); checkAdminBroadcasts(); } }, 60000);
+    setInterval(() => { if (!document.hidden) { syncPublicStoreFromSupabase(); checkAdminBroadcasts(); } }, 300000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPublicStoreFromSupabase(); });
     if (!storeData.theme.showSplash) { dismissSplash(); }
     else { setTimeout(dismissSplash, 1950); }
