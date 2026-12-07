@@ -1031,12 +1031,16 @@
       return parsed;
     }
 
+    let isPersistingStore = false;
+    let lastPersistDoneAt = 0;
+
     async function persistStore(toastMsg) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
       if (window._dripBC) window._dripBC.postMessage({ type: 'STORE_UPDATED' });
       renderAll();
       const { enabled } = getSupaCreds();
       if (enabled && adminToken) {
+        isPersistingStore = true;
         try {
           const res = await supaRpc('admin_save_store', {
             p_token: adminToken,
@@ -1047,23 +1051,31 @@
           if (res && res.error === 'UNAUTHORIZED') {
             logoutAdmin();
             showToast('انتهت الجلسة، يرجى تسجيل الدخول مجدداً');
-            return;
+            return false;
           }
+          lastPersistDoneAt = Date.now();
           if (toastMsg) showToast(toastMsg);
+          return true;
         } catch (e) {
           showToast('تعذّر الحفظ في قاعدة البيانات: ' + (e.message || 'تحقق من تشغيل كود SQL المحدّث'));
-          return;
+          return false;
+        } finally {
+          isPersistingStore = false;
         }
       } else {
         if (toastMsg) showToast(toastMsg);
+        return true;
       }
     }
 
     async function pullDashboardFromSupabase() {
       const { enabled } = getSupaCreds();
-      if (!enabled || !adminToken) return;
+      if (!enabled || !adminToken || isPersistingStore) return;
+      if (Date.now() - lastPersistDoneAt < 4000) return;
+      const pullStartedAt = Date.now();
       try {
         const data = await supaRpc('admin_get_dashboard', { p_token: adminToken });
+        if (isPersistingStore || lastPersistDoneAt > pullStartedAt) return;
         if (!data || data.error === 'UNAUTHORIZED') { logoutAdmin(); return; }
         if (data.public_store) {
           storeData = {
@@ -2160,9 +2172,10 @@
       persistStore('تم حفظ المنتج وتحديث المتجر');
     }
 
-    function deleteProduct(pid) {
+    async function deleteProduct(pid) {
       storeData.products = storeData.products.filter(p => p.id !== pid);
-      persistStore('تم حذف المنتج');
+      const ok = await persistStore('تم حذف المنتج نهائياً');
+      if (!ok) await pullDashboardFromSupabase();
     }
 
     function openCategoryModal(cid) {
@@ -2275,9 +2288,10 @@
       if (c) { c.active = !c.active; persistStore('تم تحديث حالة الكود'); }
     }
 
-    function deleteCoupon(cid) {
+    async function deleteCoupon(cid) {
       storeData.coupons = storeData.coupons.filter(x => x.id !== cid);
-      persistStore('تم حذف كود الخصم');
+      const ok = await persistStore('تم حذف كود الخصم نهائياً');
+      if (!ok) await pullDashboardFromSupabase();
     }
 
     // ==================== TAB 5: STOREFRONT & SECURITY ====================
