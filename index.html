@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="app-version" content="2026.12.07.1">
+  <meta name="app-version" content="2026.12.07.2">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Drip — متجر أدوات القهوة المقطرة والمختصة</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1895,7 +1895,8 @@
       let data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) {}
       if (!res.ok || !data || data.status === 'error' || data.error) {
-        throw new Error((data && (data.message || data.error)) || 'تعذر الاتصال بخدمة بابل إكسبريس');
+        const errMsg = (data && (data.errorMessage || data.message || data.error || (Array.isArray(data.errors) ? data.errors.join(' - ') : ''))) || ('تعذر الاتصال بخدمة بابل إكسبريس (' + res.status + ')');
+        throw new Error(errMsg);
       }
       return data;
     }
