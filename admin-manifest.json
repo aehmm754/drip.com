@@ -1,0 +1,16 @@
+{
+  "id": "/admin.html",
+  "name": "Drip Admin — لوحة التحكم",
+  "short_name": "Drip Admin",
+  "start_url": "/admin.html",
+  "scope": "/admin.html",
+  "display": "standalone",
+  "background_color": "#FAF7F4",
+  "theme_color": "#9A3815",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

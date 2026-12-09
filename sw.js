@@ -1,11 +1,14 @@
-const SW_VERSION = 'drip-sw-20261206-2';
+// Drip Service Worker — إشعارات فقط.
+// لا يوجد fetch handler عمداً: لا يتم تخزين admin.html ولا استجابات Supabase API في الكاش أبداً،
+// وأي كاش قديم من نسخ سابقة يُحذف عند التفعيل.
+const SW_VERSION = 'drip-sw-20261210-1';
 
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SW_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -44,6 +47,8 @@ self.addEventListener('push', (event) => {
       body,
       dir: 'rtl',
       lang: 'ar',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
       vibrate: [200, 100, 200],
       data: { url }
     })
@@ -57,7 +62,13 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
       for (const client of clientsList) {
-        if ('focus' in client) return client.focus();
+        const clientPath = new URL(client.url).pathname;
+        if (clientPath === new URL(targetUrl, self.location.origin).pathname && 'focus' in client) return client.focus();
+      }
+      for (const client of clientsList) {
+        if ('navigate' in client && 'focus' in client) {
+          return client.navigate(targetUrl).then((c) => (c || client).focus());
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })
