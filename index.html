@@ -172,6 +172,32 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
+  
+    /* قوائم الاختيار المحسّنة */
+    .drip-select { position: relative; }
+    .drip-select-native { position: absolute !important; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+    .drip-select-btn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1.5px solid #E7DDD6; border-radius: 14px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: #1C1917; text-align: right; cursor: pointer; transition: border-color .15s; }
+    .drip-select-btn:hover { border-color: #C9B8AC; }
+    .drip-select-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .drip-select-btn.is-placeholder { color: #A8A29E; font-weight: 600; }
+    .drip-select-btn:disabled { background: #F5F5F4; color: #A8A29E; cursor: not-allowed; }
+    .drip-select-btn svg { flex-shrink: 0; color: #78716C; }
+    .dsb-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dp-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; }
+    .dp-overlay.open { display: flex; }
+    .dp-sheet { width: 100%; max-width: 520px; max-height: 78vh; background: #fff; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: env(safe-area-inset-bottom); animation: dpUp .22s cubic-bezier(.22,1,.36,1); }
+    @media (min-width: 640px) { .dp-overlay { align-items: center; } .dp-sheet { border-radius: 24px; } }
+    @keyframes dpUp { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .dp-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; font-size: 16px; font-weight: 900; color: #1C1917; }
+    .dp-close { width: 40px; height: 40px; border-radius: 20px; border: 0; background: #F5F5F4; display: flex; align-items: center; justify-content: center; color: #1C1917; }
+    .dp-search { padding: 0 16px 10px; }
+    .dp-search input { width: 100%; height: 46px; border: 1.5px solid #E7DDD6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 15px; outline: none; background: #FBF7F3; }
+    .dp-search input:focus { border-color: var(--brand); background: #fff; }
+    .dp-list { list-style: none; margin: 0; padding: 0 8px 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .dp-item { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: #1C1917; text-align: right; cursor: pointer; }
+    .dp-item:hover { background: #FBF3EE; }
+    .dp-item.is-on { background: #FBF3EE; color: var(--brand); }
+    .dp-empty { padding: 28px 12px; text-align: center; font-size: 13px; font-weight: 700; color: #A8A29E; }
   </style>
 </head>
 <body class="antialiased selection:bg-orange-100">
@@ -773,7 +799,13 @@
           <div class="flex justify-between"><span class="text-stone-500">الإجمالي:</span><span id="confOrderTotal" class="font-black"></span></div>
           <div class="flex justify-between"><span class="text-stone-500">طريقة الدفع:</span><span id="confOrderPay" class="font-bold"></span></div>
         </div>
-        <a id="confWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="mt-4 w-full py-3 rounded-full bg-[#25D366] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow">
+        <button type="button" onclick="closeAllOverlays(); resetCheckoutUI(); openMyOrders();" class="mt-4 w-full py-3 rounded-full brand-bg text-white font-extrabold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="package-search" class="w-4 h-4"></i><span>تابع طلبك خطوة بخطوة</span>
+        </button>
+        <button type="button" id="confNotifBtn" onclick="enableOrderNotifications()" class="hidden mt-2.5 w-full py-3 rounded-full border border-stone-300 bg-white text-stone-800 font-extrabold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i><span>نبّهني بكل خطوة لطلبي</span>
+        </button>
+        <a id="confWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="mt-2.5 w-full py-3 rounded-full bg-[#25D366] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow">
           <span>متابعة الطلب عبر واتساب</span>
         </a>
         <button type="button" onclick="closeAllOverlays(); resetCheckoutUI();" class="mt-2.5 w-full py-3 rounded-full border border-stone-300 text-stone-700 font-bold text-sm">العودة للتسوق</button>
@@ -793,6 +825,29 @@
         <button type="button" onclick="searchOrderTracking()" class="px-4 py-2.5 rounded-xl brand-bg text-white text-xs font-extrabold">بحث</button>
       </div>
       <div id="trackResultsBox" class="mt-4 space-y-3 max-h-[55vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MY ORDERS (حساب الزبون) ==================== -->
+  <div id="myOrdersOverlay" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-[#FBF7F3] w-full sm:max-w-lg h-[92vh] sm:h-[86vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="moTitle">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 bg-white border-b border-stone-100">
+        <div class="min-w-0">
+          <h3 id="moTitle" class="text-lg font-black text-stone-900">طلباتي</h3>
+          <p id="moSub" class="text-xs font-bold text-stone-500 truncate"></p>
+        </div>
+        <button type="button" onclick="closeMyOrders()" aria-label="إغلاق" class="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="moBody" class="flex-1 overflow-y-auto p-4 space-y-3 pb-10"></div>
+    </div>
+  </div>
+
+  <!-- ==================== قائمة الاختيار (بديل القوائم المنسدلة) ==================== -->
+  <div id="dripPicker" class="dp-overlay">
+    <div class="dp-sheet" role="dialog" aria-modal="true">
+      <div class="dp-head"><strong class="dp-title"></strong><button type="button" onclick="closeDripPicker()" aria-label="إغلاق" class="dp-close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="dp-search"><input type="search" placeholder="ابحث…" autocomplete="off"></div>
+      <ul class="dp-list" role="listbox"></ul>
     </div>
   </div>
 
@@ -1260,7 +1315,19 @@
         }
         const { url, key, enabled } = getSupaCreds();
         if (enabled && subJson && subJson.endpoint) {
-          await fetch(`${url}/rest/v1/rpc/save_push_subscription`, {
+          const cust = role === 'customer' ? getCustomer() : null;
+          if (cust) {
+            await fetch(`${url}/rest/v1/rpc/customer_save_push`, {
+              method: 'POST',
+              headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
+              body: JSON.stringify({
+                p_token: cust.token,
+                p_endpoint: subJson.endpoint,
+                p_p256dh: (subJson.keys && subJson.keys.p256dh) || '',
+                p_auth: (subJson.keys && subJson.keys.auth) || ''
+              })
+            }).catch(() => {});
+          } else await fetch(`${url}/rest/v1/rpc/save_push_subscription`, {
             method: 'POST',
             headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
             body: JSON.stringify({
@@ -1303,6 +1370,12 @@
     }
 
     function maybeShowAutoNotifPrompt() {
+      // لا نقاطع الزبون إذا كان يتصفح طلباته أو يكمل طلبه
+      const busy = ['myOrdersOverlay', 'cartOverlay', 'productModalOverlay'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      if (busy) return;
       const state = loadLocal(NOTIF_DISMISSED_KEY, '');
       if (state === 'granted') return;
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -2009,10 +2082,8 @@
         return;
       }
       priceEl.textContent = formatBabelCurrencyLabel(babelShippingState.price, babelShippingState.currency, babelShippingState.isNewSYP);
-      const surTxt = babelShippingState.surcharge > 0
-        ? ` — يشمل رسوم تجهيز ${formatBabelCurrencyLabel(babelShippingState.surcharge, babelShippingState.currency, babelShippingState.isNewSYP)}`
-        : '';
-      usdEl.textContent = (babelShippingState.usdEquivalent > 0 ? `يعادل ${fmtUSD(babelShippingState.usdEquivalent)}` : '') + surTxt;
+      // الرسوم الثابتة تُضاف ضمن أجرة الشحن ولا تظهر للزبون كبند منفصل
+      usdEl.textContent = babelShippingState.usdEquivalent > 0 ? `يعادل ${fmtUSD(babelShippingState.usdEquivalent)}` : '';
     }
 
     async function selectDeliveryMode(mode) {
@@ -2736,6 +2807,10 @@
       document.getElementById('confOrderId').textContent = orderId;
       document.getElementById('confOrderTotal').textContent = fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal);
       document.getElementById('confOrderPay').textContent = payMethod === 'shamcash' ? 'شام كاش (تم إرفاق الوصل)' : 'الدفع عند الاستلام';
+      linkOrderToCustomer(orderId, orderPayload.phone).then(() => {
+        const nb = document.getElementById('confNotifBtn');
+        if (nb) nb.classList.toggle('hidden', typeof Notification === 'undefined' || Notification.permission !== 'default');
+      });
 
       const cleanWa = (storeData.settings.whatsapp || '963949084316').replace(/\D/g, '');
       const waMsg = encodeURIComponent(`مرحباً متجر Drip، قمت بتأكيد طلب جديد:\nرقم الطلب: ${orderId}\nالاسم: ${orderPayload.customer_name}\nالمحافظة: ${orderPayload.city}\nالإجمالي: ${fmtUSD(finalTotal)}\nالدفع: ${payMethod === 'shamcash' ? 'شام كاش' : 'عند الاستلام'}`);
@@ -2745,6 +2820,7 @@
 
     function resetCheckoutUI() {
       document.getElementById('checkoutStepForm').reset();
+      setTimeout(prefillCustomerInfo, 0);
       document.getElementById('receiptPreviewImg').classList.add('hidden');
       document.getElementById('receiptUploadPrompt').classList.remove('hidden');
       clearPinnedLocation();
@@ -3054,7 +3130,7 @@
     }
 
     function closeAllOverlays() {
-      ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
+      ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
     }
@@ -3069,9 +3145,443 @@
       document.getElementById('favOverlay').classList.remove('hidden');
       lucide.createIcons();
     }
-    function openTrackModal() {
+
+    // =====================================================================
+    // حساب الزبون + طلباتي + تتبع بابل + إشعارات كل خطوة
+    // الحساب يُنشأ تلقائياً عند أول طلب (توكن سري محفوظ على هذا الجهاز فقط).
+    // لا يرى الحساب إلا طلباته: المرسلة منه، أو المضافة بـ رقم الطلب + رقم الجوال معاً.
+    // =====================================================================
+    const CUSTOMER_KEY = 'drip_customer_v1';
+    let myOrdersTimer = null;
+    let myOrdersCache = [];
+    const babelLiveCache = {};
+
+    function getCustomer() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || 'null');
+        return c && /^[0-9a-f]{64}$/.test(c.token || '') ? c : null;
+      } catch (e) { return null; }
+    }
+    function setCustomer(c) {
+      try {
+        if (c) localStorage.setItem(CUSTOMER_KEY, JSON.stringify(c));
+        else localStorage.removeItem(CUSTOMER_KEY);
+      } catch (e) {}
+      updateTrackBtnBadge();
+    }
+    function maskPhone(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      return d.length >= 6 ? d.slice(0, 3) + '•••' + d.slice(-3) : '';
+    }
+    function updateTrackBtnBadge() {
+      const b = document.getElementById('openTrackBtn');
+      if (!b) return;
+      const c = getCustomer();
+      b.setAttribute('aria-label', c ? 'طلباتي' : 'تتبع الطلب');
+      b.title = c ? 'طلباتي' : 'تتبع طلبك';
+    }
+
+    async function customerRpc(fn, args) {
+      const { url, key, enabled } = getSupaCreds();
+      if (!enabled) throw new Error('الخادم غير متصل');
+      const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify(args)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && (data.message || data.error)) || ('HTTP ' + res.status));
+      return data;
+    }
+
+    // يُستدعى بعد نجاح الطلب مباشرة: ينشئ الحساب أو يضيف الطلب إليه
+    async function linkOrderToCustomer(orderId, phone) {
+      const cur = getCustomer();
+      try {
+        const r = await customerRpc('customer_link_order', { p_token: cur ? cur.token : null, p_order_id: orderId, p_phone: phone });
+        if (r && r.ok) {
+          setCustomer({ token: r.token || (cur && cur.token), name: r.name || '', phone: r.phone || '' });
+          prefillCustomerInfo();
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') registerWebPushForRole('customer');
+          return true;
+        }
+        return r && r.error ? r.error : false;
+      } catch (e) { return false; }
+    }
+
+    function prefillCustomerInfo() {
+      const c = getCustomer();
+      if (!c) return;
+      const n = document.getElementById('chkName');
+      const p = document.getElementById('chkPhone');
+      if (n && !n.value && c.name) n.value = c.name;
+      if (p && !p.value && c.phone) p.value = c.phone;
+    }
+
+    function openTrackModal() { openMyOrders(); }
+    function openPhoneTrackSearch() {
+      closeAllOverlays();
       document.getElementById('trackOverlay').classList.remove('hidden');
       lucide.createIcons();
+    }
+
+    function openMyOrders() {
+      closeAllOverlays();
+      document.getElementById('myOrdersOverlay').classList.remove('hidden');
+      renderMyOrders(true);
+      clearInterval(myOrdersTimer);
+      myOrdersTimer = setInterval(() => {
+        if (document.getElementById('myOrdersOverlay').classList.contains('hidden')) { clearInterval(myOrdersTimer); return; }
+        if (!document.hidden) renderMyOrders(true, true);
+      }, 60000);
+    }
+    function closeMyOrders() {
+      document.getElementById('myOrdersOverlay').classList.add('hidden');
+      clearInterval(myOrdersTimer);
+    }
+
+    const ORDER_STEPS = [
+      { k: 'new', l: 'استلمنا طلبك', i: 'inbox' },
+      { k: 'confirmed', l: 'تم التأكيد', i: 'badge-check' },
+      { k: 'shipped', l: 'تم الشحن', i: 'truck' },
+      { k: 'delivered', l: 'تم التسليم', i: 'package-check' }
+    ];
+    const ORDER_STATUS_LABEL = { new: 'قيد المراجعة', confirmed: 'تم التأكيد', shipped: 'تم الشحن', delivered: 'تم التسليم', rejected: 'ملغي' };
+    const BABEL_EVENT_LABEL = {
+      Created: 'تم إنشاء الشحنة لدى بابل',
+      ChangedReceiver: 'تم تعديل بيانات المستلم',
+      ArrivedToHub: 'وصلت الشحنة إلى مركز',
+      EnRoute: 'الشحنة في الطريق',
+      DeliveryContact: 'محاولة تواصل معك لتسليم الطلب',
+      DeliveryFailed: 'تعذّر التسليم',
+      CreatedFollowupShipment: 'تم إنشاء شحنة متابعة',
+      OutForDelivery: 'خرجت الشحنة للتوصيل',
+      Delivered: 'تم تسليم الشحنة',
+      ReturnedToSender: 'أُعيدت الشحنة للمتجر',
+      Disposed: 'تم إتلاف الشحنة',
+      ShipmentLost: 'الشحنة مفقودة'
+    };
+    function fmtDateTimeAr(v) {
+      const d = typeof v === 'number' ? new Date(v * 1000) : new Date(v);
+      if (isNaN(d.getTime())) return '';
+      try {
+        return d.toLocaleString('ar-SY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+    }
+
+    function myOrderCardHTML(o) {
+      const safeId = escapeHTML(o.id);
+      const rejected = o.status === 'rejected';
+      const idx = ORDER_STEPS.findIndex(s => s.k === o.status);
+      const steps = rejected ? `
+        <div class="mt-3 rounded-2xl bg-red-50 border border-red-100 px-3 py-2.5 text-xs font-bold text-red-700">تم إلغاء هذا الطلب. للاستفسار تواصل معنا عبر واتساب.</div>` : `
+        <div class="mt-4 grid grid-cols-4 gap-1.5">
+          ${ORDER_STEPS.map((s, i) => `
+            <div class="flex flex-col items-center gap-1.5 text-center">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center ${i <= idx ? 'brand-bg text-white' : 'bg-stone-100 text-stone-400'}"><i data-lucide="${s.i}" class="w-4 h-4"></i></div>
+              <div class="h-1 w-full rounded-full ${i <= idx ? 'brand-bg' : 'bg-stone-100'}"></div>
+              <span class="text-[10.5px] leading-tight font-extrabold ${i <= idx ? 'text-stone-900' : 'text-stone-400'}">${s.l}</span>
+            </div>`).join('')}
+        </div>`;
+      const items = (o.items || []).map(it => {
+        const opt = [it.weight_label, it.color].filter(Boolean).join(' · ');
+        return `<li class="flex justify-between gap-2"><span>${escapeHTML(it.name)}${opt ? ` <span class="text-stone-400">(${escapeHTML(opt)})</span>` : ''}</span><span class="font-bold text-stone-500 shrink-0">×${escapeHTML(String(it.qty || 1))}</span></li>`;
+      }).join('');
+
+      let shipBox = '';
+      if (o.awb_number) {
+        const live = babelLiveCache[o.id];
+        let timeline = [];
+        if (live && Array.isArray(live.updates) && live.updates.length) {
+          timeline = live.updates.slice().reverse().map(u => ({ t: u.text, sub: [u.location, fmtDateTimeAr(u.time)].filter(Boolean).join(' · ') }));
+        } else if (Array.isArray(o.events) && o.events.length) {
+          timeline = o.events.slice().reverse().map(e => ({
+            t: (BABEL_EVENT_LABEL[e.type] || e.type) + (e.hub ? ` (${e.hub})` : ''),
+            sub: [e.reason, fmtDateTimeAr(e.time)].filter(Boolean).join(' · ')
+          }));
+        }
+        const statusLine = (live && live.statusText) || o.shipping_status || 'تم إنشاء الشحنة';
+        shipBox = `
+          <div class="mt-3 rounded-2xl bg-stone-50 border border-stone-200/80 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-stone-200 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-4 h-4 brand-text"></i></span>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-stone-500">بابل إكسبريس · <span dir="ltr" class="font-mono">${escapeHTML(o.awb_number)}</span></div>
+                  <div class="text-sm font-black text-stone-900 truncate">${escapeHTML(BABEL_EVENT_LABEL[statusLine] || statusLine)}</div>
+                </div>
+              </div>
+              <button type="button" data-id="${safeId}" onclick="refreshBabelTracking(this.dataset.id, this)" class="shrink-0 h-9 px-3 rounded-full bg-white border border-stone-200 text-[11px] font-extrabold text-stone-700 flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>تحديث</span></button>
+            </div>
+            ${timeline.length ? `
+            <ol class="mt-3 space-y-2.5 border-r-2 border-stone-200 pr-3 mr-1">
+              ${timeline.slice(0, 12).map((x, i) => `
+                <li class="relative">
+                  <span class="absolute -right-[19px] top-1.5 w-2.5 h-2.5 rounded-full ${i === 0 ? 'brand-bg ring-4 ring-orange-100' : 'bg-stone-300'}"></span>
+                  <div class="text-xs font-extrabold ${i === 0 ? 'text-stone-900' : 'text-stone-600'}">${escapeHTML(x.t)}</div>
+                  ${x.sub ? `<div class="text-[11px] text-stone-400 font-bold">${escapeHTML(x.sub)}</div>` : ''}
+                </li>`).join('')}
+            </ol>` : ''}
+          </div>`;
+      } else if (o.is_governorates && !rejected && o.status !== 'delivered') {
+        shipBox = `<div class="mt-3 rounded-2xl bg-stone-50 border border-stone-200/80 px-3 py-2.5 text-xs font-bold text-stone-500">سيظهر رقم بوليصة بابل وخطوات الشحن هنا فور تسليم الطلب لشركة الشحن.</div>`;
+      }
+
+      const totalTxt = fmtSYP(o.total) ? `${fmtUSD(o.total)} · ${fmtSYP(o.total)}` : fmtUSD(o.total);
+      return `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-4 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-black brand-text" dir="ltr">${safeId}</div>
+              <div class="text-[11px] font-bold text-stone-400 mt-0.5">${escapeHTML(o.order_date || '')}${o.city ? ' · ' + escapeHTML(o.city) : ''}</div>
+            </div>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${rejected ? 'bg-red-50 text-red-700' : o.status === 'delivered' ? 'bg-emerald-50 text-emerald-700' : 'brand-soft-bg brand-text'}">${ORDER_STATUS_LABEL[o.status] || escapeHTML(o.status)}</span>
+          </div>
+          ${steps}
+          ${items ? `<ul class="mt-3 space-y-1 text-xs text-stone-700">${items}</ul>` : ''}
+          <div class="mt-3 pt-3 border-t border-stone-100 flex justify-between text-xs"><span class="font-bold text-stone-500">الإجمالي</span><span class="font-black text-stone-900">${totalTxt}</span></div>
+          ${shipBox}
+        </div>`;
+    }
+
+    function linkFormHTML(compact) {
+      return `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-4 space-y-2.5">
+          ${compact ? '' : `<div class="text-sm font-black text-stone-900">أضف طلباً سابقاً</div>`}
+          <p class="text-xs text-stone-500 font-bold leading-relaxed">أدخل رقم الطلب ورقم الجوال الذي طلبت به، ليُضاف الطلب إلى «طلباتي» على هذا الجهاز.</p>
+          <input id="moLinkId" type="text" inputmode="text" autocomplete="off" placeholder="رقم الطلب مثل DRP-12345678" dir="ltr" class="w-full px-3.5 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-stone-500 text-right">
+          <input id="moLinkPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الجوال" dir="ltr" class="w-full px-3.5 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-stone-500 text-right">
+          <button type="button" onclick="submitLinkOrder(this)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">إضافة الطلب</button>
+        </div>`;
+    }
+
+    function notifCardHTML() {
+      if (typeof Notification === 'undefined') {
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        return isIOS ? `
+          <button type="button" onclick="closeMyOrders(); if (typeof openIosInstallModal === 'function') openIosInstallModal();" class="w-full text-right bg-white rounded-3xl border border-stone-200/70 p-4 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5 brand-text"></i></span>
+            <span class="text-xs font-bold text-stone-600 leading-relaxed">لتصلك إشعارات خطوات طلبك على الآيفون: أضف Drip إلى الشاشة الرئيسية من Safari ثم افتحه من الأيقونة. <span class="brand-text font-extrabold">اعرف كيف</span></span>
+          </button>` : '';
+      }
+      if (Notification.permission === 'granted') return '';
+      if (Notification.permission === 'denied') {
+        return `<div class="bg-white rounded-3xl border border-stone-200/70 p-4 text-xs font-bold text-stone-500">الإشعارات محظورة من إعدادات المتصفح. فعّلها من الإعدادات لتعرف وين صار طلبك.</div>`;
+      }
+      return `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-4 flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5 brand-text"></i></span>
+          <div class="flex-1 min-w-0"><div class="text-sm font-black text-stone-900">إشعار بكل خطوة</div><div class="text-[11px] font-bold text-stone-500">تأكيد، شحن، وصول للمركز، خروج للتوصيل، تسليم</div></div>
+          <button type="button" onclick="enableOrderNotifications()" class="shrink-0 h-10 px-4 rounded-full brand-bg text-white text-xs font-extrabold">فعّل</button>
+        </div>`;
+    }
+
+    async function renderMyOrders(load, silent) {
+      const body = document.getElementById('moBody');
+      const sub = document.getElementById('moSub');
+      const c = getCustomer();
+      if (!c) {
+        sub.textContent = 'تتبّع طلباتك ووصول الشحنة';
+        body.innerHTML = `
+          <div class="bg-white rounded-3xl border border-stone-200/70 p-5 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl brand-soft-bg flex items-center justify-center"><i data-lucide="package-search" class="w-7 h-7 brand-text"></i></div>
+            <div class="mt-3 text-base font-black text-stone-900">طلباتك كلها بمكان واحد</div>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">حسابك يُنشأ تلقائياً أول ما تأكّد طلبك، وتقدر تتابع كل خطوة لحد ما يوصلك الطلب.</p>
+          </div>
+          ${linkFormHTML(false)}
+          <button type="button" onclick="openPhoneTrackSearch()" class="w-full py-2 text-xs font-extrabold text-stone-500 underline underline-offset-4">ما عندك رقم الطلب؟ ابحث برقم الجوال</button>`;
+        lucide.createIcons();
+        return;
+      }
+      sub.textContent = `${c.name || 'أهلاً بك'}${c.phone ? ' · ' + maskPhone(c.phone) : ''}`;
+      if (!silent || !myOrdersCache.length) {
+        body.innerHTML = `${notifCardHTML()}<div id="moList" class="space-y-3"><div class="py-10 text-center text-xs font-bold text-stone-400">جارِ تحميل طلباتك…</div></div>`;
+        lucide.createIcons();
+      }
+      if (!load) return;
+      try {
+        const r = await customerRpc('customer_orders', { p_token: c.token });
+        if (!r || !r.ok) {
+          if (r && r.error === 'AUTH_REQUIRED') { setCustomer(null); return renderMyOrders(false); }
+          throw new Error('ERR');
+        }
+        if (r.name || r.phone) setCustomer({ token: c.token, name: r.name || c.name, phone: r.phone || c.phone });
+        myOrdersCache = r.orders || [];
+        body.innerHTML = `
+          ${notifCardHTML()}
+          <div id="moList" class="space-y-3">
+            ${myOrdersCache.length ? myOrdersCache.map(myOrderCardHTML).join('') : `<div class="py-10 text-center text-xs font-bold text-stone-400">لا توجد طلبات بعد.</div>`}
+          </div>
+          <details class="group">
+            <summary class="list-none cursor-pointer w-full py-3 rounded-full border border-stone-300 bg-white text-center text-xs font-extrabold text-stone-700">+ أضف طلباً سابقاً</summary>
+            <div class="mt-3">${linkFormHTML(true)}</div>
+          </details>
+          <button type="button" onclick="customerLogout()" class="w-full py-2 text-xs font-extrabold text-stone-400">تسجيل الخروج من هذا الجهاز</button>`;
+        lucide.createIcons();
+      } catch (e) {
+        if (!silent) {
+          const list = document.getElementById('moList');
+          if (list) list.innerHTML = `<div class="py-10 text-center text-xs font-bold text-stone-400">تعذّر تحميل الطلبات، تحقّق من الإنترنت وحاول مجدداً.</div>`;
+        }
+      }
+    }
+
+    async function refreshBabelTracking(orderId, btn) {
+      const c = getCustomer();
+      if (!c) return;
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+      try {
+        const { url, key } = getSupaCreds();
+        const res = await fetch(`${url}/functions/v1/babel-proxy`, {
+          method: 'POST',
+          headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ action: '/customerTrack', token: c.token, orderId })
+        });
+        const d = await res.json().catch(() => null);
+        if (!res.ok || !d || d.status !== 'success') throw new Error((d && d.errorMessage) || 'ERR');
+        if (d.tracking) babelLiveCache[orderId] = d.tracking;
+        else showToast('لم يتم تسليم الطلب لشركة الشحن بعد');
+        const o = myOrdersCache.find(x => x.id === orderId);
+        if (o && d.tracking && d.tracking.statusText) o.shipping_status = d.tracking.statusText;
+        const list = document.getElementById('moList');
+        if (list) { list.innerHTML = myOrdersCache.map(myOrderCardHTML).join(''); lucide.createIcons(); }
+      } catch (e) {
+        showToast(e && e.message && e.message !== 'ERR' ? e.message : 'تعذّر تحديث التتبع الآن');
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); }
+      }
+    }
+
+    async function submitLinkOrder(btn) {
+      const id = (document.getElementById('moLinkId').value || '').trim().toUpperCase().replace(/\s+/g, '');
+      const phone = (document.getElementById('moLinkPhone').value || '').trim();
+      const normId = /^\d{6,10}$/.test(id) ? 'DRP-' + id : id;
+      if (!/^DRP-\d{6,10}$/.test(normId) || phone.replace(/\D/g, '').length < 9) {
+        showToast('أدخل رقم الطلب ورقم الجوال بشكل صحيح');
+        return;
+      }
+      btn.disabled = true;
+      const r = await linkOrderToCustomer(normId, phone);
+      btn.disabled = false;
+      if (r === true) { showToast('تمت إضافة الطلب ✅'); renderMyOrders(true); }
+      else showToast(typeof r === 'string' ? r : 'تعذّر إضافة الطلب، حاول مجدداً');
+    }
+
+    async function enableOrderNotifications() {
+      if (typeof Notification === 'undefined') { showToast('المتصفح لا يدعم الإشعارات'); return; }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { showToast('لم يتم منح إذن الإشعارات'); renderMyOrders(false, true); return; }
+        const ok = await registerWebPushForRole('customer');
+        saveLocal(NOTIF_DISMISSED_KEY, 'granted');
+        showToast(ok ? 'تم تفعيل إشعارات طلباتك 🔔' : 'تعذّر تفعيل الإشعارات على هذا المتصفح');
+        renderMyOrders(true, true);
+      } catch (e) { showToast('تعذّر تفعيل الإشعارات'); }
+    }
+
+    async function customerLogout() {
+      const c = getCustomer();
+      if (c) { try { await customerRpc('customer_logout', { p_token: c.token }); } catch (e) {} }
+      setCustomer(null);
+      myOrdersCache = [];
+      showToast('تم تسجيل الخروج من هذا الجهاز');
+      renderMyOrders(false);
+    }
+
+    // ---------------- قوائم منسدلة أجمل (مع بحث) ----------------
+    function normalizeArabicSearch(s) {
+      return String(s || '').toLowerCase()
+        .replace(/[ً-ْـ]/g, '')
+        .replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+        .replace(/\s+/g, ' ').trim();
+    }
+    function enhanceSelect(id, title) {
+      const sel = document.getElementById(id);
+      if (!sel || sel.dataset.enhanced) return;
+      sel.dataset.enhanced = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'drip-select';
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add('drip-select-native');
+      sel.tabIndex = -1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'drip-select-btn';
+      btn.setAttribute('aria-haspopup', 'listbox');
+      btn.innerHTML = '<span class="dsb-text"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+      wrap.appendChild(btn);
+      const sync = () => {
+        const o = sel.options[sel.selectedIndex];
+        const has = Boolean(o && o.value !== '');
+        btn.querySelector('.dsb-text').textContent = o ? o.textContent : title;
+        btn.classList.toggle('is-placeholder', !has);
+        btn.disabled = sel.disabled;
+        btn.setAttribute('aria-label', title + (has ? ': ' + o.textContent : ''));
+      };
+      // تحديث الزر حتى عندما يغيّر الكود القيمة مباشرة
+      ['value', 'selectedIndex'].forEach(prop => {
+        const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+        Object.defineProperty(sel, prop, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); sync(); } });
+      });
+      sel.addEventListener('change', sync);
+      new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+      btn.addEventListener('click', () => openDripPicker(sel, title));
+      sync();
+    }
+    function openDripPicker(sel, title) {
+      const ov = document.getElementById('dripPicker');
+      const list = ov.querySelector('.dp-list');
+      const input = ov.querySelector('.dp-search input');
+      ov.querySelector('.dp-title').textContent = title;
+      const opts = Array.from(sel.options).filter(o => o.value !== '' && !o.disabled);
+      const render = (q) => {
+        const nq = normalizeArabicSearch(q);
+        const shown = nq ? opts.filter(o => normalizeArabicSearch(o.textContent).includes(nq)) : opts;
+        list.innerHTML = shown.length ? shown.map(o => `
+          <li><button type="button" role="option" aria-selected="${o.value === sel.value}" data-v="${escapeHTML(o.value)}" class="dp-item${o.value === sel.value ? ' is-on' : ''}">
+            <span>${escapeHTML(o.textContent)}</span>
+            ${o.value === sel.value ? '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+          </button></li>`).join('') : '<li class="dp-empty">لا توجد نتائج</li>';
+      };
+      ov.querySelector('.dp-search').style.display = opts.length > 7 ? '' : 'none';
+      input.value = '';
+      input.oninput = () => render(input.value);
+      list.onclick = (e) => {
+        const b = e.target.closest('.dp-item');
+        if (!b) return;
+        sel.value = b.dataset.v;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        closeDripPicker();
+      };
+      render('');
+      ov.classList.add('open');
+      const on = list.querySelector('.is-on');
+      if (on) on.scrollIntoView({ block: 'center' });
+      if (opts.length > 7 && !/iphone|ipad|android/i.test(navigator.userAgent)) setTimeout(() => input.focus(), 60);
+    }
+    function closeDripPicker() {
+      document.getElementById('dripPicker').classList.remove('open');
+    }
+
+    function initCustomerFeatures() {
+      [['chkCity', 'المدينة'], ['babelCitySelect', 'المحافظة'], ['babelAreaSelect', 'المنطقة / المدينة'], ['babelNeighbourhoodSelect', 'الحي']]
+        .forEach(([id, t]) => enhanceSelect(id, t));
+      document.getElementById('dripPicker').addEventListener('click', (e) => { if (e.target.id === 'dripPicker') closeDripPicker(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDripPicker(); });
+      document.getElementById('myOrdersOverlay').addEventListener('click', (e) => { if (e.target.id === 'myOrdersOverlay') closeMyOrders(); });
+      updateTrackBtnBadge();
+      prefillCustomerInfo();
+      // ربط إشعارات هذا المتصفح بالحساب (إن كانت مفعّلة مسبقاً)
+      if (getCustomer() && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        setTimeout(() => registerWebPushForRole('customer'), 4000);
+      }
+      try {
+        const qp = new URLSearchParams(location.search);
+        if (qp.get('orders') === '1') {
+          history.replaceState(null, '', location.pathname);
+          setTimeout(openMyOrders, 300);
+        }
+      } catch (e) {}
     }
 
     function renderAll() {
@@ -3096,13 +3606,14 @@
     document.getElementById('openFavBtn').addEventListener('click', openFavDrawer);
     document.getElementById('openTrackBtn').addEventListener('click', openTrackModal);
 
-    ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
+    ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) closeAllOverlays();
       });
     });
 
     renderAll();
+    initCustomerFeatures();
     syncPublicStoreFromSupabase();
     checkPeriodicCustomerReminder();
     checkAdminBroadcasts();
