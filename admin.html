@@ -1319,6 +1319,7 @@
           if (data && data.ok && data.token) {
             resetLoginGuard();
             adminToken = data.token;
+            setTimeout(() => { try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') registerAdminWebPush(); } catch (e) {} }, 2500);
             adminUsername = data.username || user;
             try {
               sessionStorage.setItem(SESSION_TOKEN_KEY, adminToken);
@@ -3208,6 +3209,7 @@
         const data = await supaRpc('admin_login_faceid', { p_cred_id: credId, p_face_token: dbFaceToken });
         if (data && data.ok && data.token) {
           adminToken = data.token;
+          setTimeout(() => { try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') registerAdminWebPush(); } catch (e) {} }, 2500);
           adminUsername = data.username || 'admin';
           if (data.face_token) {
             try { localStorage.setItem(FACEID_TOKEN_KEY, data.face_token); } catch (e) {}
@@ -3417,6 +3419,8 @@
       renderAll();
       pullDashboardFromSupabase();
       setTimeout(checkNoonExchangeAndLowStockAlerts, 1500);
+      // تجديد اشتراك إشعارات الأدمن تلقائياً (لتوصل الإشعارات حتى لو اللوحة مسكّرة)
+      setTimeout(() => { try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') registerAdminWebPush(); } catch (e) {} }, 2500);
     } else {
       updateFaceIdUI();
       lucide.createIcons();
