@@ -764,6 +764,11 @@
                   <span>موقعي الحالي (GPS)</span>
                 </button>
               </div>
+              <form onsubmit="event.preventDefault(); searchMapPlace();" class="flex items-center gap-2">
+                <input id="mapSearchInput" type="search" maxlength="120" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مكانك: مثال صحنايا كازية النصر" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm outline-none focus:border-stone-500">
+                <button type="submit" id="mapSearchBtn" class="h-10 px-3.5 rounded-xl brand-bg text-white text-xs font-extrabold flex items-center gap-1 shrink-0"><i data-lucide="search" class="w-4 h-4"></i><span>بحث</span></button>
+              </form>
+              <div id="mapSearchResults" class="hidden space-y-1.5"></div>
               <div id="checkoutMapBox" class="w-full rounded-xl overflow-hidden border border-stone-200 z-0" style="height: 190px;"></div>
               <div class="flex items-center justify-between text-[11px]">
                 <span id="locationStatusText" class="text-stone-500 font-bold">اضغط على الخريطة أو زر GPS لتحديد موقعك بدقة</span>
@@ -773,7 +778,7 @@
           </div>
 
           <div class="pt-2 border-t border-stone-100">
-            <label class="block text-xs font-bold text-stone-600 mb-2">طريقة الدفع (بالدولار الأمريكي $)</label>
+            <label id="payMethodLabel" class="block text-xs font-bold text-stone-600 mb-2">طريقة الدفع (بالدولار الأمريكي $)</label>
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" id="payCodBtn" onclick="selectPaymentMethod('cod')" class="p-3 rounded-2xl border-2 brand-border brand-soft-bg text-right transition">
                 <div class="flex items-center gap-2 font-extrabold text-sm text-stone-900">
@@ -1266,6 +1271,14 @@
       return '$' + (Number.isInteger(n) ? n : n.toFixed(2));
     }
 
+    // توصيل دمشق وريفها (وديلي): كل الأسعار بالليرة السورية فقط بدون دولار
+    function isLocalSypMode() {
+      return typeof babelShippingState !== 'undefined' && babelShippingState.mode !== 'governorates' && getAdminSypRate() > 0;
+    }
+    function money(usd) {
+      return isLocalSypMode() ? fmtSYP(usd) : fmtUSD(usd);
+    }
+
     function fmtSYP(usd) {
       const rate = getAdminSypRate();
       if (!rate) return '';
@@ -1320,6 +1333,74 @@
       document.getElementById('locationStatusText').className = 'text-emerald-700 font-extrabold';
       document.getElementById('clearLocBtn').classList.remove('hidden');
       if (typeof scheduleWadilyQuote === 'function') { renderWadilyBox(); scheduleWadilyQuote(); }
+    }
+
+    // البحث عن مكان بالاسم (OpenStreetMap / Nominatim) — محصور بدمشق وريفها
+    let mapSearchBusy = false;
+    let mapSearchLast = 0;
+    async function nominatimSearch(q) {
+      const u = new URL('https://nominatim.openstreetmap.org/search');
+      u.searchParams.set('format', 'jsonv2');
+      u.searchParams.set('q', q);
+      u.searchParams.set('accept-language', 'ar');
+      u.searchParams.set('countrycodes', 'sy');
+      u.searchParams.set('viewbox', '35.75,34.1,37.35,32.85');
+      u.searchParams.set('bounded', '1');
+      u.searchParams.set('limit', '6');
+      const wait = 1100 - (Date.now() - mapSearchLast);
+      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      mapSearchLast = Date.now();
+      const res = await fetch(u.toString(), { headers: { Accept: 'application/json' }, referrerPolicy: 'strict-origin-when-cross-origin' });
+      if (!res.ok) throw new Error('search');
+      const data = await res.json();
+      return (Array.isArray(data) ? data : []).map(x => ({
+        lat: Number(x.lat), lng: Number(x.lon), name: String(x.display_name || '').slice(0, 160)
+      })).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lng) && x.lat >= 32.85 && x.lat <= 34.1 && x.lng >= 35.75 && x.lng <= 37.35);
+    }
+    async function searchMapPlace() {
+      const input = document.getElementById('mapSearchInput');
+      const box = document.getElementById('mapSearchResults');
+      const raw = String(input.value || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (raw.length < 2 || mapSearchBusy) return;
+      mapSearchBusy = true;
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="text-[11px] font-bold text-stone-500">جارِ البحث…</div>';
+      try {
+        const fillers = /(^|\s)(جانب|بجانب|قرب|بالقرب من|مقابل|قبال|عند|خلف|ورا|حد|بعد|قبل|طلعة|نزلة|من|في|شارع)(?=\s|$)/g;
+        const cleaned = raw.replace(fillers, ' ').replace(/\s+/g, ' ').trim();
+        const words = cleaned.split(' ').filter(Boolean);
+        const tries = [raw];
+        if (cleaned && cleaned !== raw) tries.push(cleaned);
+        if (words.length > 2) tries.push(words.slice(1).join(' '));
+        if (words.length > 1) tries.push(words.slice(0, 2).join(' '), words[0]);
+        let results = [];
+        for (const q of [...new Set(tries)].slice(0, 4)) {
+          results = await nominatimSearch(q);
+          if (results.length) break;
+        }
+        if (!results.length) {
+          box.innerHTML = '<div class="text-[11px] font-bold text-stone-500">ما لقينا المكان — جرّب اسم المنطقة فقط أو اضغط على الخريطة مباشرة</div>';
+          return;
+        }
+        box.innerHTML = results.map((r, i) => `
+          <button type="button" data-i="${i}" class="map-res w-full text-right px-3 py-2 rounded-xl bg-white border border-stone-200 text-[12px] font-bold text-stone-700 flex items-center gap-2 hover:border-stone-400">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 brand-text shrink-0"></i><span class="line-clamp-2">${escapeHTML(r.name)}</span>
+          </button>`).join('');
+        box.querySelectorAll('.map-res').forEach(btn => btn.addEventListener('click', () => {
+          const r = results[Number(btn.dataset.i)];
+          if (!r) return;
+          initCheckoutMap();
+          setPinnedLocation(r.lat, r.lng);
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          showToast('تم — اسحب الدبوس للمكان الدقيق إذا لزم');
+        }));
+        lucide.createIcons();
+      } catch (e) {
+        box.innerHTML = '<div class="text-[11px] font-bold text-red-600">تعذّر البحث الآن — اضغط على الخريطة لتحديد موقعك</div>';
+      } finally {
+        mapSearchBusy = false;
+      }
     }
 
     function clearPinnedLocation() {
@@ -2166,6 +2247,7 @@
       babelShippingState.mode = mode === 'governorates' ? 'governorates' : 'local';
       setTimeout(renderWadilyBox, 0);
       { const rm = document.getElementById('mapReqMark'); if (rm) rm.classList.toggle('hidden', babelShippingState.mode === 'governorates'); }
+      setTimeout(() => { try { renderCartDrawer(); syncCheckoutTotalsUI(); } catch (e) {} }, 0);
       const localBtn = document.getElementById('delLocalBtn');
       const govBtn = document.getElementById('delGovBtn');
       const localWrap = document.getElementById('localCityWrap');
@@ -2492,9 +2574,12 @@
       const { total } = calcCartTotals();
       const sypStr = fmtSYP(total);
       const btnText = document.getElementById('submitOrderBtnText');
-      if (btnText) btnText.textContent = sypStr ? `تأكيد الطلب — ${fmtUSD(total)} (${sypStr})` : `تأكيد الطلب — ${fmtUSD(total)}`;
+      const local = isLocalSypMode();
+      if (btnText) btnText.textContent = local ? `تأكيد الطلب — ${sypStr}` : (sypStr ? `تأكيد الطلب — ${fmtUSD(total)} (${sypStr})` : `تأكيد الطلب — ${fmtUSD(total)}`);
       const shamTag = document.getElementById('shamAmountTag');
-      if (shamTag) shamTag.textContent = sypStr ? `${fmtUSD(total)} • ${sypStr}` : `المبلغ: ${fmtUSD(total)}`;
+      if (shamTag) shamTag.textContent = local ? `المبلغ: ${sypStr}` : (sypStr ? `${fmtUSD(total)} • ${sypStr}` : `المبلغ: ${fmtUSD(total)}`);
+      const payLbl = document.getElementById('payMethodLabel');
+      if (payLbl) payLbl.textContent = local ? 'طريقة الدفع (بالليرة السورية)' : 'طريقة الدفع (بالدولار الأمريكي $)';
     }
 
     async function applyCoupon(sourceInputId = 'couponInput') {
@@ -2529,7 +2614,7 @@
           const data = await res.json();
           if (data && data.valid) {
             appliedCoupon = { code: data.code, type: data.type, value: Number(data.value), minItems: Number(data.min_items || 1) };
-            setFb(`تم تطبيق كود ${appliedCoupon.code} (${appliedCoupon.type === 'percent' ? appliedCoupon.value + '%' : fmtUSD(appliedCoupon.value)} خصم)`, true);
+            setFb(`تم تطبيق كود ${appliedCoupon.code} (${appliedCoupon.type === 'percent' ? appliedCoupon.value + '%' : money(appliedCoupon.value)} خصم)`, true);
           } else {
             appliedCoupon = null;
             setFb((data && data.reason) || 'كود الخصم غير صالح أو منتهي الصلاحية.', false);
@@ -2566,7 +2651,7 @@
         return;
       }
       appliedCoupon = found;
-      setFb(`تم تطبيق كود ${found.code} (${found.type === 'percent' ? found.value + '%' : fmtUSD(found.value)} خصم)`, true);
+      setFb(`تم تطبيق كود ${found.code} (${found.type === 'percent' ? found.value + '%' : money(found.value)} خصم)`, true);
       renderCartDrawer();
       syncCheckoutTotalsUI();
     }
@@ -2591,7 +2676,7 @@
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 line-clamp-2">${escapeHTML(item.name)}</div>
             ${badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : ''}
-            <div class="text-sm font-black brand-text mt-1">${fmtUSD(item.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(item.price)}">${fmtSYP(item.price)}</span></div>
+            <div class="text-sm font-black brand-text mt-1">${isLocalSypMode() ? fmtSYP(item.price) : `${fmtUSD(item.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(item.price)}">${fmtSYP(item.price)}</span>`}</div>
           </div>
           <div class="flex items-center gap-1.5 bg-stone-100 rounded-full p-1">
             <button type="button" data-key="${keyAttr}" onclick="updateCartQty(this.dataset.key, 1)" class="w-6 h-6 rounded-full bg-white shadow-xs font-bold text-stone-800 flex items-center justify-center">+</button>
@@ -2603,19 +2688,22 @@
       }).join('');
 
       const { subtotal, discount, shipping, codFee, total } = calcCartTotals();
-      document.getElementById('cartSubtotal').textContent = fmtUSD(subtotal);
+      document.getElementById('cartSubtotal').textContent = money(subtotal);
       document.getElementById('cartCodFeeRow').classList.toggle('hidden', !(codFee > 0));
       document.getElementById('cartCodFeeVal').textContent = fmtUSD(codFee);
       updateCodFeeUI();
       renderWadilyBox();
       document.getElementById('cartShipping').textContent = babelShippingState.mode === 'governorates'
         ? (babelShippingState.calculated ? formatBabelCurrencyLabel(babelShippingState.price, babelShippingState.currency, babelShippingState.isNewSYP) : 'يُحسب حسب الحي')
-        : (isWadilyEnabled() && !selectedWadilyService() ? 'حسب موقعك' : (shipping === 0 ? 'مجاني' : fmtUSD(shipping)));
-      document.getElementById('cartTotal').textContent = fmtUSD(total);
+        : (isWadilyEnabled() && !selectedWadilyService() ? 'حسب موقعك' : (shipping === 0 ? 'مجاني' : money(shipping)));
+      document.getElementById('cartTotal').textContent = money(total);
       const ctSyp = document.getElementById('cartTotalSyp');
-      if (ctSyp) { ctSyp.dataset.usd = String(total); ctSyp.textContent = fmtSYP(total); }
+      if (ctSyp) {
+        if (isLocalSypMode()) { delete ctSyp.dataset.usd; ctSyp.textContent = ''; }
+        else { ctSyp.dataset.usd = String(total); ctSyp.textContent = fmtSYP(total); }
+      }
       document.getElementById('cartDiscountRow').classList.toggle('hidden', discount <= 0);
-      document.getElementById('cartDiscountVal').textContent = '-' + fmtUSD(discount);
+      document.getElementById('cartDiscountVal').textContent = '-' + money(discount);
     }
 
     function updateBadges() {
@@ -2916,7 +3004,7 @@
       document.getElementById('checkoutStepForm').classList.add('hidden');
       document.getElementById('orderSuccessView').classList.remove('hidden');
       document.getElementById('confOrderId').textContent = orderId;
-      document.getElementById('confOrderTotal').textContent = fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal);
+      document.getElementById('confOrderTotal').textContent = (!isGov && fmtSYP(finalTotal)) ? fmtSYP(finalTotal) : (fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal));
       document.getElementById('confOrderPay').textContent = payMethod === 'shamcash' ? 'شام كاش (تم إرفاق الوصل)' : 'الدفع عند الاستلام';
       lastInvoiceData = {
         id: orderId,
@@ -3401,8 +3489,7 @@
               </span>
             </span>
             <span class="text-left shrink-0">
-              <span class="block text-sm font-black brand-text">${escapeHTML(formatBabelCurrencyLabel(Number(s.fee) || 0, 'SYP', wadilyState.isNewSYP))}</span>
-              <span class="block text-[10.5px] font-bold text-stone-400" dir="ltr">${usd > 0 ? '≈ ' + fmtUSD(usd) : ''}</span>
+              <span class="block text-sm font-black brand-text">${escapeHTML(usd > 0 && fmtSYP(usd) ? fmtSYP(usd) : formatBabelCurrencyLabel(Number(s.fee) || 0, 'SYP', wadilyState.isNewSYP))}</span>
             </span>
           </button>`;
       }).join('');
@@ -3439,6 +3526,8 @@
     }
 
     function buildInvoiceHTML(d) {
+      const ivLocal = d && d.is_governorates === false && getAdminSypRate() > 0;
+      const fmtUSD = (v) => ivLocal ? fmtSYP(v) : window.fmtUSD(v);
       const rows = (d.items || []).map((it, i) => {
         const opt = [it.weight_label, it.color].filter(Boolean).join(' · ');
         const price = Number(it.price) || 0;
@@ -3453,7 +3542,7 @@
           </tr>`;
       }).join('');
       const line = (label, val, cls = '') => `<div class="iv-trow ${cls}"><span>${label}</span><span dir="ltr">${val}</span></div>`;
-      const totalSyp = fmtSYP(d.total);
+      const totalSyp = ivLocal ? '' : fmtSYP(d.total);
       const statusLabel = (typeof ORDER_STATUS_LABEL !== 'undefined' && ORDER_STATUS_LABEL[d.status]) || '';
       const logo = brandLogoSrc();
       return `
@@ -3809,7 +3898,7 @@
         shipBox = `<div class="mt-3 rounded-2xl bg-stone-50 border border-stone-200/80 px-3 py-2.5 text-xs font-bold text-stone-500">سيظهر رقم بوليصة بابل وخطوات الشحن هنا فور تسليم الطلب لشركة الشحن.</div>`;
       }
 
-      const totalTxt = fmtSYP(o.total) ? `${fmtUSD(o.total)} · ${fmtSYP(o.total)}` : fmtUSD(o.total);
+      const totalTxt = (o.is_governorates === false && fmtSYP(o.total)) ? fmtSYP(o.total) : (fmtSYP(o.total) ? `${fmtUSD(o.total)} · ${fmtSYP(o.total)}` : fmtUSD(o.total));
       return `
         <div class="bg-white rounded-3xl border border-stone-200/70 p-4 shadow-sm">
           <div class="flex items-start justify-between gap-2">
