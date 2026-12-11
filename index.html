@@ -3526,7 +3526,18 @@
       const c = getCustomer();
       openInvoice({ ...o, phone: (c && c.phone) || '' });
     }
-    function printInvoice() {
+    function loadScriptOnce(src, integrity) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[data-src="${src}"]`)) return resolve();
+        const sc = document.createElement('script');
+        sc.src = src; sc.integrity = integrity; sc.crossOrigin = 'anonymous'; sc.async = true;
+        sc.dataset.src = src;
+        sc.onload = () => resolve();
+        sc.onerror = () => { sc.remove(); reject(new Error('load failed')); };
+        document.head.appendChild(sc);
+      });
+    }
+    function printInvoiceNative() {
       const d = lastInvoiceData;
       const prevTitle = document.title;
       if (d && d.id) document.title = `فاتورة ${d.id} - Drip`;
@@ -3537,7 +3548,69 @@
         window.removeEventListener('afterprint', done);
       };
       window.addEventListener('afterprint', done);
-      setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
+      setTimeout(() => { window.print(); setTimeout(done, 60000); }, 50);
+    }
+    let invoicePdfBusy = false;
+    async function printInvoice() {
+      const d = lastInvoiceData;
+      const paper = document.getElementById('invoicePaper');
+      if (!d || !d.id || !paper || invoicePdfBusy) return;
+      invoicePdfBusy = true;
+      showToast('جارٍ تجهيز ملف PDF...');
+      let holder = null;
+      try {
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H');
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk');
+        if (!window.html2canvas || !window.jspdf) throw new Error('libs');
+        if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+        // نسخة بعرض ثابت حتى تطلع الفاتورة بنفس الشكل على أي جهاز
+        holder = document.createElement('div');
+        holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:720px;background:#fff;z-index:-1;';
+        holder.setAttribute('dir', 'rtl');
+        const clone = paper.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.maxWidth = 'none'; clone.style.width = '720px'; clone.style.boxShadow = 'none'; clone.style.margin = '0';
+        holder.appendChild(clone);
+        document.body.appendChild(holder);
+        const canvas = await window.html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 720 });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        const pageW = 210, pageH = 297, margin = 8;
+        const imgW = pageW - margin * 2;
+        const pxPerMm = canvas.width / imgW;
+        const sliceHpx = Math.floor((pageH - margin * 2) * pxPerMm);
+        let y = 0, first = true;
+        while (y < canvas.height) {
+          const h = Math.min(sliceHpx, canvas.height - y);
+          const part = document.createElement('canvas');
+          part.width = canvas.width; part.height = h;
+          const ctx = part.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, part.width, h);
+          ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+          if (!first) pdf.addPage();
+          pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h / pxPerMm);
+          first = false; y += h;
+        }
+        const name = `Drip-Invoice-${String(d.id).replace(/[^A-Za-z0-9-]/g, '')}.pdf`;
+        const blob = pdf.output('blob');
+        const file = new File([blob], name, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: `فاتورة ${d.id}` }); }
+          catch (e) { if (e && e.name !== 'AbortError') throw e; }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = name; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+      } catch (e) {
+        showToast('تعذّر إنشاء PDF، سيتم فتح الطباعة بدلاً من ذلك');
+        printInvoiceNative();
+      } finally {
+        if (holder) holder.remove();
+        invoicePdfBusy = false;
+      }
     }
 
     // =====================================================================
