@@ -198,6 +198,51 @@
     .dp-item:hover { background: #FBF3EE; }
     .dp-item.is-on { background: #FBF3EE; color: var(--brand); }
     .dp-empty { padding: 28px 12px; text-align: center; font-size: 13px; font-weight: 700; color: #A8A29E; }
+  
+    /* ===== فاتورة الطلب ===== */
+    .iv-paper { background: #fff; color: #1C1917; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.25); direction: rtl; font-size: 13px; }
+    .iv-head { background: var(--brand); color: #fff; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .iv-brand { display: flex; align-items: center; gap: 12px; }
+    .iv-logo { height: 52px; width: auto; filter: brightness(0) invert(1); }
+    .iv-logo-txt { font-size: 30px; font-weight: 900; }
+    .iv-store { font-size: 18px; font-weight: 900; }
+    .iv-tag { font-size: 11px; opacity: .85; font-weight: 700; }
+    .iv-meta { text-align: left; }
+    .iv-title { font-size: 12px; font-weight: 800; opacity: .85; }
+    .iv-id { font-size: 20px; font-weight: 900; letter-spacing: .5px; }
+    .iv-date { font-size: 11px; opacity: .85; font-weight: 700; }
+    .iv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 18px 24px 6px; }
+    @media (max-width: 560px) { .iv-grid { grid-template-columns: 1fr; } }
+    .iv-box { background: #FBF7F3; border: 1px solid #F0E6DE; border-radius: 14px; padding: 10px 12px; }
+    .iv-lbl { font-size: 10.5px; font-weight: 800; color: var(--brand); margin-bottom: 2px; }
+    .iv-val { font-size: 13px; font-weight: 800; }
+    .iv-sub { font-size: 11.5px; color: #57534E; font-weight: 600; margin-top: 2px; line-height: 1.6; }
+    .iv-table { width: calc(100% - 48px); margin: 12px 24px 0; border-collapse: collapse; }
+    .iv-table th { background: #F3EAE3; color: #44403C; font-size: 11px; font-weight: 900; padding: 9px 8px; text-align: right; }
+    .iv-table th:first-child { border-radius: 0 10px 10px 0; } .iv-table th:last-child { border-radius: 10px 0 0 10px; }
+    .iv-table td { padding: 10px 8px; border-bottom: 1px solid #F3ECE6; vertical-align: top; font-weight: 700; }
+    .iv-n { width: 28px; color: #A8A29E; text-align: center !important; }
+    .iv-c { text-align: center !important; white-space: nowrap; }
+    .iv-pname { font-weight: 800; } .iv-popt { font-size: 11px; color: #78716C; font-weight: 600; }
+    .iv-totals { margin: 14px 24px 0 24px; margin-inline-start: auto; max-width: 320px; padding-bottom: 6px; }
+    .iv-trow { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #57534E; padding: 4px 0; }
+    .iv-green { color: #047857; }
+    .iv-grand { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 900; font-size: 15px; }
+    .iv-grand-val { text-align: left; display: flex; flex-direction: column; align-items: flex-end; }
+    .iv-grand-val small { font-size: 11px; opacity: .85; font-weight: 700; }
+    .iv-due { margin-top: 8px; font-size: 12px; font-weight: 700; color: #44403C; text-align: center; }
+    .iv-foot { margin-top: 18px; padding: 16px 24px 20px; border-top: 2px dashed #EDE3DB; text-align: center; font-size: 12px; font-weight: 700; color: #57534E; }
+    .iv-foot-sub { font-size: 11px; color: #A8A29E; margin-top: 4px; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html.printing-invoice body > *:not(#invoiceOverlay) { display: none !important; }
+      html.printing-invoice #invoiceOverlay { position: static !important; display: block !important; background: none !important; overflow: visible !important; backdrop-filter: none !important; }
+      html.printing-invoice #invoiceOverlay > div { padding: 0 !important; min-height: 0 !important; }
+      html.printing-invoice .no-print { display: none !important; }
+      html.printing-invoice .iv-paper { box-shadow: none; border: 1px solid #EDE3DB; max-width: none; }
+      html.printing-invoice body { background: #fff !important; }
+      .iv-paper, .iv-head, .iv-grand, .iv-table th, .iv-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-orange-100">
@@ -574,6 +619,7 @@
             <div class="flex justify-between text-stone-600"><span>المجموع الفرعي</span><span id="cartSubtotal" class="font-bold">$0.00</span></div>
             <div id="cartDiscountRow" class="hidden flex justify-between text-emerald-700 font-bold"><span>الخصم</span><span id="cartDiscountVal">-$0.00</span></div>
             <div class="flex justify-between text-stone-600"><span>التوصيل</span><span id="cartShipping" class="font-bold">$0.00</span></div>
+            <div id="cartCodFeeRow" class="hidden flex justify-between text-stone-600"><span>رسوم الدفع عند الاستلام</span><span id="cartCodFeeVal" class="font-bold">$0.00</span></div>
             <div class="flex justify-between items-baseline text-base font-black text-stone-900 pt-2 border-t border-stone-200"><span>الإجمالي النهائي</span><div class="text-left"><div id="cartTotal" class="brand-text">$0.00</div><div id="cartTotalSyp" data-usd="0" class="text-xs font-bold text-stone-500"></div></div></div>
           </div>
 
@@ -627,6 +673,14 @@
                 <label class="block text-xs font-bold text-stone-600 mb-1">العنوان التفصيلي *</label>
                 <input id="chkAddress" type="text" required maxlength="160" placeholder="الحي، الشارع، البناء" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-stone-500">
               </div>
+            </div>
+
+            <div id="wadilyBox" class="hidden rounded-2xl border border-orange-200 bg-orange-50/40 p-3.5 space-y-2.5">
+              <div class="flex items-center gap-1.5 text-xs font-black brand-text">
+                <i data-lucide="bike" class="w-4 h-4"></i><span>التوصيل داخل دمشق وريفها عبر وديلي</span>
+              </div>
+              <div id="wadilyStatus" class="text-[11px] font-bold text-stone-500"></div>
+              <div id="wadilyServices" class="space-y-2"></div>
             </div>
 
             <div id="babelShippingBox" class="hidden rounded-2xl border border-orange-200 bg-orange-50/40 p-3.5 space-y-3">
@@ -725,7 +779,7 @@
                 <div class="flex items-center gap-2 font-extrabold text-sm text-stone-900">
                   <i data-lucide="banknote" class="w-4 h-4 brand-text"></i><span>عند الاستلام</span>
                 </div>
-                <div class="text-[11px] text-stone-500 mt-0.5">ادفع نقداً للمندوب</div>
+                <div id="payCodSub" class="text-[11px] text-stone-500 mt-0.5">ادفع نقداً للمندوب</div>
               </button>
               <button type="button" id="payShamBtn" onclick="selectPaymentMethod('shamcash')" class="p-3 rounded-2xl border-2 border-stone-200 bg-white text-right transition">
                 <div class="flex items-center gap-2 font-extrabold text-sm text-stone-900">
@@ -733,6 +787,9 @@
                 </div>
                 <div class="text-[11px] text-stone-500 mt-0.5">تحويل + إرفاق وصل</div>
               </button>
+            </div>
+            <div id="codFeeNote" class="hidden mt-2.5 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-[11.5px] font-bold text-amber-900 leading-relaxed">
+              <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i><span id="codFeeNoteText"></span>
             </div>
           </div>
 
@@ -799,7 +856,10 @@
           <div class="flex justify-between"><span class="text-stone-500">الإجمالي:</span><span id="confOrderTotal" class="font-black"></span></div>
           <div class="flex justify-between"><span class="text-stone-500">طريقة الدفع:</span><span id="confOrderPay" class="font-bold"></span></div>
         </div>
-        <button type="button" onclick="closeAllOverlays(); resetCheckoutUI(); openMyOrders();" class="mt-4 w-full py-3 rounded-full brand-bg text-white font-extrabold text-sm flex items-center justify-center gap-2">
+        <button type="button" onclick="openInvoice(lastInvoiceData)" class="mt-4 w-full py-3 rounded-full bg-stone-900 text-white font-extrabold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="receipt-text" class="w-4 h-4"></i><span>عرض الفاتورة / حفظ PDF</span>
+        </button>
+        <button type="button" onclick="closeAllOverlays(); resetCheckoutUI(); openMyOrders();" class="mt-2.5 w-full py-3 rounded-full brand-bg text-white font-extrabold text-sm flex items-center justify-center gap-2">
           <i data-lucide="package-search" class="w-4 h-4"></i><span>تابع طلبك خطوة بخطوة</span>
         </button>
         <button type="button" id="confNotifBtn" onclick="enableOrderNotifications()" class="hidden mt-2.5 w-full py-3 rounded-full border border-stone-300 bg-white text-stone-800 font-extrabold text-sm flex items-center justify-center gap-2">
@@ -839,6 +899,17 @@
         <button type="button" onclick="closeMyOrders()" aria-label="إغلاق" class="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="moBody" class="flex-1 overflow-y-auto p-4 space-y-3 pb-10"></div>
+    </div>
+  </div>
+
+  <!-- ==================== فاتورة الطلب ==================== -->
+  <div id="invoiceOverlay" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6">
+      <div class="iv-actions no-print w-full max-w-[720px] flex items-center justify-between gap-2 mb-3">
+        <button type="button" onclick="closeInvoice()" class="h-11 px-4 rounded-full bg-white/95 text-stone-800 text-sm font-extrabold flex items-center gap-1.5"><i data-lucide="x" class="w-4 h-4"></i><span>إغلاق</span></button>
+        <button type="button" onclick="printInvoice()" class="h-11 px-5 rounded-full brand-bg text-white text-sm font-extrabold flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i><span>طباعة / حفظ PDF</span></button>
+      </div>
+      <div id="invoiceBody" class="w-full max-w-[720px]"></div>
     </div>
   </div>
 
@@ -1248,6 +1319,7 @@
       document.getElementById('locationStatusText').textContent = `تم تحديد الموقع بدقة (${customerLocation.lat}, ${customerLocation.lng})`;
       document.getElementById('locationStatusText').className = 'text-emerald-700 font-extrabold';
       document.getElementById('clearLocBtn').classList.remove('hidden');
+      if (typeof scheduleWadilyQuote === 'function') { renderWadilyBox(); scheduleWadilyQuote(); }
     }
 
     function clearPinnedLocation() {
@@ -1256,6 +1328,7 @@
       document.getElementById('locationStatusText').textContent = 'اضغط على الخريطة أو زر GPS لتحديد موقعك بدقة';
       document.getElementById('locationStatusText').className = 'text-stone-500 font-bold';
       document.getElementById('clearLocBtn').classList.add('hidden');
+      if (typeof resetWadilyQuote === 'function') { resetWadilyQuote(); renderCartDrawer(); syncCheckoutTotalsUI(); }
     }
 
     function detectMyGPSLocation() {
@@ -1956,14 +2029,17 @@
           rawShipping = babelShippingState.calculated && Number.isFinite(Number(babelShippingState.usdEquivalent))
             ? Number(babelShippingState.usdEquivalent)
             : 0;
+        } else if (isWadilyEnabled()) {
+          rawShipping = wadilyServiceUsd(selectedWadilyService());
         } else {
           const fee = Number(storeData.settings.shippingFee);
           rawShipping = Number.isFinite(fee) && fee >= 0 ? fee : 0;
         }
       }
       const shipping = Number(Math.max(0, rawShipping).toFixed(2));
-      const total = Number(Math.max(0, subtotal - discount + shipping).toFixed(2));
-      return { subtotal, discount, shipping, total, totalItems };
+      const codFee = Number(currentCodFee().toFixed(2));
+      const total = Number(Math.max(0, subtotal - discount + shipping + codFee).toFixed(2));
+      return { subtotal, discount, shipping, codFee, total, totalItems };
     }
 
     const babelShippingState = {
@@ -2088,6 +2164,7 @@
 
     async function selectDeliveryMode(mode) {
       babelShippingState.mode = mode === 'governorates' ? 'governorates' : 'local';
+      setTimeout(renderWadilyBox, 0);
       const localBtn = document.getElementById('delLocalBtn');
       const govBtn = document.getElementById('delGovBtn');
       const localWrap = document.getElementById('localCityWrap');
@@ -2119,6 +2196,7 @@
         if (chkCity) chkCity.required = true;
         if (chkAddress) chkAddress.required = true;
         if (chkGovAddress) chkGovAddress.required = false;
+        if (wadilyActive() && customerLocation.lat !== null && !wadilyState.quoteId) scheduleWadilyQuote();
       }
       renderCartDrawer();
       syncCheckoutTotalsUI();
@@ -2523,11 +2601,15 @@
       `;
       }).join('');
 
-      const { subtotal, discount, shipping, total } = calcCartTotals();
+      const { subtotal, discount, shipping, codFee, total } = calcCartTotals();
       document.getElementById('cartSubtotal').textContent = fmtUSD(subtotal);
+      document.getElementById('cartCodFeeRow').classList.toggle('hidden', !(codFee > 0));
+      document.getElementById('cartCodFeeVal').textContent = fmtUSD(codFee);
+      updateCodFeeUI();
+      renderWadilyBox();
       document.getElementById('cartShipping').textContent = babelShippingState.mode === 'governorates'
         ? (babelShippingState.calculated ? formatBabelCurrencyLabel(babelShippingState.price, babelShippingState.currency, babelShippingState.isNewSYP) : 'يُحسب حسب الحي')
-        : (shipping === 0 ? 'مجاني' : fmtUSD(shipping));
+        : (isWadilyEnabled() && !selectedWadilyService() ? 'حسب موقعك' : (shipping === 0 ? 'مجاني' : fmtUSD(shipping)));
       document.getElementById('cartTotal').textContent = fmtUSD(total);
       const ctSyp = document.getElementById('cartTotalSyp');
       if (ctSyp) { ctSyp.dataset.usd = String(total); ctSyp.textContent = fmtSYP(total); }
@@ -2579,6 +2661,8 @@
         codBtn.className = 'p-3 rounded-2xl border-2 border-stone-200 bg-white text-right transition';
         shamBox.classList.remove('hidden');
       }
+      renderCartDrawer();
+      syncCheckoutTotalsUI();
     }
 
     function copyShamAccount() {
@@ -2681,6 +2765,14 @@
           showToast('يرجى إدخال العنوان التفصيلي للتوصيل');
           return;
         }
+        if (isWadilyEnabled()) {
+          if (customerLocation.lat === null) { showToast('حدّد موقعك على الخريطة لحساب سعر التوصيل'); return; }
+          if (!wadilyState.quoteId || !selectedWadilyService()) {
+            showToast(wadilyState.loading ? 'لحظة… جارِ حساب سعر التوصيل' : 'اختر نوع التوصيل (فوري أو توفيري)');
+            if (!wadilyState.loading) fetchWadilyQuote();
+            return;
+          }
+        }
       }
       const payMethod = selectedPayment === 'shamcash' ? 'shamcash' : 'cod';
       const cleanReceipt = payMethod === 'shamcash' ? sanitizeReceiptDataUrl(uploadedReceiptDataUrl) : '';
@@ -2739,6 +2831,8 @@
         delivery_type: isGov ? (babelShippingState.deliveryType === 'branch' ? 'branch' : 'address') : 'address',
         babel_neighbourhood_id: isGov ? Math.trunc(parsedNbId) : null,
         shipping_quote_id: isGov ? String(babelShippingState.quoteId || '') : '',
+        wadily_quote_id: !isGov && isWadilyEnabled() ? wadilyState.quoteId : '',
+        wadily_service_id: !isGov && isWadilyEnabled() ? wadilyState.selectedId : '',
         items: cart.map(x => ({
           id: String(x.id || ''),
           qty: Math.max(1, Math.min(99, Math.trunc(Number(x.qty) || 1))),
@@ -2747,8 +2841,10 @@
         }))
       };
 
+      const cartSnapshot = cart.map(x => ({ name: x.name, qty: x.qty, price: x.price, color: x.color || '', weight_label: x.weight_label || '' }));
       let orderId = '';
       let finalTotal = 0;
+      let serverOrder = null;
       try {
         const res = await fetch(`${url}/rest/v1/rpc/submit_drip_order`, {
           method: 'POST',
@@ -2762,6 +2858,7 @@
         if (res.ok && data && data.ok && data.id) {
           orderId = String(data.id);
           finalTotal = Number(data.total) || 0;
+          serverOrder = data;
           fetch(`${url}/functions/v1/send-drip-push`, {
             method: 'POST',
             headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
@@ -2775,6 +2872,10 @@
             babelShippingState.calculated = false;
             babelShippingState.quoteId = '';
             calculateBabelShippingPrice();
+          }
+          if (!isGov && /سعر التوصيل|موقع التوصيل|نوع التوصيل/.test(serverErr)) {
+            wadilyState.quoteId = '';
+            fetchWadilyQuote();
           }
           if (/كود الخصم/.test(serverErr)) {
             appliedCoupon = null;
@@ -2800,6 +2901,10 @@
       renderProductSections();
       babelShippingState.quoteId = '';
       babelShippingState.calculated = false;
+      const usedWadily = selectedWadilyService();
+      wadilyState.quoteId = '';
+      wadilyState.services = [];
+      wadilyState.selectedId = '';
       setTimeout(() => syncPublicStoreFromSupabase(true), 1500);
 
       document.getElementById('checkoutStepForm').classList.add('hidden');
@@ -2807,6 +2912,24 @@
       document.getElementById('confOrderId').textContent = orderId;
       document.getElementById('confOrderTotal').textContent = fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal);
       document.getElementById('confOrderPay').textContent = payMethod === 'shamcash' ? 'شام كاش (تم إرفاق الوصل)' : 'الدفع عند الاستلام';
+      lastInvoiceData = {
+        id: orderId,
+        order_date: (serverOrder && serverOrder.order_date) || new Date().toISOString().slice(0, 10),
+        customer_name: orderPayload.customer_name,
+        phone: orderPayload.phone,
+        city: orderPayload.city,
+        address: orderPayload.address,
+        is_governorates: orderPayload.is_governorates,
+        payment_method: payMethod,
+        status: 'new',
+        items: cartSnapshot,
+        subtotal: Number(serverOrder && serverOrder.subtotal) || 0,
+        discount: Number(serverOrder && serverOrder.discount) || 0,
+        shipping: Number(serverOrder && serverOrder.shipping) || 0,
+        cod_fee: Number(serverOrder && serverOrder.cod_fee) || 0,
+        total: finalTotal,
+        shipping_label: usedWadily ? (usedWadily.label || 'وديلي') : (orderPayload.is_governorates ? 'بابل إكسبريس' : '')
+      };
       linkOrderToCustomer(orderId, orderPayload.phone).then(() => {
         const nb = document.getElementById('confNotifBtn');
         if (nb) nb.classList.toggle('hidden', typeof Notification === 'undefined' || Notification.permission !== 'default');
@@ -3130,7 +3253,7 @@
     }
 
     function closeAllOverlays() {
-      ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
+      ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'invoiceOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
     }
@@ -3144,6 +3267,277 @@
       renderFavDrawer();
       document.getElementById('favOverlay').classList.remove('hidden');
       lucide.createIcons();
+    }
+
+    // =====================================================================
+    // توصيل دمشق وريفها عبر وديلي (دراجة نارية): فوري بنفس اليوم / توفيري 2-3 أيام
+    // السعر يأتي من السيرفر (wadily-proxy) ويُحفظ كتسعيرة يتحقق منها السيرفر عند تأكيد الطلب
+    // =====================================================================
+    const wadilyState = { quoteId: '', services: [], selectedId: '', isNewSYP: true, loading: false, error: '', lat: null, lng: null, seq: 0 };
+    let wadilyQuoteTimer = null;
+
+    function isWadilyEnabled() {
+      return Boolean(storeData.settings && storeData.settings.wadilyEnabled === true);
+    }
+    function wadilyActive() {
+      return isWadilyEnabled() && babelShippingState.mode !== 'governorates';
+    }
+    function wadilyServiceUsd(s) {
+      return s ? convertBabelPriceToUSD(Number(s.fee) || 0, 'SYP', wadilyState.isNewSYP) : 0;
+    }
+    function selectedWadilyService() {
+      return wadilyState.services.find(s => s.serviceId === wadilyState.selectedId) || null;
+    }
+    function resetWadilyQuote() {
+      wadilyState.quoteId = '';
+      wadilyState.services = [];
+      wadilyState.selectedId = '';
+      wadilyState.error = '';
+      wadilyState.lat = null;
+      wadilyState.lng = null;
+      renderWadilyBox();
+    }
+    function scheduleWadilyQuote() {
+      if (!wadilyActive()) return;
+      clearTimeout(wadilyQuoteTimer);
+      wadilyQuoteTimer = setTimeout(fetchWadilyQuote, 500);
+    }
+    async function fetchWadilyQuote() {
+      if (!wadilyActive()) return;
+      const lat = customerLocation.lat, lng = customerLocation.lng;
+      if (lat === null || lng === null) { resetWadilyQuote(); return; }
+      const { url, key, enabled } = getSupaCreds();
+      if (!enabled) return;
+      const seq = ++wadilyState.seq;
+      const prevKind = (selectedWadilyService() || {}).kind || '';
+      wadilyState.loading = true;
+      wadilyState.error = '';
+      renderWadilyBox();
+      try {
+        const res = await fetch(`${url}/functions/v1/wadily-proxy`, {
+          method: 'POST',
+          headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ action: 'quote', lat, lng })
+        });
+        const d = await res.json().catch(() => null);
+        if (seq !== wadilyState.seq) return;
+        if (!res.ok || !d || d.status !== 'success') throw new Error((d && d.errorMessage) || 'تعذّر حساب سعر التوصيل');
+        wadilyState.quoteId = String(d.quoteId || '');
+        wadilyState.isNewSYP = d.isNewSYP !== false;
+        wadilyState.services = Array.isArray(d.services) ? d.services : [];
+        wadilyState.lat = lat;
+        wadilyState.lng = lng;
+        const keep = wadilyState.services.find(s => s.kind === prevKind) || wadilyState.services.find(s => s.kind === 'instant') || wadilyState.services[0];
+        wadilyState.selectedId = keep ? keep.serviceId : '';
+      } catch (e) {
+        if (seq !== wadilyState.seq) return;
+        wadilyState.quoteId = '';
+        wadilyState.services = [];
+        wadilyState.selectedId = '';
+        wadilyState.error = e.message || 'تعذّر حساب سعر التوصيل';
+      } finally {
+        if (seq === wadilyState.seq) {
+          wadilyState.loading = false;
+          renderWadilyBox();
+          renderCartDrawer();
+          syncCheckoutTotalsUI();
+        }
+      }
+    }
+    function selectWadilyService(id) {
+      if (!wadilyState.services.some(s => s.serviceId === id)) return;
+      wadilyState.selectedId = id;
+      renderWadilyBox();
+      renderCartDrawer();
+      syncCheckoutTotalsUI();
+    }
+    function renderWadilyBox() {
+      const box = document.getElementById('wadilyBox');
+      if (!box) return;
+      const localSub = document.querySelector('#delLocalBtn .text-\\[11px\\]');
+      if (localSub) localSub.textContent = isWadilyEnabled() ? 'دمشق والريف · وديلي' : 'دمشق والريف';
+      box.classList.toggle('hidden', !wadilyActive());
+      if (!wadilyActive()) return;
+      const list = document.getElementById('wadilyServices');
+      const status = document.getElementById('wadilyStatus');
+      if (customerLocation.lat === null) {
+        status.textContent = 'حدّد موقعك على الخريطة بالأسفل أو اضغط «موقعي الحالي» لعرض أسعار التوصيل';
+        status.className = 'text-[11px] font-bold text-stone-500';
+        list.innerHTML = '';
+        return;
+      }
+      if (wadilyState.loading) {
+        status.textContent = 'جارِ حساب سعر التوصيل…';
+        status.className = 'text-[11px] font-bold text-stone-500';
+        list.innerHTML = '';
+        return;
+      }
+      if (wadilyState.error) {
+        status.innerHTML = `${escapeHTML(wadilyState.error)} <button type="button" onclick="fetchWadilyQuote()" class="underline font-extrabold mr-1">إعادة المحاولة</button>`;
+        status.className = 'text-[11px] font-bold text-red-600';
+        list.innerHTML = '';
+        return;
+      }
+      status.textContent = wadilyState.services.length ? 'اختر سرعة التوصيل:' : '';
+      status.className = 'text-[11px] font-bold text-stone-600';
+      list.innerHTML = wadilyState.services.map(s => {
+        const on = s.serviceId === wadilyState.selectedId;
+        const usd = wadilyServiceUsd(s);
+        const icon = s.kind === 'economy' ? 'piggy-bank' : 'zap';
+        return `
+          <button type="button" data-id="${escapeHTML(s.serviceId)}" onclick="selectWadilyService(this.dataset.id)"
+            class="w-full p-3 rounded-2xl border-2 ${on ? 'brand-border brand-soft-bg' : 'border-stone-200 bg-white'} text-right flex items-center justify-between gap-3 transition">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl ${on ? 'brand-bg text-white' : 'bg-stone-100 text-stone-600'} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
+              <span class="min-w-0">
+                <span class="block text-xs sm:text-sm font-extrabold text-stone-900">${escapeHTML(s.label || s.name)}</span>
+                <span class="block text-[11px] font-bold text-stone-500 truncate">دراجة نارية · وديلي${s.kind === 'economy' ? ' · الأوفر' : ''}</span>
+              </span>
+            </span>
+            <span class="text-left shrink-0">
+              <span class="block text-sm font-black brand-text" dir="ltr">${usd > 0 ? fmtUSD(usd) : '—'}</span>
+              <span class="block text-[10.5px] font-bold text-stone-400">${escapeHTML(formatBabelCurrencyLabel(Number(s.fee) || 0, 'SYP', wadilyState.isNewSYP))}</span>
+            </span>
+          </button>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =====================================================================
+    // رسوم الدفع عند الاستلام (بابل) + فاتورة الطلب القابلة للطباعة PDF
+    // =====================================================================
+    function getCodFeeUsd() {
+      const v = Number(storeData.settings && storeData.settings.babelCodFeeUsd);
+      return Number.isFinite(v) && v >= 0 ? Math.min(20, v) : 1;
+    }
+    function currentCodFee() {
+      return cart.length && babelShippingState.mode === 'governorates' && selectedPayment !== 'shamcash' ? getCodFeeUsd() : 0;
+    }
+    function updateCodFeeUI() {
+      const fee = currentCodFee();
+      const feeAny = babelShippingState.mode === 'governorates' ? getCodFeeUsd() : 0;
+      const sub = document.getElementById('payCodSub');
+      if (sub) sub.textContent = feeAny > 0 ? `ادفع نقداً للمندوب (+${fmtUSD(feeAny)} رسوم)` : 'ادفع نقداً للمندوب';
+      const note = document.getElementById('codFeeNote');
+      if (note) {
+        note.classList.toggle('hidden', !(fee > 0));
+        const t = document.getElementById('codFeeNoteText');
+        if (t) t.textContent = `شركة الشحن تفرض ${fmtUSD(fee)} على الطلبات المدفوعة عند الاستلام، وأضفناها لإجمالي طلبك. اختر «شام كاش» لتجنّبها.`;
+      }
+    }
+
+    let lastInvoiceData = null;
+    function brandLogoSrc() {
+      const img = document.querySelector('header img[alt="Drip"]') || document.querySelector('img[alt="Drip"]');
+      return img ? img.src : '';
+    }
+
+    function buildInvoiceHTML(d) {
+      const rows = (d.items || []).map((it, i) => {
+        const opt = [it.weight_label, it.color].filter(Boolean).join(' · ');
+        const price = Number(it.price) || 0;
+        const qty = Number(it.qty) || 1;
+        return `
+          <tr>
+            <td class="iv-n">${i + 1}</td>
+            <td><div class="iv-pname">${escapeHTML(it.name || '')}</div>${opt ? `<div class="iv-popt">${escapeHTML(opt)}</div>` : ''}</td>
+            <td class="iv-c">${qty}</td>
+            <td class="iv-c" dir="ltr">${price ? fmtUSD(price) : '—'}</td>
+            <td class="iv-c" dir="ltr">${price ? fmtUSD(price * qty) : '—'}</td>
+          </tr>`;
+      }).join('');
+      const line = (label, val, cls = '') => `<div class="iv-trow ${cls}"><span>${label}</span><span dir="ltr">${val}</span></div>`;
+      const totalSyp = fmtSYP(d.total);
+      const statusLabel = (typeof ORDER_STATUS_LABEL !== 'undefined' && ORDER_STATUS_LABEL[d.status]) || '';
+      const logo = brandLogoSrc();
+      return `
+        <div class="iv-paper" id="invoicePaper">
+          <div class="iv-head">
+            <div class="iv-brand">
+              ${logo ? `<img src="${logo}" alt="Drip" class="iv-logo">` : '<div class="iv-logo-txt">Drip</div>'}
+              <div>
+                <div class="iv-store">متجر Drip</div>
+                <div class="iv-tag">أدوات القهوة المختصة · dripsyr.com</div>
+              </div>
+            </div>
+            <div class="iv-meta">
+              <div class="iv-title">فاتورة طلب</div>
+              <div class="iv-id" dir="ltr">${escapeHTML(d.id)}</div>
+              <div class="iv-date">${escapeHTML(d.order_date || '')}</div>
+            </div>
+          </div>
+
+          <div class="iv-grid">
+            <div class="iv-box">
+              <div class="iv-lbl">العميل</div>
+              <div class="iv-val">${escapeHTML(d.customer_name || '')}</div>
+              ${d.phone ? `<div class="iv-sub" dir="ltr">${escapeHTML(d.phone)}</div>` : ''}
+            </div>
+            <div class="iv-box">
+              <div class="iv-lbl">التوصيل</div>
+              <div class="iv-val">${escapeHTML(d.city || '')}${d.is_governorates ? ' · بابل إكسبريس' : ''}</div>
+              ${d.address ? `<div class="iv-sub">${escapeHTML(d.address)}</div>` : ''}
+            </div>
+            <div class="iv-box">
+              <div class="iv-lbl">طريقة الدفع</div>
+              <div class="iv-val">${d.payment_method === 'shamcash' ? 'شام كاش (مدفوع مسبقاً)' : 'الدفع عند الاستلام'}</div>
+              ${statusLabel ? `<div class="iv-sub">الحالة: ${escapeHTML(statusLabel)}</div>` : ''}
+            </div>
+          </div>
+
+          <table class="iv-table">
+            <thead><tr><th class="iv-n">#</th><th>المنتج</th><th class="iv-c">الكمية</th><th class="iv-c">السعر</th><th class="iv-c">المجموع</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="5" class="iv-c">—</td></tr>'}</tbody>
+          </table>
+
+          <div class="iv-totals">
+            ${line('المجموع الفرعي', fmtUSD(d.subtotal))}
+            ${Number(d.discount) > 0 ? line('الخصم', '-' + fmtUSD(d.discount), 'iv-green') : ''}
+            ${line('الشحن والتوصيل' + ((d.shipping_label || d.wadily_service_name) ? ` <small style="color:#A8A29E">(${escapeHTML(d.shipping_label || ('وديلي — ' + d.wadily_service_name))})</small>` : ''), Number(d.shipping) > 0 ? fmtUSD(d.shipping) : 'مجاني')}
+            ${Number(d.cod_fee) > 0 ? line('رسوم الدفع عند الاستلام', fmtUSD(d.cod_fee)) : ''}
+            <div class="iv-grand">
+              <span>الإجمالي</span>
+              <span class="iv-grand-val"><span dir="ltr">${fmtUSD(d.total)}</span>${totalSyp ? `<small>${totalSyp}</small>` : ''}</span>
+            </div>
+            ${d.payment_method !== 'shamcash' ? `<div class="iv-due">المبلغ المطلوب عند الاستلام: <b dir="ltr">${fmtUSD(d.total)}</b></div>` : ''}
+          </div>
+
+          <div class="iv-foot">
+            <div>شكراً لاختيارك Drip ☕ — لأي استفسار تواصل معنا عبر واتساب ${escapeHTML((storeData.settings.whatsapp || '963949084316').replace(/\D/g, ''))}</div>
+            <div class="iv-foot-sub">تتبّع طلبك من «طلباتي» على dripsyr.com</div>
+          </div>
+        </div>`;
+    }
+
+    function openInvoice(d) {
+      if (!d || !d.id) return;
+      lastInvoiceData = d;
+      const ov = document.getElementById('invoiceOverlay');
+      document.getElementById('invoiceBody').innerHTML = buildInvoiceHTML(d);
+      ov.classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeInvoice() {
+      document.getElementById('invoiceOverlay').classList.add('hidden');
+    }
+    function openInvoiceFromOrders(orderId) {
+      const o = (myOrdersCache || []).find(x => x.id === orderId);
+      if (!o) return;
+      const c = getCustomer();
+      openInvoice({ ...o, phone: (c && c.phone) || '' });
+    }
+    function printInvoice() {
+      const d = lastInvoiceData;
+      const prevTitle = document.title;
+      if (d && d.id) document.title = `فاتورة ${d.id} - Drip`;
+      document.documentElement.classList.add('printing-invoice');
+      const done = () => {
+        document.documentElement.classList.remove('printing-invoice');
+        document.title = prevTitle;
+        window.removeEventListener('afterprint', done);
+      };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
     }
 
     // =====================================================================
@@ -3323,6 +3717,15 @@
                 </li>`).join('')}
             </ol>` : ''}
           </div>`;
+      } else if (o.wadily_order_number || o.wadily_service_name) {
+        shipBox = `
+          <div class="mt-3 rounded-2xl bg-stone-50 border border-stone-200/80 p-3 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-white border border-stone-200 flex items-center justify-center shrink-0"><i data-lucide="bike" class="w-4 h-4 brand-text"></i></span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-stone-500">وديلي${o.wadily_order_number ? ` · <span dir="ltr" class="font-mono">${escapeHTML(o.wadily_order_number)}</span>` : ''}</div>
+              <div class="text-sm font-black text-stone-900">${o.wadily_order_number ? 'الطلب مع مندوب وديلي' : escapeHTML(o.wadily_service_kind === 'economy' ? 'توصيل توفيري — خلال 2 إلى 3 أيام' : 'توصيل فوري — بنفس اليوم')}</div>
+            </div>
+          </div>`;
       } else if (o.is_governorates && !rejected && o.status !== 'delivered') {
         shipBox = `<div class="mt-3 rounded-2xl bg-stone-50 border border-stone-200/80 px-3 py-2.5 text-xs font-bold text-stone-500">سيظهر رقم بوليصة بابل وخطوات الشحن هنا فور تسليم الطلب لشركة الشحن.</div>`;
       }
@@ -3339,7 +3742,9 @@
           </div>
           ${steps}
           ${items ? `<ul class="mt-3 space-y-1 text-xs text-stone-700">${items}</ul>` : ''}
-          <div class="mt-3 pt-3 border-t border-stone-100 flex justify-between text-xs"><span class="font-bold text-stone-500">الإجمالي</span><span class="font-black text-stone-900">${totalTxt}</span></div>
+          ${Number(o.cod_fee) > 0 ? `<div class="mt-3 flex justify-between text-[11px] text-stone-500 font-bold"><span>رسوم الدفع عند الاستلام</span><span dir="ltr">${fmtUSD(o.cod_fee)}</span></div>` : ''}
+          <div class="mt-3 pt-3 border-t border-stone-100 flex justify-between items-center gap-2 text-xs"><span class="font-bold text-stone-500">الإجمالي</span><span class="font-black text-stone-900">${totalTxt}</span></div>
+          <button type="button" data-id="${safeId}" onclick="openInvoiceFromOrders(this.dataset.id)" class="mt-3 w-full h-10 rounded-full border border-stone-200 bg-white text-xs font-extrabold text-stone-700 flex items-center justify-center gap-1.5"><i data-lucide="receipt-text" class="w-4 h-4"></i><span>الفاتورة / PDF</span></button>
           ${shipBox}
         </div>`;
     }
@@ -3606,7 +4011,7 @@
     document.getElementById('openFavBtn').addEventListener('click', openFavDrawer);
     document.getElementById('openTrackBtn').addEventListener('click', openTrackModal);
 
-    ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
+    ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'invoiceOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) closeAllOverlays();
       });
