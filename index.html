@@ -1382,18 +1382,29 @@
           box.innerHTML = '<div class="text-[11px] font-bold text-stone-500">ما لقينا المكان — جرّب اسم المنطقة فقط أو اضغط على الخريطة مباشرة</div>';
           return;
         }
-        box.innerHTML = results.map((r, i) => `
-          <button type="button" data-i="${i}" class="map-res w-full text-right px-3 py-2 rounded-xl bg-white border border-stone-200 text-[12px] font-bold text-stone-700 flex items-center gap-2 hover:border-stone-400">
+        const pick = (r) => {
+          initCheckoutMap();
+          setPinnedLocation(r.lat, r.lng); // بيحسب سعر وديلي تلقائياً
+          setTimeout(() => { if (checkoutMap) { checkoutMap.invalidateSize(); checkoutMap.setView([r.lat, r.lng], 16); } }, 120);
+        };
+        // تحديد أول نتيجة تلقائياً على الخريطة + حساب سعر التوصيل فوراً
+        pick(results[0]);
+        const others = results.slice(1);
+        box.innerHTML = `
+          <div class="text-[11px] font-extrabold text-emerald-700 flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>تم تحديد: ${escapeHTML(results[0].name)}</span></div>
+          ${others.length ? `<div class="text-[11px] font-bold text-stone-500 pt-1">مو هاد المكان؟ اختر من هون:</div>` : ''}
+          ${others.map((r, i) => `
+          <button type="button" data-i="${i + 1}" class="map-res w-full text-right px-3 py-2 rounded-xl bg-white border border-stone-200 text-[12px] font-bold text-stone-700 flex items-center gap-2 hover:border-stone-400">
             <i data-lucide="map-pin" class="w-3.5 h-3.5 brand-text shrink-0"></i><span class="line-clamp-2">${escapeHTML(r.name)}</span>
-          </button>`).join('');
+          </button>`).join('')}
+          <div class="text-[10.5px] font-bold text-stone-400">يمكنك سحب الدبوس على الخريطة للمكان الدقيق</div>`;
         box.querySelectorAll('.map-res').forEach(btn => btn.addEventListener('click', () => {
           const r = results[Number(btn.dataset.i)];
           if (!r) return;
-          initCheckoutMap();
-          setPinnedLocation(r.lat, r.lng);
-          box.classList.add('hidden');
-          box.innerHTML = '';
-          showToast('تم — اسحب الدبوس للمكان الدقيق إذا لزم');
+          pick(r);
+          btn.closest('#mapSearchResults').querySelector('span').textContent = 'تم تحديد: ' + r.name;
+          const mapEl = document.getElementById('checkoutMapBox');
+          if (mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }));
         lucide.createIcons();
       } catch (e) {
