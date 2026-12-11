@@ -647,14 +647,14 @@
               <label class="block text-xs font-bold text-stone-600 mb-2">نوع التوصيل *</label>
               <div class="grid grid-cols-2 gap-2.5">
                 <button type="button" id="delLocalBtn" onclick="selectDeliveryMode('local')" class="p-3 rounded-2xl border-2 brand-border brand-soft-bg text-right transition">
-                  <div class="flex items-center gap-2 font-extrabold text-xs sm:text-sm text-stone-900">
-                    <i data-lucide="bike" class="w-4 h-4 brand-text shrink-0"></i><span>توصيل محلي</span>
+                  <div class="flex items-center gap-2 font-black text-[15px] sm:text-base leading-tight text-stone-900">
+                    <i data-lucide="bike" class="w-5 h-5 brand-text shrink-0"></i><span>توصيل لدمشق وريفها</span>
                   </div>
                   <div class="text-[11px] text-stone-500 mt-0.5">دمشق والريف</div>
                 </button>
                 <button type="button" id="delGovBtn" onclick="selectDeliveryMode('governorates')" class="p-3 rounded-2xl border-2 border-stone-200 bg-white text-right transition">
                   <div class="flex items-center gap-2 font-extrabold text-xs sm:text-sm text-stone-900">
-                    <i data-lucide="truck" class="w-4 h-4 brand-text shrink-0"></i><span>شحن للمحافظات</span>
+                    <i data-lucide="truck" class="w-5 h-5 brand-text shrink-0"></i><span class="text-[15px] sm:text-base font-black leading-tight">شحن للمحافظات</span>
                   </div>
                   <div class="text-[11px] text-stone-500 mt-0.5">عبر Babel Express</div>
                 </button>
@@ -757,7 +757,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-stone-800 flex items-center gap-1.5">
                   <i data-lucide="map-pin" class="w-4 h-4 brand-text"></i>
-                  <span>تحديد الموقع بدقة للتوصيل</span>
+                  <span>تحديد الموقع بدقة للتوصيل <span id="mapReqMark" class="text-red-600">*</span></span>
                 </span>
                 <button type="button" onclick="detectMyGPSLocation()" class="px-3 py-1.5 rounded-full brand-bg text-white text-[11px] font-extrabold flex items-center gap-1 shadow-xs hover:opacity-90 transition">
                   <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
@@ -2165,6 +2165,7 @@
     async function selectDeliveryMode(mode) {
       babelShippingState.mode = mode === 'governorates' ? 'governorates' : 'local';
       setTimeout(renderWadilyBox, 0);
+      { const rm = document.getElementById('mapReqMark'); if (rm) rm.classList.toggle('hidden', babelShippingState.mode === 'governorates'); }
       const localBtn = document.getElementById('delLocalBtn');
       const govBtn = document.getElementById('delGovBtn');
       const localWrap = document.getElementById('localCityWrap');
@@ -2765,8 +2766,13 @@
           showToast('يرجى إدخال العنوان التفصيلي للتوصيل');
           return;
         }
+        if (customerLocation.lat === null || customerLocation.lng === null) {
+          showToast('تحديد موقعك على الخريطة إجباري للتوصيل داخل دمشق وريفها');
+          const mapEl = document.getElementById('mapReqMark');
+          if (mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         if (isWadilyEnabled()) {
-          if (customerLocation.lat === null) { showToast('حدّد موقعك على الخريطة لحساب سعر التوصيل'); return; }
           if (!wadilyState.quoteId || !selectedWadilyService()) {
             showToast(wadilyState.loading ? 'لحظة… جارِ حساب سعر التوصيل' : 'اختر نوع التوصيل (فوري أو توفيري)');
             if (!wadilyState.loading) fetchWadilyQuote();
@@ -3355,7 +3361,7 @@
       const box = document.getElementById('wadilyBox');
       if (!box) return;
       const localSub = document.querySelector('#delLocalBtn .text-\\[11px\\]');
-      if (localSub) localSub.textContent = isWadilyEnabled() ? 'دمشق والريف · وديلي' : 'دمشق والريف';
+      if (localSub) localSub.textContent = isWadilyEnabled() ? 'عبر وديلي · فوري أو توفيري' : 'حسب موقعك على الخريطة';
       box.classList.toggle('hidden', !wadilyActive());
       if (!wadilyActive()) return;
       const list = document.getElementById('wadilyServices');
@@ -3395,8 +3401,8 @@
               </span>
             </span>
             <span class="text-left shrink-0">
-              <span class="block text-sm font-black brand-text" dir="ltr">${usd > 0 ? fmtUSD(usd) : '—'}</span>
-              <span class="block text-[10.5px] font-bold text-stone-400">${escapeHTML(formatBabelCurrencyLabel(Number(s.fee) || 0, 'SYP', wadilyState.isNewSYP))}</span>
+              <span class="block text-sm font-black brand-text">${escapeHTML(formatBabelCurrencyLabel(Number(s.fee) || 0, 'SYP', wadilyState.isNewSYP))}</span>
+              <span class="block text-[10.5px] font-bold text-stone-400" dir="ltr">${usd > 0 ? '≈ ' + fmtUSD(usd) : ''}</span>
             </span>
           </button>`;
       }).join('');
