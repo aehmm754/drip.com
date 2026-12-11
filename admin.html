@@ -1764,7 +1764,7 @@
     function renderWadilyOrderPanel(o) {
       const safeId = escapeHTML(o.id);
       const ws = o.wadilyService || {};
-      const kindLabel = ws.kind === 'economy' ? 'توفيري (2-3 أيام)' : 'فوري (نفس اليوم)';
+      const kindLabel = ws.kind === 'economy' ? 'توفيري (خلال يومين)' : 'فوري (نفس اليوم)';
       const fee = Number(ws.fee);
       const feeTxt = Number.isFinite(fee) && fee > 0 ? fee.toLocaleString('en-US') + ' ل.س' : '';
       if (o.wadilyOrderNumber) {

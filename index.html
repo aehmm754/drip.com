@@ -3270,7 +3270,7 @@
     }
 
     // =====================================================================
-    // توصيل دمشق وريفها عبر وديلي (دراجة نارية): فوري بنفس اليوم / توفيري 2-3 أيام
+    // توصيل دمشق وريفها عبر وديلي (دراجة نارية): فوري بنفس اليوم / توفيري خلال يومين
     // السعر يأتي من السيرفر (wadily-proxy) ويُحفظ كتسعيرة يتحقق منها السيرفر عند تأكيد الطلب
     // =====================================================================
     const wadilyState = { quoteId: '', services: [], selectedId: '', isNewSYP: true, loading: false, error: '', lat: null, lng: null, seq: 0 };
@@ -3796,7 +3796,7 @@
             <span class="w-8 h-8 rounded-xl bg-white border border-stone-200 flex items-center justify-center shrink-0"><i data-lucide="bike" class="w-4 h-4 brand-text"></i></span>
             <div class="min-w-0">
               <div class="text-[11px] font-bold text-stone-500">وديلي${o.wadily_order_number ? ` · <span dir="ltr" class="font-mono">${escapeHTML(o.wadily_order_number)}</span>` : ''}</div>
-              <div class="text-sm font-black text-stone-900">${o.wadily_order_number ? 'الطلب مع مندوب وديلي' : escapeHTML(o.wadily_service_kind === 'economy' ? 'توصيل توفيري — خلال 2 إلى 3 أيام' : 'توصيل فوري — بنفس اليوم')}</div>
+              <div class="text-sm font-black text-stone-900">${o.wadily_order_number ? 'الطلب مع مندوب وديلي' : escapeHTML(o.wadily_service_kind === 'economy' ? 'توصيل توفيري — خلال يومين' : 'توصيل فوري — بنفس اليوم')}</div>
             </div>
           </div>`;
       } else if (o.is_governorates && !rejected && o.status !== 'delivered') {
