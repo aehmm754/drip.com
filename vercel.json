@@ -153,7 +153,7 @@
           "value": "drip-mom.vercel.app"
         }
       ],
-      "destination": "/admin.html",
+      "destination": "/closed",
       "permanent": false
     },
     {
@@ -164,7 +164,40 @@
           "value": "drip-mom.vercel.app"
         }
       ],
-      "destination": "https://dripsyr.com/",
+      "destination": "/closed",
+      "permanent": false
+    },
+    {
+      "source": "/privacy.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "drip-mom.vercel.app"
+        }
+      ],
+      "destination": "/closed",
+      "permanent": false
+    },
+    {
+      "source": "/support.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "drip-mom.vercel.app"
+        }
+      ],
+      "destination": "/closed",
+      "permanent": false
+    },
+    {
+      "source": "/manifest.json",
+      "has": [
+        {
+          "type": "host",
+          "value": "drip-mom.vercel.app"
+        }
+      ],
+      "destination": "/closed",
       "permanent": false
     },
     {
