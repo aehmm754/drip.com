@@ -77,5 +77,106 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/admin.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin-manifest.json",
+      "has": [
+        {
+          "type": "host",
+          "value": "dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin-manifest.json",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "drip-mom.vercel.app"
+        }
+      ],
+      "destination": "/admin.html",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "drip-mom.vercel.app"
+        }
+      ],
+      "destination": "https://dripsyr.com/",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "drip-mom.vercel.app"
+        }
+      ],
+      "destination": "/admin.html",
+      "permanent": false
+    }
   ]
 }
