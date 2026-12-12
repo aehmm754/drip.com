@@ -1452,10 +1452,21 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (!checkoutMap) {
         checkoutMap = L.map('checkoutMapBox', { zoomControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false }).setView([33.5138, 36.2765], 12);
         checkoutMap.attributionControl.setPrefix(false); // بدون رابط Leaflet
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19,
-          attribution: '© Esri'
-        }).addTo(checkoutMap);
+        // خرائط OpenStreetMap (تفاصيل كاملة حتى أقرب تكبير وبالعربي) — وإذا ما فتحت بنرجع لـ Esri تلقائياً
+        const esriLayer = () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19, maxNativeZoom: 16, attribution: '© Esri'
+        });
+        const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19, attribution: '© OpenStreetMap'
+        });
+        let osmOk = false, osmErr = 0;
+        osm.on('tileload', () => { osmOk = true; });
+        osm.on('tileerror', () => {
+          if (osmOk || ++osmErr < 3 || !checkoutMap.hasLayer(osm)) return;
+          checkoutMap.removeLayer(osm);
+          esriLayer().addTo(checkoutMap);
+        });
+        osm.addTo(checkoutMap);
         checkoutMap.on('click', (e) => {
           if (!mapFullOpen) { openMapFull(); return; } // الخريطة الصغيرة = معاينة، الضغط عليها يفتحها كاملة
           setPinnedLocation(e.latlng.lat, e.latlng.lng);
