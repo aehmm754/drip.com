@@ -1403,66 +1403,29 @@
 
     // البحث عن مكان بالاسم — اقتراحات فورية أثناء الكتابة (OpenStreetMap / Photon) محصورة بدمشق وريفها
     const DAM_BBOX = { w: 35.75, s: 32.85, e: 37.35, n: 34.1 };
-    const AREA_TYPES = new Set(['city','town','village','suburb','neighbourhood','quarter','hamlet','locality','borough','district','county','state','residential']);
-    const POI_LABELS = {
-      fuel:'كازية', place_of_worship:'جامع / كنيسة', hospital:'مشفى', clinic:'مستوصف', school:'مدرسة', university:'جامعة', college:'معهد',
-      bank:'بنك', pharmacy:'صيدلية', marketplace:'سوق', police:'مخفر', townhall:'بلدية', restaurant:'مطعم', cafe:'مقهى', fast_food:'مطعم',
-      mall:'مول', supermarket:'سوبرماركت', square:'ساحة', park:'حديقة', bus_station:'كراج', post_office:'بريد', hotel:'فندق', stadium:'ملعب',
-      bakery:'فرن', roundabout:'دوار'
-    };
-    const LANDMARK_RANK = ['square','fuel','mall','hospital','place_of_worship','university','school','marketplace','park','bus_station','townhall','police','bank','supermarket','bakery','clinic','pharmacy','hotel','restaurant','cafe'];
     let mapSugTimer = null, mapSugCtrl = null, mapSugItems = [], mapSugSeq = 0;
 
     function inDamBox(lat, lng) { return lat >= DAM_BBOX.s && lat <= DAM_BBOX.n && lng >= DAM_BBOX.w && lng <= DAM_BBOX.e; }
     function cleanPlaceQuery(s) { return String(s || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
 
-    async function photonSearch(q, signal) {
-      const u = new URL('https://photon.komoot.io/api/');
-      u.searchParams.set('q', q);
-      u.searchParams.set('limit', '10');
-      u.searchParams.set('lang', 'default');
-      u.searchParams.set('lat', '33.5138'); u.searchParams.set('lon', '36.2765');
-      u.searchParams.set('bbox', `${DAM_BBOX.w},${DAM_BBOX.s},${DAM_BBOX.e},${DAM_BBOX.n}`);
-      const res = await fetch(u.toString(), { signal, referrerPolicy: 'strict-origin-when-cross-origin' });
-      if (!res.ok) throw new Error('search');
-      const data = await res.json();
-      const seen = new Set();
-      return (data.features || []).map(f => {
-        const p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [];
-        const name = String(p.name || p.street || '').trim();
-        const sub = [p.district, p.locality, p.city, p.county, p.state].filter(Boolean).map(String)
-          .filter((v, i, a) => v !== name && a.indexOf(v) === i).join(' - ');
-        const isArea = p.osm_key === 'place' || p.osm_key === 'boundary' || AREA_TYPES.has(p.type) && !p.osm_key?.match(/amenity|shop|tourism|leisure/);
-        return { lat: Number(c[1]), lng: Number(c[0]), name: name.slice(0, 90), sub: sub.slice(0, 120), label: POI_LABELS[p.osm_value] || '', isArea };
-      }).filter(r => r.name && Number.isFinite(r.lat) && inDamBox(r.lat, r.lng)).filter(r => {
-        const k = r.name + '|' + r.lat.toFixed(3) + r.lng.toFixed(3); if (seen.has(k)) return false; seen.add(k); return true;
+    // البحث يمر عبر سيرفرنا (Supabase) — بيانات OpenStreetMap، مضمون يشتغل من سوريا
+    async function placeRpc(fn, args, signal) {
+      const { url, key, enabled } = getSupaCreds();
+      if (!enabled) throw new Error('offline');
+      const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+        method: 'POST', signal,
+        headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify(args)
       });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.message) || 'search');
+      return (Array.isArray(data) ? data : []).map(r => ({
+        lat: Number(r.lat), lng: Number(r.lng), name: String(r.name || '').slice(0, 90),
+        sub: String(r.sub || '').slice(0, 140), label: String(r.label || ''), isArea: !!r.isArea
+      })).filter(r => r.name && inDamBox(r.lat, r.lng));
     }
-
-    // أشهر المعالم داخل منطقة/حي (كازيات، جوامع، مشافي، ساحات، مولات…)
-    async function overpassLandmarks(lat, lng) {
-      const r = 1600;
-      const q = `[out:json][timeout:12];(
-        nwr(around:${r},${lat},${lng})["name"]["amenity"~"^(fuel|place_of_worship|hospital|clinic|school|university|college|bank|pharmacy|marketplace|police|townhall|bus_station|restaurant|cafe)$"];
-        nwr(around:${r},${lat},${lng})["name"]["shop"~"^(mall|supermarket|bakery)$"];
-        nwr(around:${r},${lat},${lng})["name"]["place"="square"];
-        nwr(around:${r},${lat},${lng})["name"]["leisure"~"^(park|stadium)$"];
-      );out center 120;`;
-      const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      if (!res.ok) throw new Error('overpass');
-      const data = await res.json();
-      const seen = new Set();
-      return (data.elements || []).map(el => {
-        const t = el.tags || {};
-        const kind = t.place === 'square' ? 'square' : (t.amenity || t.shop || t.leisure || '');
-        const la = el.lat ?? (el.center && el.center.lat), lo = el.lon ?? (el.center && el.center.lon);
-        const name = String(t['name:ar'] || t.name || '').trim().slice(0, 90);
-        const d = Math.hypot((la - lat) * 111, (lo - lng) * 92);
-        let rank = LANDMARK_RANK.indexOf(kind); if (rank < 0) rank = 30;
-        return { lat: Number(la), lng: Number(lo), name, label: POI_LABELS[kind] || '', score: rank * 0.6 + d, sub: '' };
-      }).filter(x => x.name && Number.isFinite(x.lat) && inDamBox(x.lat, x.lng) && !seen.has(x.name) && seen.add(x.name))
-        .sort((a, b) => a.score - b.score).slice(0, 14);
-    }
+    function photonSearch(q, signal) { return placeRpc('drip_place_search', { p_q: q }, signal); }
+    function overpassLandmarks(lat, lng) { return placeRpc('drip_place_landmarks', { p_lat: lat, p_lng: lng }); }
 
     function sugRowHTML(r, i, icon) {
       return `<button type="button" data-i="${i}" class="place-sug">
@@ -1557,8 +1520,7 @@
       }
       setMapSearchStatus('');
       // المناطق والأحياء أولاً، بعدها المعالم
-      results.sort((a, b) => (b.isArea - a.isArea));
-      if (autoPick) chooseMapSuggestion(results[0]);
+            if (autoPick) chooseMapSuggestion(results[0]);
       else renderMapSuggest(results, '');
     }
 
