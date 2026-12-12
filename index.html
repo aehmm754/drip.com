@@ -283,7 +283,12 @@
       html.printing-invoice body { background: #fff !important; }
       .iv-paper, .iv-head, .iv-grand, .iv-table th, .iv-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
-  </style>
+  .cat-reveal{animation:catReveal .45s ease-out}
+@keyframes catReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.place-sug{display:flex;align-items:flex-start;gap:.55rem;width:100%;text-align:right;padding:.6rem .7rem;border-bottom:1px solid #f0ebe6;background:#fff}
+.place-sug:last-child{border-bottom:0}
+.place-sug:active,.place-sug:hover{background:#faf6f2}
+</style>
 </head>
 <body class="antialiased selection:bg-orange-100">
 
@@ -824,9 +829,10 @@
                 </button>
               </div>
               <div class="flex items-center gap-2">
-                <input id="mapSearchInput" type="search" maxlength="120" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مكانك: مثال صحنايا كازية النصر" onkeydown="if (event.key === 'Enter') { event.preventDefault(); searchMapPlace(); }" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm outline-none focus:border-stone-500">
+                <input id="mapSearchInput" type="search" maxlength="120" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مكانك: مثال صحنايا كازية النصر" oninput="onMapSearchInput()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); searchMapPlace(); }" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm outline-none focus:border-stone-500">
                 <button type="button" onclick="searchMapPlace()" id="mapSearchBtn" class="h-10 px-3.5 rounded-xl brand-bg text-white text-xs font-extrabold flex items-center gap-1 shrink-0"><i data-lucide="search" class="w-4 h-4"></i><span>بحث</span></button>
               </div>
+              <div id="mapSuggest" class="hidden rounded-xl border border-stone-200 bg-white overflow-hidden max-h-72 overflow-y-auto shadow-sm"></div>
               <div id="mapSearchResults" class="hidden space-y-1.5"></div>
               <div id="checkoutMapBox" class="w-full rounded-xl overflow-hidden border border-stone-200 z-0" style="height: 190px;"></div>
               <div class="flex items-center justify-between text-[11px]">
@@ -1395,83 +1401,180 @@
       if (typeof scheduleWadilyQuote === 'function') { renderWadilyBox(); scheduleWadilyQuote(); }
     }
 
-    // البحث عن مكان بالاسم (OpenStreetMap / Nominatim) — محصور بدمشق وريفها
-    let mapSearchBusy = false;
-    let mapSearchLast = 0;
-    async function nominatimSearch(q) {
-      const u = new URL('https://nominatim.openstreetmap.org/search');
-      u.searchParams.set('format', 'jsonv2');
+    // البحث عن مكان بالاسم — اقتراحات فورية أثناء الكتابة (OpenStreetMap / Photon) محصورة بدمشق وريفها
+    const DAM_BBOX = { w: 35.75, s: 32.85, e: 37.35, n: 34.1 };
+    const AREA_TYPES = new Set(['city','town','village','suburb','neighbourhood','quarter','hamlet','locality','borough','district','county','state','residential']);
+    const POI_LABELS = {
+      fuel:'كازية', place_of_worship:'جامع / كنيسة', hospital:'مشفى', clinic:'مستوصف', school:'مدرسة', university:'جامعة', college:'معهد',
+      bank:'بنك', pharmacy:'صيدلية', marketplace:'سوق', police:'مخفر', townhall:'بلدية', restaurant:'مطعم', cafe:'مقهى', fast_food:'مطعم',
+      mall:'مول', supermarket:'سوبرماركت', square:'ساحة', park:'حديقة', bus_station:'كراج', post_office:'بريد', hotel:'فندق', stadium:'ملعب',
+      bakery:'فرن', roundabout:'دوار'
+    };
+    const LANDMARK_RANK = ['square','fuel','mall','hospital','place_of_worship','university','school','marketplace','park','bus_station','townhall','police','bank','supermarket','bakery','clinic','pharmacy','hotel','restaurant','cafe'];
+    let mapSugTimer = null, mapSugCtrl = null, mapSugItems = [], mapSugSeq = 0;
+
+    function inDamBox(lat, lng) { return lat >= DAM_BBOX.s && lat <= DAM_BBOX.n && lng >= DAM_BBOX.w && lng <= DAM_BBOX.e; }
+    function cleanPlaceQuery(s) { return String(s || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
+
+    async function photonSearch(q, signal) {
+      const u = new URL('https://photon.komoot.io/api/');
       u.searchParams.set('q', q);
-      u.searchParams.set('accept-language', 'ar');
-      u.searchParams.set('countrycodes', 'sy');
-      u.searchParams.set('viewbox', '35.75,34.1,37.35,32.85');
-      u.searchParams.set('bounded', '1');
-      u.searchParams.set('limit', '6');
-      const wait = 1100 - (Date.now() - mapSearchLast);
-      if (wait > 0) await new Promise(r => setTimeout(r, wait));
-      mapSearchLast = Date.now();
-      const res = await fetch(u.toString(), { headers: { Accept: 'application/json' }, referrerPolicy: 'strict-origin-when-cross-origin' });
+      u.searchParams.set('limit', '10');
+      u.searchParams.set('lang', 'default');
+      u.searchParams.set('lat', '33.5138'); u.searchParams.set('lon', '36.2765');
+      u.searchParams.set('bbox', `${DAM_BBOX.w},${DAM_BBOX.s},${DAM_BBOX.e},${DAM_BBOX.n}`);
+      const res = await fetch(u.toString(), { signal, referrerPolicy: 'strict-origin-when-cross-origin' });
       if (!res.ok) throw new Error('search');
       const data = await res.json();
-      return (Array.isArray(data) ? data : []).map(x => ({
-        lat: Number(x.lat), lng: Number(x.lon), name: String(x.display_name || '').slice(0, 160)
-      })).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lng) && x.lat >= 32.85 && x.lat <= 34.1 && x.lng >= 35.75 && x.lng <= 37.35);
+      const seen = new Set();
+      return (data.features || []).map(f => {
+        const p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [];
+        const name = String(p.name || p.street || '').trim();
+        const sub = [p.district, p.locality, p.city, p.county, p.state].filter(Boolean).map(String)
+          .filter((v, i, a) => v !== name && a.indexOf(v) === i).join(' - ');
+        const isArea = p.osm_key === 'place' || p.osm_key === 'boundary' || AREA_TYPES.has(p.type) && !p.osm_key?.match(/amenity|shop|tourism|leisure/);
+        return { lat: Number(c[1]), lng: Number(c[0]), name: name.slice(0, 90), sub: sub.slice(0, 120), label: POI_LABELS[p.osm_value] || '', isArea };
+      }).filter(r => r.name && Number.isFinite(r.lat) && inDamBox(r.lat, r.lng)).filter(r => {
+        const k = r.name + '|' + r.lat.toFixed(3) + r.lng.toFixed(3); if (seen.has(k)) return false; seen.add(k); return true;
+      });
     }
-    async function searchMapPlace() {
-      const input = document.getElementById('mapSearchInput');
-      const box = document.getElementById('mapSearchResults');
-      const raw = String(input.value || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-      if (raw.length < 2 || mapSearchBusy) return;
-      mapSearchBusy = true;
+
+    // أشهر المعالم داخل منطقة/حي (كازيات، جوامع، مشافي، ساحات، مولات…)
+    async function overpassLandmarks(lat, lng) {
+      const r = 1600;
+      const q = `[out:json][timeout:12];(
+        nwr(around:${r},${lat},${lng})["name"]["amenity"~"^(fuel|place_of_worship|hospital|clinic|school|university|college|bank|pharmacy|marketplace|police|townhall|bus_station|restaurant|cafe)$"];
+        nwr(around:${r},${lat},${lng})["name"]["shop"~"^(mall|supermarket|bakery)$"];
+        nwr(around:${r},${lat},${lng})["name"]["place"="square"];
+        nwr(around:${r},${lat},${lng})["name"]["leisure"~"^(park|stadium)$"];
+      );out center 120;`;
+      const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (!res.ok) throw new Error('overpass');
+      const data = await res.json();
+      const seen = new Set();
+      return (data.elements || []).map(el => {
+        const t = el.tags || {};
+        const kind = t.place === 'square' ? 'square' : (t.amenity || t.shop || t.leisure || '');
+        const la = el.lat ?? (el.center && el.center.lat), lo = el.lon ?? (el.center && el.center.lon);
+        const name = String(t['name:ar'] || t.name || '').trim().slice(0, 90);
+        const d = Math.hypot((la - lat) * 111, (lo - lng) * 92);
+        let rank = LANDMARK_RANK.indexOf(kind); if (rank < 0) rank = 30;
+        return { lat: Number(la), lng: Number(lo), name, label: POI_LABELS[kind] || '', score: rank * 0.6 + d, sub: '' };
+      }).filter(x => x.name && Number.isFinite(x.lat) && inDamBox(x.lat, x.lng) && !seen.has(x.name) && seen.add(x.name))
+        .sort((a, b) => a.score - b.score).slice(0, 14);
+    }
+
+    function sugRowHTML(r, i, icon) {
+      return `<button type="button" data-i="${i}" class="place-sug">
+        <i data-lucide="${icon}" class="w-4 h-4 brand-text shrink-0 mt-0.5"></i>
+        <span class="min-w-0 flex-1">
+          <span class="block text-[13px] font-extrabold text-stone-900 leading-snug">${escapeHTML(r.name)}${r.label ? ` <span class="text-[10px] font-bold text-stone-400">· ${escapeHTML(r.label)}</span>` : ''}</span>
+          ${r.sub ? `<span class="block text-[11px] font-bold text-stone-500 leading-snug mt-0.5">${escapeHTML(r.sub)}</span>` : ''}
+        </span></button>`;
+    }
+
+    function renderMapSuggest(items, title) {
+      const box = document.getElementById('mapSuggest');
+      mapSugItems = items;
+      if (!items.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.innerHTML = (title ? `<div class="px-3 py-2 text-[11px] font-extrabold brand-text bg-stone-50 border-b border-stone-100">${title}</div>` : '')
+        + items.map((r, i) => sugRowHTML(r, i, r.isArea ? 'map' : 'map-pin')).join('');
       box.classList.remove('hidden');
-      box.innerHTML = '<div class="text-[11px] font-bold text-stone-500">جارِ البحث…</div>';
+      box.querySelectorAll('.place-sug').forEach(b => b.addEventListener('click', () => chooseMapSuggestion(mapSugItems[Number(b.dataset.i)])));
+      lucide.createIcons();
+    }
+
+    function pinPlace(r) {
+      initCheckoutMap();
+      setPinnedLocation(r.lat, r.lng); // بيحسب سعر وديلي تلقائياً
+      setTimeout(() => { if (checkoutMap) { checkoutMap.invalidateSize(); checkoutMap.setView([r.lat, r.lng], r.isArea ? 15 : 17); } }, 120);
+    }
+
+    function setMapSearchStatus(html) {
+      const box = document.getElementById('mapSearchResults');
+      box.classList.toggle('hidden', !html);
+      box.innerHTML = html || '';
+      lucide.createIcons();
+    }
+
+    async function chooseMapSuggestion(r) {
+      if (!r) return;
+      const input = document.getElementById('mapSearchInput');
+      input.value = r.name;
+      pinPlace(r);
+      setMapSearchStatus(`<div class="text-[11px] font-extrabold text-emerald-700 flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>تم تحديد: ${escapeHTML(r.name)}${r.sub ? ' — ' + escapeHTML(r.sub) : ''}</span></div><div class="text-[10.5px] font-bold text-stone-400">يمكنك سحب الدبوس على الخريطة للمكان الدقيق</div>`);
+      if (r.isArea) {
+        // اختار منطقة/حي → اعرض أشهر المعالم فيها ليحدد أقرب نقطة
+        const seq = ++mapSugSeq;
+        renderMapSuggest([], '');
+        const box = document.getElementById('mapSuggest');
+        box.innerHTML = `<div class="px-3 py-2.5 text-[11px] font-bold text-stone-500">جارِ جلب أشهر المعالم في ${escapeHTML(r.name)}…</div>`;
+        box.classList.remove('hidden');
+        try {
+          const marks = await overpassLandmarks(r.lat, r.lng);
+          if (seq !== mapSugSeq) return;
+          if (marks.length) renderMapSuggest(marks, `أشهر المعالم في ${escapeHTML(r.name)} — اختر الأقرب لك`);
+          else { box.classList.add('hidden'); box.innerHTML = ''; }
+        } catch (e) { if (seq === mapSugSeq) { box.classList.add('hidden'); box.innerHTML = ''; } }
+      } else {
+        renderMapSuggest([], '');
+        const mapEl = document.getElementById('checkoutMapBox');
+        if (mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function buildQueryTries(raw) {
+      const fillers = /(^|\s)(جانب|بجانب|قرب|بالقرب من|مقابل|قبال|عند|خلف|ورا|حد|بعد|قبل|طلعة|نزلة|في|شارع)(?=\s|$)/;
+      const parts = raw.split(fillers).map(s => s && s.trim()).filter(s => s && !fillers.test(' ' + s + ' '));
+      const tries = [raw];
+      if (parts.length > 1) tries.push(parts[parts.length - 1] + ' ' + parts[0], parts[parts.length - 1], parts[0]);
+      const words = raw.split(' ');
+      if (words.length > 2) tries.push(words.slice(-2).join(' '));
+      return [...new Set(tries)].slice(0, 4);
+    }
+
+    async function runMapSuggest(raw, autoPick) {
+      const seq = ++mapSugSeq;
+      if (mapSugCtrl) mapSugCtrl.abort();
+      mapSugCtrl = new AbortController();
+      let results = [];
       try {
-        const fillers = /(^|\s)(جانب|بجانب|قرب|بالقرب من|مقابل|قبال|عند|خلف|ورا|حد|بعد|قبل|طلعة|نزلة|من|في|شارع)(?=\s|$)/g;
-        const cleaned = raw.replace(fillers, ' ').replace(/\s+/g, ' ').trim();
-        const words = cleaned.split(' ').filter(Boolean);
-        const tries = [raw];
-        if (cleaned && cleaned !== raw) tries.push(cleaned);
-        if (words.length > 2) tries.push(words.slice(1).join(' '));
-        if (words.length > 1) tries.push(words.slice(0, 2).join(' '), words[0]);
-        let results = [];
-        for (const q of [...new Set(tries)].slice(0, 4)) {
-          results = await nominatimSearch(q);
+        for (const q of buildQueryTries(raw)) {
+          results = await photonSearch(q, mapSugCtrl.signal);
+          if (seq !== mapSugSeq) return;
           if (results.length) break;
         }
-        if (!results.length) {
-          box.innerHTML = '<div class="text-[11px] font-bold text-stone-500">ما لقينا المكان — جرّب اسم المنطقة فقط أو اضغط على الخريطة مباشرة</div>';
-          return;
-        }
-        const pick = (r) => {
-          initCheckoutMap();
-          setPinnedLocation(r.lat, r.lng); // بيحسب سعر وديلي تلقائياً
-          setTimeout(() => { if (checkoutMap) { checkoutMap.invalidateSize(); checkoutMap.setView([r.lat, r.lng], 16); } }, 120);
-        };
-        // تحديد أول نتيجة تلقائياً على الخريطة + حساب سعر التوصيل فوراً
-        pick(results[0]);
-        const others = results.slice(1);
-        box.innerHTML = `
-          <div class="text-[11px] font-extrabold text-emerald-700 flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>تم تحديد: ${escapeHTML(results[0].name)}</span></div>
-          ${others.length ? `<div class="text-[11px] font-bold text-stone-500 pt-1">مو هاد المكان؟ اختر من هون:</div>` : ''}
-          ${others.map((r, i) => `
-          <button type="button" data-i="${i + 1}" class="map-res w-full text-right px-3 py-2 rounded-xl bg-white border border-stone-200 text-[12px] font-bold text-stone-700 flex items-center gap-2 hover:border-stone-400">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5 brand-text shrink-0"></i><span class="line-clamp-2">${escapeHTML(r.name)}</span>
-          </button>`).join('')}
-          <div class="text-[10.5px] font-bold text-stone-400">يمكنك سحب الدبوس على الخريطة للمكان الدقيق</div>`;
-        box.querySelectorAll('.map-res').forEach(btn => btn.addEventListener('click', () => {
-          const r = results[Number(btn.dataset.i)];
-          if (!r) return;
-          pick(r);
-          btn.closest('#mapSearchResults').querySelector('span').textContent = 'تم تحديد: ' + r.name;
-          const mapEl = document.getElementById('checkoutMapBox');
-          if (mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }));
-        lucide.createIcons();
       } catch (e) {
-        box.innerHTML = '<div class="text-[11px] font-bold text-red-600">تعذّر البحث الآن — اضغط على الخريطة لتحديد موقعك</div>';
-      } finally {
-        mapSearchBusy = false;
+        if (e.name === 'AbortError') return;
+        if (seq === mapSugSeq) { renderMapSuggest([], ''); setMapSearchStatus('<div class="text-[11px] font-bold text-red-600">تعذّر البحث الآن — اضغط على الخريطة لتحديد موقعك</div>'); }
+        return;
       }
+      if (seq !== mapSugSeq) return;
+      if (!results.length) {
+        renderMapSuggest([], '');
+        setMapSearchStatus('<div class="text-[11px] font-bold text-stone-500">ما لقينا المكان — جرّب اسم المنطقة أو الحي فقط، أو اضغط على الخريطة مباشرة</div>');
+        return;
+      }
+      setMapSearchStatus('');
+      // المناطق والأحياء أولاً، بعدها المعالم
+      results.sort((a, b) => (b.isArea - a.isArea));
+      if (autoPick) chooseMapSuggestion(results[0]);
+      else renderMapSuggest(results, '');
+    }
+
+    function onMapSearchInput() {
+      clearTimeout(mapSugTimer);
+      const raw = cleanPlaceQuery(document.getElementById('mapSearchInput').value);
+      if (raw.length < 2) { mapSugSeq++; renderMapSuggest([], ''); return; }
+      mapSugTimer = setTimeout(() => runMapSuggest(raw, false), 350);
+    }
+
+    function searchMapPlace() {
+      clearTimeout(mapSugTimer);
+      const raw = cleanPlaceQuery(document.getElementById('mapSearchInput').value);
+      if (raw.length < 2) return;
+      if (mapSugItems.length && !document.getElementById('mapSuggest').classList.contains('hidden')) { chooseMapSuggestion(mapSugItems[0]); return; }
+      runMapSuggest(raw, true);
     }
 
     function clearPinnedLocation() {
@@ -1916,6 +2019,21 @@
       renderCategoryCircles();
       renderProductSections();
       lucide.createIcons();
+      if (activeCategoryId) scrollToCategoryResults();
+    }
+
+    // نزول سلس لمنتجات القسم المفتوح (مع حساب ارتفاع الهيدر الثابت)
+    function scrollToCategoryResults() {
+      requestAnimationFrame(() => setTimeout(() => {
+        const target = document.getElementById('activeFilterBar');
+        if (!target) return;
+        const header = document.querySelector('header.sticky');
+        const offset = (header ? header.offsetHeight : 64) + 12;
+        const y = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        const sec = document.getElementById('filteredProductsSection');
+        if (sec) { sec.classList.remove('cat-reveal'); void sec.offsetWidth; sec.classList.add('cat-reveal'); }
+      }, 60));
     }
 
     function resetCategoryFilter() {
