@@ -288,6 +288,10 @@
 .place-sug{display:flex;align-items:flex-start;gap:.55rem;width:100%;text-align:right;padding:.6rem .7rem;border-bottom:1px solid #f0ebe6;background:#fff}
 .place-sug:last-child{border-bottom:0}
 .place-sug:active,.place-sug:hover{background:#faf6f2}
+html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll-behavior:none}
+#mapFullSearchSlot #mapSuggest{position:absolute;left:.75rem;right:.75rem;top:100%;max-height:45vh;z-index:1002;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+#mapFullSearchSlot #mapSearchResults{max-height:4.5rem;overflow:auto}
+#checkoutMapBox .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.7);pointer-events:none}
 </style>
 </head>
 <body class="antialiased selection:bg-orange-100">
@@ -828,13 +832,18 @@
                   <span>موقعي الحالي (GPS)</span>
                 </button>
               </div>
+              <div id="mapSearchBlock" class="space-y-2">
               <div class="flex items-center gap-2">
                 <input id="mapSearchInput" type="search" maxlength="120" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مكانك: مثال صحنايا كازية النصر" oninput="onMapSearchInput()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); searchMapPlace(); }" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm outline-none focus:border-stone-500">
                 <button type="button" onclick="searchMapPlace()" id="mapSearchBtn" class="h-10 px-3.5 rounded-xl brand-bg text-white text-xs font-extrabold flex items-center gap-1 shrink-0"><i data-lucide="search" class="w-4 h-4"></i><span>بحث</span></button>
               </div>
               <div id="mapSuggest" class="hidden rounded-xl border border-stone-200 bg-white overflow-hidden max-h-72 overflow-y-auto shadow-sm"></div>
               <div id="mapSearchResults" class="hidden space-y-1.5"></div>
+              </div>
+              <div class="relative">
               <div id="checkoutMapBox" class="w-full rounded-xl overflow-hidden border border-stone-200 z-0" style="height: 190px;"></div>
+              <button type="button" onclick="openMapFull()" class="absolute bottom-2 right-2 z-[500] px-3 py-1.5 rounded-full bg-white/95 border border-stone-200 shadow text-[11px] font-extrabold text-stone-800 flex items-center gap-1"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span>افتح الخريطة كاملة</span></button>
+              </div>
               <div class="flex items-center justify-between text-[11px]">
                 <span id="locationStatusText" class="text-stone-500 font-bold">اضغط على الخريطة أو زر GPS لتحديد موقعك بدقة</span>
                 <button type="button" id="clearLocBtn" onclick="clearPinnedLocation()" class="hidden text-red-600 font-bold hover:underline">مسح</button>
@@ -1345,15 +1354,21 @@
       return isLocalSypMode() ? fmtSYP(usd) : fmtUSD(usd);
     }
 
+    // الليرة السورية الجديدة (بعد حذف صفرين): سعر الصرف المخزّن بالقديمة (≥1000) يُقسم على 100
+    function getNewSypRate() {
+      const r = getAdminSypRate();
+      if (!r) return 0;
+      return r >= 1000 ? r / 100 : r;
+    }
     function fmtSYP(usd) {
-      const rate = getAdminSypRate();
+      const rate = getNewSypRate();
       if (!rate) return '';
       const val = Math.round((Number(usd) || 0) * rate);
       return Math.trunc(val).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ل.س';
     }
 
     function applySypToDom() {
-      const rate = getAdminSypRate();
+      const rate = getNewSypRate();
       document.querySelectorAll('[data-usd]').forEach(el => {
         const usd = parseFloat(el.dataset.usd);
         if (!rate || !Number.isFinite(usd) || usd <= 0) { el.textContent = ''; return; }
@@ -1368,16 +1383,84 @@
     let checkoutMarker = null;
     let customerLocation = { lat: null, lng: null };
 
+    // ===== الخريطة بكامل الشاشة لتحديد الموقع بدقة =====
+    let mapFullOpen = false;
+    const mapHomeMarks = {};
+    function mapFullEls() {
+      return ['mapSearchBlock', 'checkoutMapBox'].map(id => document.getElementById(id)).filter(Boolean);
+    }
+    function openMapFull() {
+      if (mapFullOpen) return;
+      const ov = document.getElementById('mapFullOverlay');
+      if (!ov) return;
+      initCheckoutMap();
+      mapFullEls().forEach(el => {
+        const mark = document.createComment('home-' + el.id);
+        el.parentNode.insertBefore(mark, el);
+        mapHomeMarks[el.id] = mark;
+      });
+      document.getElementById('mapFullSearchSlot').appendChild(document.getElementById('mapSearchBlock'));
+      const mapEl = document.getElementById('checkoutMapBox');
+      mapEl.dataset.h = mapEl.style.height;
+      mapEl.style.height = '100%';
+      mapEl.classList.remove('rounded-xl', 'border');
+      document.getElementById('mapFullMapSlot').appendChild(mapEl);
+      ov.classList.remove('hidden');
+      document.documentElement.classList.add('map-full-lock');
+      mapFullOpen = true;
+      if (checkoutMap) {
+        ['dragging', 'touchZoom', 'scrollWheelZoom', 'doubleClickZoom'].forEach(k => checkoutMap[k] && checkoutMap[k].enable());
+        if (!checkoutMap._fullZoomCtl) checkoutMap._fullZoomCtl = L.control.zoom({ position: 'bottomleft' });
+        checkoutMap._fullZoomCtl.addTo(checkoutMap);
+        setTimeout(() => {
+          checkoutMap.invalidateSize();
+          if (customerLocation.lat != null) checkoutMap.setView([customerLocation.lat, customerLocation.lng], Math.max(checkoutMap.getZoom(), 16));
+        }, 80);
+      }
+      const fs = document.getElementById('mapFullStatus');
+      if (fs && customerLocation.lat == null) { fs.textContent = 'ابحث عن منطقتك أو اضغط على مكانك بالخريطة'; fs.className = 'text-[12px] font-bold text-stone-500'; }
+      lucide.createIcons();
+    }
+    function closeMapFull(confirmPick) {
+      if (!mapFullOpen) return;
+      if (confirmPick && customerLocation.lat == null) { showToast('اضغط على مكانك بالخريطة أولاً'); return; }
+      const mapEl = document.getElementById('checkoutMapBox');
+      mapEl.style.height = mapEl.dataset.h || '190px';
+      mapEl.classList.add('rounded-xl', 'border');
+      mapFullEls().forEach(el => {
+        const mark = mapHomeMarks[el.id];
+        if (mark && mark.parentNode) { mark.parentNode.insertBefore(el, mark); mark.remove(); }
+      });
+      document.getElementById('mapFullOverlay').classList.add('hidden');
+      document.documentElement.classList.remove('map-full-lock');
+      mapFullOpen = false;
+      renderMapSuggest([], '');
+      if (checkoutMap) {
+        ['dragging', 'touchZoom', 'scrollWheelZoom', 'doubleClickZoom'].forEach(k => checkoutMap[k] && checkoutMap[k].disable());
+        if (checkoutMap._fullZoomCtl) checkoutMap.removeControl(checkoutMap._fullZoomCtl);
+        setTimeout(() => {
+          checkoutMap.invalidateSize();
+          if (customerLocation.lat != null) checkoutMap.setView([customerLocation.lat, customerLocation.lng], 16);
+        }, 80);
+      }
+      if (confirmPick) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     function initCheckoutMap() {
       const box = document.getElementById('checkoutMapBox');
       if (!box || typeof L === 'undefined') return;
       if (!checkoutMap) {
-        checkoutMap = L.map('checkoutMapBox', { zoomControl: true }).setView([33.5138, 36.2765], 12);
+        checkoutMap = L.map('checkoutMapBox', { zoomControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false }).setView([33.5138, 36.2765], 12);
+        checkoutMap.attributionControl.setPrefix(false); // بدون رابط Leaflet
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 18,
-          attribution: 'Esri'
+          maxZoom: 19,
+          attribution: '© Esri'
         }).addTo(checkoutMap);
-        checkoutMap.on('click', (e) => setPinnedLocation(e.latlng.lat, e.latlng.lng));
+        checkoutMap.on('click', (e) => {
+          if (!mapFullOpen) { openMapFull(); return; } // الخريطة الصغيرة = معاينة، الضغط عليها يفتحها كاملة
+          setPinnedLocation(e.latlng.lat, e.latlng.lng);
+          renderMapSuggest([], '');
+        });
       }
       setTimeout(() => { if (checkoutMap) checkoutMap.invalidateSize(); }, 180);
     }
@@ -1396,6 +1479,8 @@
         checkoutMap.setView([lat, lng], Math.max(checkoutMap.getZoom(), 15));
       }
       document.getElementById('locationStatusText').textContent = `تم تحديد الموقع بدقة (${customerLocation.lat}, ${customerLocation.lng})`;
+      const fs = document.getElementById('mapFullStatus');
+      if (fs) { fs.textContent = 'تم وضع الدبوس — اسحبه أو اضغط على المكان الدقيق ثم أكّد'; fs.className = 'text-[12px] font-extrabold text-emerald-700'; }
       document.getElementById('locationStatusText').className = 'text-emerald-700 font-extrabold';
       document.getElementById('clearLocBtn').classList.remove('hidden');
       if (typeof scheduleWadilyQuote === 'function') { renderWadilyBox(); scheduleWadilyQuote(); }
@@ -1464,6 +1549,7 @@
       if (!r) return;
       const input = document.getElementById('mapSearchInput');
       input.value = r.name;
+      openMapFull();
       pinPlace(r);
       setMapSearchStatus(`<div class="text-[11px] font-extrabold text-emerald-700 flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>تم تحديد: ${escapeHTML(r.name)}${r.sub ? ' — ' + escapeHTML(r.sub) : ''}</span></div><div class="text-[10.5px] font-bold text-stone-400">يمكنك سحب الدبوس على الخريطة للمكان الدقيق</div>`);
       if (r.isArea) {
@@ -1481,8 +1567,7 @@
         } catch (e) { if (seq === mapSugSeq) { box.classList.add('hidden'); box.innerHTML = ''; } }
       } else {
         renderMapSuggest([], '');
-        const mapEl = document.getElementById('checkoutMapBox');
-        if (mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        try { input.blur(); } catch (e) {}
       }
     }
 
@@ -4359,5 +4444,19 @@
     if (!storeData.theme.showSplash) { dismissSplash(); }
     
   </script>
+
+  <!-- خريطة كاملة الشاشة لتحديد الموقع -->
+  <div id="mapFullOverlay" class="hidden fixed inset-0 z-[9999] bg-white flex flex-col" dir="rtl">
+    <div class="flex items-center justify-between gap-2 px-3 pt-3 pb-2" style="padding-top: max(0.75rem, env(safe-area-inset-top));">
+      <span class="text-sm font-black text-stone-900 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 brand-text"></i>حدّد موقعك بدقة</span>
+      <button type="button" onclick="closeMapFull(false)" class="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center" aria-label="إغلاق"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="mapFullSearchSlot" class="relative z-[1001] px-3 pb-2"></div>
+    <div id="mapFullMapSlot" class="relative flex-1 min-h-0 z-0"></div>
+    <div class="px-3 pt-2.5 border-t border-stone-100 bg-white space-y-2" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+      <div id="mapFullStatus" class="text-[12px] font-bold text-stone-500">ابحث عن منطقتك أو اضغط على مكانك بالخريطة</div>
+      <button type="button" onclick="closeMapFull(true)" class="w-full h-12 rounded-2xl brand-bg text-white font-black text-sm flex items-center justify-center gap-2"><i data-lucide="check" class="w-5 h-5"></i>تأكيد الموقع</button>
+    </div>
+  </div>
 </body>
 </html>
