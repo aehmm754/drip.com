@@ -1708,14 +1708,17 @@
         return { amount: 0, currency, isNewSYP };
       }
       const totalUsd = Number(order.total) || 0;
+      // الزبون يدفع أجرة بابل للمندوب مباشرة (payer: receiver) — فنطرحها من مبلغ التحصيل
+      // حتى لا تُحسب مرتين. الرسوم الإضافية تبقى ضمن التحصيل وتصل للمتجر.
+      const babelFee = Math.max(0, Number(order.shippingCost) || 0);
       if (currency === 'USD') {
-        return { amount: Number(totalUsd.toFixed(2)), currency: 'USD', isNewSYP: false };
+        return { amount: Math.max(0, Number((totalUsd - babelFee).toFixed(2))), currency: 'USD', isNewSYP: false };
       }
       const rate = Number(storeData.settings.sypRate || 0);
       let sypAmount = rate > 0 ? totalUsd * rate : 0;
       if (isNewSYP && rate >= 1000) sypAmount = sypAmount / 100;
       else if (!isNewSYP && rate > 0 && rate < 1000) sypAmount = sypAmount * 100;
-      return { amount: Math.round(sypAmount), currency: 'SYP', isNewSYP };
+      return { amount: Math.max(0, Math.round(sypAmount - babelFee)), currency: 'SYP', isNewSYP };
     }
 
     async function callBabelProxyAdmin(action, payload = {}, orderId = undefined) {
@@ -1932,8 +1935,8 @@
             parts: [{ weight: calcOrderWeightKg(ord) }],
             pickupType: 'address',
             deliveryType: apiDeliveryType,
-            // الزبون يدفع إجمالي الطلب فقط (شامل الشحن) — أجرة بابل تُخصم من حساب المتجر، فلا تتكرر على البوليصة
-            payer: 'reseller',
+            // الزبون يدفع أجرة بابل للمندوب + مبلغ التحصيل (المنتجات + الرسوم الإضافية)
+            payer: 'receiver',
             cod: codObj,
             notes: ord.notes || ('طلب متجر Drip رقم ' + ord.id)
           }
