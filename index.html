@@ -292,6 +292,60 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 #mapFullSearchSlot #mapSuggest{position:absolute;left:.75rem;right:.75rem;top:100%;max-height:45vh;z-index:1002;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 #mapFullSearchSlot #mapSearchResults{max-height:4.5rem;overflow:auto}
 #checkoutMapBox .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.7);pointer-events:none}
+    /* ===== حقيبة على ذوقك (Kit builder) ===== */
+    .kb-stage { position: relative; aspect-ratio: 4/3; border-radius: 18px; overflow: hidden; background: radial-gradient(120% 95% at 50% 30%, #FFFAF8 0%, #FFF4F2 52%, #F6E4DE 100%); }
+    .kb-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(180deg, rgba(154,56,21,0) 0%, rgba(154,56,21,.07) 100%); }
+    .kb-pat { position: absolute; width: 36%; opacity: .07; pointer-events: none; }
+    .kb-pat1 { top: -9%; right: -9%; }
+    .kb-pat2 { bottom: -11%; left: -11%; transform: rotate(180deg); }
+    .kb-slot { position: absolute; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .kb-slot[data-role="grinder"] { left: 2%;  bottom: 8%;  width: 34%; height: 76%; z-index: 3; }
+    .kb-slot[data-role="dripper"] { left: 31%; bottom: 25%; width: 38%; height: 64%; z-index: 2; }
+    .kb-slot[data-role="bean"]    { right: 2%; bottom: 8%;  width: 34%; height: 76%; z-index: 3; }
+    .kb-slot[data-role="scale"]   { left: 29%; bottom: 1%;  width: 42%; height: 36%; z-index: 4; }
+    .kb-ph { width: 64%; aspect-ratio: 1; max-height: 78%; border: 2px dashed rgba(154,56,21,.32); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(154,56,21,.75); font-size: 11px; font-weight: 800; background: rgba(255,255,255,.5); transition: border-color .2s, transform .2s; }
+    .kb-slot[data-role="scale"] .kb-ph { width: auto; height: 86%; }
+    .kb-slot.on .kb-ph { border-color: var(--brand); border-style: solid; transform: scale(1.04); animation: kbPulse 1.6s ease-in-out infinite; }
+    .kb-item { position: relative; width: 100%; height: 100%; animation: kbIn .6s cubic-bezier(.2,.9,.3,1.25) both; }
+    .kb-item img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.3);
+      -webkit-mask-image: radial-gradient(ellipse 47% 49% at 50% 50%, #000 58%, transparent 100%);
+              mask-image: radial-gradient(ellipse 47% 49% at 50% 50%, #000 58%, transparent 100%); }
+    .kb-shadow { position: absolute; left: 20%; right: 20%; bottom: 7%; height: 8%; background: radial-gradient(closest-side, rgba(70,28,10,.26), transparent); }
+    .kb-badge { position: absolute; bottom: 10px; left: 10px; z-index: 6; background: rgba(0,0,0,.62); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 13px; border-radius: 999px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .kb-done.hidden { display: none; }
+    .kb-done { position: absolute; top: 10px; right: 10px; z-index: 6; display: inline-flex; align-items: center; gap: 5px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; box-shadow: 0 8px 18px -8px rgba(154,56,21,.7); animation: kbIn .5s ease both; }
+    @keyframes kbIn { from { opacity: 0; transform: translateY(16px) scale(.82); } }
+    @keyframes kbPulse { 50% { box-shadow: 0 0 0 6px rgba(154,56,21,.12); } }
+    .kb-off { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--brand); border: 1px solid #F3D9CC; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
+    .kb-step { display: flex; align-items: center; gap: 9px; width: 100%; background: #fff; border: 1.5px solid transparent; border-radius: 16px; padding: 9px 10px; text-align: right; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: border-color .2s; }
+    .kb-step.on { border-color: var(--brand); }
+    .kb-step .n { width: 30px; height: 30px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; background: var(--brand-soft); color: var(--brand); }
+    .kb-step.done .n { background: var(--brand); color: #fff; }
+    .kb-step .t { flex: 1; min-width: 0; line-height: 1.25; }
+    .kb-step .t b { display: block; font-size: 13px; color: #1c1917; }
+    .kb-step .t small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kb-step.done .t small { color: var(--brand); font-weight: 700; }
+    .kb-step.na { opacity: .55; }
+    .kb-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; scrollbar-width: none; }
+    .kb-rail::-webkit-scrollbar { display: none; }
+    .kb-card { flex: 0 0 118px; scroll-snap-align: start; background: #fff; border: 1.5px solid #EFE7E1; border-radius: 16px; padding: 7px; text-align: right; position: relative; transition: border-color .2s, transform .2s; }
+    .kb-card:active { transform: scale(.97); }
+    .kb-card.sel { border-color: var(--brand); box-shadow: 0 8px 18px -12px rgba(154,56,21,.8); }
+    .kb-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 11px; background: #FFF4F2; }
+    .kb-card .nm { display: block; font-size: 11.5px; font-weight: 700; color: #1c1917; margin-top: 6px; line-height: 1.3; height: 2.6em; overflow: hidden; }
+    .kb-card .pr { display: block; font-size: 13px; font-weight: 900; color: var(--brand); margin-top: 2px; }
+    .kb-card .ck { position: absolute; top: 11px; left: 11px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .kb-card.out { opacity: .45; }
+    .kb-card.out::after { content: "نفدت"; position: absolute; top: 11px; right: 11px; background: #1c1917; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+    .kb-chip { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1.5px solid #E7DDD6; background: #fff; font-size: 12.5px; font-weight: 700; color: #44403c; display: inline-flex; align-items: center; gap: 6px; }
+    .kb-chip.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .kb-chip:disabled { opacity: .4; text-decoration: line-through; }
+    .kb-sum { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .kb-sum .row { display: flex; justify-content: space-between; font-size: 13px; color: #57534e; }
+    .kb-sum .row + .row { margin-top: 4px; }
+    .kb-sum .disc { color: #047857; font-weight: 800; }
+    .kb-sum .tot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px dashed #E7DDD6; margin-top: 8px; padding-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { .kb-item, .kb-done, .kb-slot.on .kb-ph { animation: none; } }
 </style>
 </head>
 <body class="antialiased selection:bg-orange-100">
@@ -417,54 +471,29 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
       <section id="featuredKitSection" class="max-w-6xl mx-auto px-4 py-5">
         <div class="rounded-[28px] p-4 sm:p-8 border border-stone-200/70" style="background: var(--cream);">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-            <div class="bg-white p-2.5 rounded-3xl shadow-sm">
-              <div class="relative rounded-2xl overflow-hidden aspect-[4/3]">
-                <img id="kitImg" src="/assets/kit.webp" alt="حقيبة التقطير المتكاملة" class="w-full h-full object-cover">
-                <span class="absolute bottom-3 left-3 bg-black/65 backdrop-blur-md text-white text-xs font-bold px-3.5 py-1.5 rounded-full">جهّزها على ذوقك</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="md:sticky md:top-24">
+              <div class="bg-white p-2.5 rounded-3xl shadow-sm">
+                <div id="kbStage" class="kb-stage" aria-label="صورة حقيبتك">
+                  <img src="/assets/pattern.webp" alt="" class="kb-pat kb-pat1">
+                  <img src="/assets/pattern.webp" alt="" class="kb-pat kb-pat2">
+                  <div class="kb-floor"></div>
+                  <div id="kbSlots"></div>
+                  <span id="kbStageBadge" class="kb-badge">جهّزها على ذوقك</span>
+                  <span id="kbDoneBadge" class="kb-done hidden"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>حقيبتك جاهزة</span>
+                </div>
               </div>
             </div>
             <div class="text-right">
-              <h2 id="kitTitle" class="text-2xl sm:text-3xl font-black text-stone-900">حقيبة التقطير المتكاملة</h2>
-              <p class="mt-2.5 text-sm sm:text-base leading-relaxed text-stone-600">
-                <span class="brand-text font-extrabold">تقطير احترافي تأخذه معك أينما كنت.</span>
-                <span id="kitDesc"> كل ما تحتاجه لتحضير كوب قهوة مختصة في منتج واحد — طاحونة دقيقة، قمع V60، ميزان رقمي وحقيبة منظمة.</span>
+              <span id="kbOffChip" class="kb-off"><i data-lucide="badge-percent" class="w-3.5 h-3.5"></i><span>خصم 5% على الحقيبة كاملة</span></span>
+              <h2 class="text-2xl sm:text-3xl font-black text-stone-900 mt-3">جهّز حقيبة التقطير على ذوقك</h2>
+              <p class="mt-2 text-sm sm:text-base leading-relaxed text-stone-600">
+                <span class="brand-text font-extrabold">اختار كل قطعة بنفسك.</span>
+                قمعك، طاحونتك، ميزانك ومحصولك المفضّل — وكل قطعة بتختارها بتنضاف لحقيبتك بالصورة.
               </p>
-              <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500 mt-3">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 brand-text"></i>
-                <span>في البيت</span><span>•</span><span>في المكتب</span><span>•</span><span>في السفر</span><span>•</span><span>في التخييم</span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5 mt-5">
-                <div class="bg-white rounded-2xl px-3.5 py-3 flex items-center gap-2.5 shadow-sm">
-                  <span class="w-9 h-9 rounded-full brand-bg text-white flex items-center justify-center shrink-0"><i data-lucide="coffee" class="w-4 h-4"></i></span>
-                  <span class="text-xs sm:text-sm font-bold text-stone-800">قمع V60 زجاجي</span>
-                </div>
-                <div class="bg-white rounded-2xl px-3.5 py-3 flex items-center gap-2.5 shadow-sm">
-                  <span class="w-9 h-9 rounded-full brand-bg text-white flex items-center justify-center shrink-0"><i data-lucide="disc" class="w-4 h-4"></i></span>
-                  <span class="text-xs sm:text-sm font-bold text-stone-800">طاحونة يدوية CNC</span>
-                </div>
-                <div class="bg-white rounded-2xl px-3.5 py-3 flex items-center gap-2.5 shadow-sm">
-                  <span class="w-9 h-9 rounded-full brand-bg text-white flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
-                  <span class="text-xs sm:text-sm font-bold text-stone-800">حقيبة منظمة فاخرة</span>
-                </div>
-                <div class="bg-white rounded-2xl px-3.5 py-3 flex items-center gap-2.5 shadow-sm">
-                  <span class="w-9 h-9 rounded-full brand-bg text-white flex items-center justify-center shrink-0"><i data-lucide="scale" class="w-4 h-4"></i></span>
-                  <span class="text-xs sm:text-sm font-bold text-stone-800">ميزان رقمي بمؤقت</span>
-                </div>
-              </div>
-
-              <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full brand-bg"></span>
-                  <span class="text-xs font-semibold text-stone-500">الكميات محدودة</span>
-                  <span id="kitPriceDisplay" class="text-xl font-black brand-text mr-2">$119</span><span id="kitPriceSyp" data-usd="119" class="text-xs font-bold text-stone-500"></span>
-                </div>
-                <button type="button" onclick="addKitToCart()" class="px-6 py-3 rounded-full brand-bg brand-bg-hover text-white text-sm font-extrabold flex items-center gap-2 shadow-md transition">
-                  <span>جهّز حقيبتك الآن</span>
-                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                </button>
-              </div>
+              <div id="kbSteps" class="grid grid-cols-2 gap-2.5 mt-5"></div>
+              <div id="kbPicker" class="mt-4"></div>
+              <div id="kbSummary" class="mt-4"></div>
             </div>
           </div>
         </div>
@@ -1867,12 +1896,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       document.getElementById('promoSubtitle').textContent = storeData.promo.subtitle;
       document.getElementById('promoBtnText').textContent = storeData.promo.btnText || 'انسخ الكود';
 
-      document.getElementById('kitImg').src = safeMediaUrl(storeData.kit.image, ASSETS.kit);
-      document.getElementById('kitTitle').textContent = storeData.kit.title;
-      document.getElementById('kitDesc').textContent = ' ' + storeData.kit.desc;
-      document.getElementById('kitPriceDisplay').textContent = fmtUSD(storeData.kit.price);
-      const kitSyp = document.getElementById('kitPriceSyp');
-      if (kitSyp) { kitSyp.dataset.usd = String(storeData.kit.price); kitSyp.textContent = fmtSYP(storeData.kit.price); }
+      renderKitBuilder();
 
       document.getElementById('paymentBannerTitle').textContent = storeData.paymentBanner.title;
       document.getElementById('paymentBannerDesc').textContent = storeData.paymentBanner.desc;
@@ -2294,6 +2318,260 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (changed) saveLocal(CART_KEY, cart);
     }
 
+
+    // ===================== حقيبة على ذوقك =====================
+    // الزبون يختار قمع + طاحونة + ميزان + محصول، وكل قطعة تنضاف لصورة الحقيبة.
+    // الخصم (5% افتراضياً، settings.kitBundlePercent) يحسبه السيرفر أيضاً في submit_drip_order.
+    const KB_STEPS = [
+      { role: 'dripper', label: 'القمع', pick: 'اختر قمعك', icon: 'coffee' },
+      { role: 'grinder', label: 'الطاحونة', pick: 'اختر طاحونتك', icon: 'disc' },
+      { role: 'scale', label: 'الميزان', pick: 'اختر ميزانك', icon: 'scale' },
+      { role: 'bean', label: 'المحصول', pick: 'اختر محصولك', icon: 'bean' }
+    ];
+    const kbState = { active: 'dripper', sel: {} };
+
+    function kbRoleOfCategory(cat) {
+      if (!cat) return null;
+      const id = String(cat.id || ''), n = String(cat.name || '');
+      if (id === 'cat_drippers' || /(قمع|أقماع|اقماع)/.test(n)) return 'dripper';
+      if (id === 'cat_grinders' || /(طاحون|طواحين|مطحن|مطاحن)/.test(n)) return 'grinder';
+      if (/(ميزان|موازين)/.test(n)) return 'scale';
+      if (/(محاصيل|محصول)/.test(n)) return 'bean';
+      return null;
+    }
+    function kbRoleOfProduct(p) {
+      if (!p) return null;
+      return kbRoleOfCategory(storeData.categories.find(c => c.id === p.categoryId));
+    }
+    function kbProducts(role) {
+      return storeData.products.filter(p => kbRoleOfProduct(p) === role);
+    }
+    function kbPercent() {
+      const v = Number(storeData.settings && storeData.settings.kitBundlePercent);
+      return Number.isFinite(v) && v >= 0 ? Math.min(30, v) : 5;
+    }
+    function kbSteps() {
+      return KB_STEPS.map(s => ({ ...s, products: kbProducts(s.role) })).filter(s => s.products.length > 0);
+    }
+    function kbSelProduct(role) {
+      const s = kbState.sel[role];
+      return s ? storeData.products.find(p => p.id === s.id) || null : null;
+    }
+    function kbUnitPrice(p, weightLabel) {
+      const w = weightLabel ? getProductOptions(p).find(o => o.label === weightLabel) : null;
+      return w && Number(w.price) > 0 ? Number(w.price) : Number(p.price) || 0;
+    }
+    function kbNeedsChoice(p) {
+      return normalizeProductColors(p).length > 0 || getProductOptions(p).length > 0;
+    }
+    function kbSelComplete(role) {
+      const s = kbState.sel[role], p = kbSelProduct(role);
+      if (!s || !p) return false;
+      if (normalizeProductColors(p).length && !s.color) return false;
+      if (getProductOptions(p).length && !s.weight) return false;
+      return getProductEffectiveStock(p, s.color, s.weight) > 0;
+    }
+
+    function renderKitBuilder() {
+      if (!document.getElementById('kbSteps')) return;
+      const steps = kbSteps();
+      if (!steps.some(s => s.role === kbState.active)) kbState.active = steps.length ? steps[0].role : 'dripper';
+      document.getElementById('kbOffChip').querySelector('span').textContent = `خصم ${kbPercent()}% على الحقيبة كاملة`;
+      kbRenderStage(steps);
+      kbRenderSteps(steps);
+      kbRenderPicker(steps);
+      kbRenderSummary(steps);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function kbRenderStage(steps) {
+      const box = document.getElementById('kbSlots');
+      const prev = box.dataset.sig ? JSON.parse(box.dataset.sig) : {};
+      const sig = {};
+      box.innerHTML = steps.map(s => {
+        const p = kbSelProduct(s.role);
+        sig[s.role] = p ? p.id : '';
+        const inner = p
+          ? `<div class="kb-item" style="${prev[s.role] === p.id ? 'animation:none' : ''}"><span class="kb-shadow"></span><img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="${escapeHTML(p.name)}"></div>`
+          : `<span class="kb-ph"><i data-lucide="${s.icon}" class="w-5 h-5"></i>${escapeHTML(s.label)}</span>`;
+        return `<div class="kb-slot ${kbState.active === s.role && !p ? 'on' : ''}" data-role="${s.role}" onclick="kbOpenStep('${s.role}')">${inner}</div>`;
+      }).join('');
+      box.dataset.sig = JSON.stringify(sig);
+      const done = steps.length > 0 && steps.every(s => kbSelComplete(s.role));
+      document.getElementById('kbDoneBadge').classList.toggle('hidden', !done);
+    }
+
+    function kbRenderSteps(steps) {
+      document.getElementById('kbSteps').innerHTML = KB_STEPS.map((s, i) => {
+        if (!steps.some(x => x.role === s.role)) {
+          return `<div class="kb-step na"><span class="n">${i + 1}</span><span class="t"><b>${escapeHTML(s.label)}</b><small>قريباً</small></span></div>`;
+        }
+        const p = kbSelProduct(s.role), ok = kbSelComplete(s.role), sel = kbState.sel[s.role] || {};
+        const sub = p ? [p.name, sel.color, sel.weight].filter(Boolean).join(' — ') : s.pick;
+        return `<button type="button" class="kb-step ${kbState.active === s.role ? 'on' : ''} ${ok ? 'done' : ''}" onclick="kbOpenStep('${s.role}')">
+          <span class="n">${ok ? '<i data-lucide="check" class="w-4 h-4"></i>' : i + 1}</span>
+          <span class="t"><b>${escapeHTML(s.label)}${p ? ` <span class="brand-text">· ${money(kbUnitPrice(p, sel.weight))}</span>` : ''}</b><small>${escapeHTML(sub)}</small></span>
+        </button>`;
+      }).join('');
+    }
+
+    function kbRenderPicker(steps) {
+      const box = document.getElementById('kbPicker');
+      const step = steps.find(s => s.role === kbState.active);
+      if (!step) { box.innerHTML = ''; return; }
+      const sel = kbState.sel[step.role] || {};
+      const cards = step.products.map(p => {
+        const out = getProductEffectiveStock(p) <= 0;
+        const on = sel.id === p.id;
+        const price = getProductOptions(p).length ? Math.min(...getProductOptions(p).map(o => kbUnitPrice(p, o.label))) : Number(p.price) || 0;
+        return `<button type="button" class="kb-card ${on ? 'sel' : ''} ${out ? 'out' : ''}" ${out ? 'disabled' : ''} data-pid="${escapeHTML(p.id)}" onclick="kbPick('${step.role}', this.dataset.pid)">
+          <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" loading="lazy">
+          ${on ? '<span class="ck"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>' : ''}
+          <span class="nm">${escapeHTML(p.name)}</span>
+          <span class="pr">${getProductOptions(p).length ? 'من ' : ''}${money(price)}</span>
+        </button>`;
+      }).join('');
+      let opts = '';
+      const p = kbSelProduct(step.role);
+      if (p) {
+        const colors = normalizeProductColors(p), weights = getProductOptions(p);
+        if (colors.length) {
+          opts += `<div class="mt-3"><div class="text-xs font-extrabold text-stone-700 mb-1.5">اختر اللون</div><div class="flex flex-wrap gap-1.5">${colors.map(c => {
+            const st = getProductEffectiveStock(p, c.name, sel.weight || '');
+            return `<button type="button" class="kb-chip ${sel.color === c.name ? 'sel' : ''}" ${st <= 0 ? 'disabled' : ''} data-v="${escapeHTML(c.name)}" onclick="kbSetOpt('${step.role}','color',this.dataset.v)"><span class="w-3.5 h-3.5 rounded-full border border-stone-200" style="background:${safeHexColor(c.hex, '#1c1917')}"></span>${escapeHTML(c.name)}</button>`;
+          }).join('')}</div></div>`;
+        }
+        if (weights.length) {
+          opts += `<div class="mt-3"><div class="text-xs font-extrabold text-stone-700 mb-1.5">اختر الوزن</div><div class="flex flex-wrap gap-1.5">${weights.map(w => {
+            const st = getProductEffectiveStock(p, sel.color || '', w.label);
+            return `<button type="button" class="kb-chip ${sel.weight === w.label ? 'sel' : ''}" ${st <= 0 ? 'disabled' : ''} data-v="${escapeHTML(w.label)}" onclick="kbSetOpt('${step.role}','weight',this.dataset.v)">${escapeHTML(w.label)} <span class="brand-text font-black">${money(kbUnitPrice(p, w.label))}</span></button>`;
+          }).join('')}</div></div>`;
+        }
+        const next = steps.find(s => !kbSelComplete(s.role) && s.role !== step.role);
+        if (kbNeedsChoice(p) && kbSelComplete(step.role) && next) {
+          opts += `<button type="button" onclick="kbOpenStep('${next.role}')" class="mt-3 px-4 py-2 rounded-full brand-soft-bg brand-text text-xs font-extrabold inline-flex items-center gap-1.5">التالي: ${escapeHTML(next.label)} <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button>`;
+        }
+      }
+      box.innerHTML = `<div class="flex items-center justify-between mb-2"><span class="text-sm font-black text-stone-900">${escapeHTML(step.pick)}</span><span class="text-[11px] font-bold text-stone-400">${step.products.length} خيارات</span></div><div class="kb-rail">${cards}</div>${opts}`;
+    }
+
+    function kbTotals(steps) {
+      const sum = steps.reduce((s, st) => {
+        const p = kbSelProduct(st.role), sel = kbState.sel[st.role];
+        return s + (p && sel ? kbUnitPrice(p, sel.weight) : 0);
+      }, 0);
+      const disc = Number((sum * kbPercent() / 100).toFixed(2));
+      return { sum: Number(sum.toFixed(2)), disc, total: Number((sum - disc).toFixed(2)) };
+    }
+
+    function kbRenderSummary(steps) {
+      const box = document.getElementById('kbSummary');
+      const missing = steps.filter(s => !kbSelComplete(s.role));
+      const t = kbTotals(steps);
+      const ready = steps.length > 0 && missing.length === 0;
+      const sypLine = isLocalSypMode() ? '' : `<span class="text-xs font-bold text-stone-500" data-usd="${ready ? t.total : t.sum}">${fmtSYP(ready ? t.total : t.sum)}</span>`;
+      box.innerHTML = `<div class="kb-sum">
+        <div class="row"><span>مجموع القطع</span><span class="${ready ? 'line-through' : ''}">${money(t.sum)}</span></div>
+        <div class="row disc"><span>خصم الحقيبة ${kbPercent()}%</span><span>${ready ? '-' + money(t.disc) : 'عند اكتمال الحقيبة'}</span></div>
+        <div class="tot"><span class="text-sm font-black text-stone-900">سعر حقيبتك</span><span class="flex items-baseline gap-2">${sypLine}<span class="text-xl font-black brand-text">${money(ready ? t.total : t.sum)}</span></span></div>
+        <button type="button" onclick="kbAddToCart()" ${ready ? '' : 'disabled'} class="mt-3 w-full py-3 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 transition ${ready ? 'brand-bg brand-bg-hover text-white shadow-md' : 'bg-stone-200 text-stone-500'}">
+          <span>${ready ? 'أضف حقيبتك إلى السلة' : 'باقي تختار: ' + missing.map(s => s.label).join('، ')}</span>${ready ? '<i data-lucide="arrow-left" class="w-4 h-4"></i>' : ''}
+        </button>
+      </div>`;
+    }
+
+    function kbOpenStep(role) {
+      kbState.active = role;
+      renderKitBuilder();
+    }
+
+    function kbPick(role, pid) {
+      const p = storeData.products.find(x => x.id === pid);
+      if (!p || getProductEffectiveStock(p) <= 0) return;
+      const firstColor = normalizeProductColors(p).find(c => getProductEffectiveStock(p, c.name) > 0);
+      const firstWeight = getProductOptions(p).find(o => getProductEffectiveStock(p, firstColor ? firstColor.name : '', o.label) > 0);
+      kbState.sel[role] = { id: p.id, color: firstColor ? firstColor.name : '', weight: firstWeight ? firstWeight.label : '' };
+      if (!kbNeedsChoice(p)) {
+        const steps = kbSteps();
+        const next = steps.find(s => !kbSelComplete(s.role) && s.role !== role);
+        renderKitBuilder();
+        if (next) setTimeout(() => { kbState.active = next.role; renderKitBuilder(); }, 450);
+        return;
+      }
+      renderKitBuilder();
+    }
+
+    function kbSetOpt(role, key, val) {
+      const s = kbState.sel[role];
+      if (!s) return;
+      s[key] = val;
+      renderKitBuilder();
+    }
+
+    function kbAddToCart() {
+      const steps = kbSteps();
+      if (!steps.length || steps.some(s => !kbSelComplete(s.role))) { showToast('كمّل اختيار قطع حقيبتك أولاً'); return; }
+      for (const s of steps) {
+        const p = kbSelProduct(s.role), sel = kbState.sel[s.role];
+        if (countCartUnitsForVariant(p, sel.color, sel.weight) >= getProductEffectiveStock(p, sel.color, sel.weight)) {
+          showToast(`الكمية المتاحة من "${p.name}" موجودة بالسلة مسبقاً`);
+          return;
+        }
+      }
+      const tag = 'kb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      steps.forEach(s => {
+        const p = kbSelProduct(s.role), sel = kbState.sel[s.role];
+        const w = sel.weight ? getProductOptions(p).find(o => o.label === sel.weight) : null;
+        cart.push({
+          id: p.id,
+          cartKey: [p.id, sel.color || '', sel.weight || '', tag].join('::'),
+          name: p.name,
+          price: kbUnitPrice(p, sel.weight),
+          image: p.image,
+          qty: 1,
+          color: sel.color || '',
+          weight_label: sel.weight || '',
+          weight_kg: w && Number(w.weight_kg) > 0 ? Number(w.weight_kg) : (Number(p.weight_kg) > 0 ? Number(p.weight_kg) : 0.25),
+          bundle: tag
+        });
+      });
+      saveLocal(CART_KEY, cart);
+      updateBadges();
+      const t = kbTotals(steps);
+      const img = (kbSelProduct('dripper') || kbSelProduct(steps[0].role)).image;
+      openAddedChoiceModal(`حقيبة التقطير الخاصة بك (خصم ${kbPercent()}%)`, t.total, img);
+    }
+
+    // خصم الحقائب داخل السلة — نفس قاعدة السيرفر: قطعة واحدة من كل قسم، كمية 1، بدون قطع زائدة
+    function kbCartBundleDiscount() {
+      const groups = {};
+      cart.forEach(x => { if (x && x.bundle) (groups[x.bundle] = groups[x.bundle] || []).push(x); });
+      const scaleNeeded = kbProducts('scale').length > 0;
+      let disc = 0;
+      Object.values(groups).forEach(items => {
+        const roles = items.map(x => kbRoleOfProduct(storeData.products.find(p => p.id === x.id)));
+        const count = r => roles.filter(x => x === r).length;
+        const ok = items.every(x => Number(x.qty) === 1)
+          && count('dripper') === 1 && count('grinder') === 1 && count('bean') === 1
+          && count('scale') === (scaleNeeded ? 1 : 0)
+          && roles.every(r => r);
+        if (!ok) return;
+        const sum = items.reduce((s, x) => s + Number(x.price || 0), 0);
+        disc += Number((sum * kbPercent() / 100).toFixed(2));
+      });
+      return Number(disc.toFixed(2));
+    }
+
+    function removeKitBundle(tag) {
+      cart = cart.filter(x => x.bundle !== tag);
+      saveLocal(CART_KEY, cart);
+      updateBadges();
+      renderCartDrawer();
+      if (babelShippingState.mode === 'governorates' && babelShippingState.neighbourhoodId && babelShippingState.hasService) {
+        calculateBabelShippingPrice();
+      }
+    }
+
     function addKitToCart() {
       const kitId = 'featured_kit';
       const existing = cart.find(x => x.id === kitId);
@@ -2325,6 +2603,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     function updateCartQty(itemKey, delta) {
       const idx = cart.findIndex(x => (x.cartKey || x.id) === itemKey);
       if (idx === -1) return;
+      if (cart[idx].bundle) { if (delta < 0) removeKitBundle(cart[idx].bundle); return; }
       if (delta > 0) {
         const prod = storeData.products.find(p => p.id === cart[idx].id);
         if (prod) {
@@ -2362,7 +2641,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         if (appliedCoupon.type === 'percent') rawDiscount = subtotal * (val / 100);
         else rawDiscount = Math.min(subtotal, val);
       }
-      const discount = Number(Math.max(0, rawDiscount).toFixed(2));
+      rawDiscount += kbCartBundleDiscount();
+      const discount = Number(Math.min(subtotal, Math.max(0, rawDiscount)).toFixed(2));
       let rawShipping = 0;
       if (cart.length) {
         if (babelShippingState.mode === 'governorates') {
@@ -2929,6 +3209,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         const badges = [];
         if (item.color) badges.push(`<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 text-[10px] font-bold">اللون: ${escapeHTML(item.color)}</span>`);
         if (item.weight_label) badges.push(`<span class="px-2 py-0.5 rounded-full brand-soft-bg brand-text text-[10px] font-bold">الوزن: ${escapeHTML(item.weight_label)}</span>`);
+        if (item.bundle) badges.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">ضمن حقيبتك −${kbPercent()}%</span>`);
         return `
         <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 bg-white">
           <img src="${safeMediaUrl(item.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
@@ -2937,11 +3218,12 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             ${badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : ''}
             <div class="text-sm font-black brand-text mt-1">${isLocalSypMode() ? fmtSYP(item.price) : `${fmtUSD(item.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(item.price)}">${fmtSYP(item.price)}</span>`}</div>
           </div>
+          ${item.bundle ? `<button type="button" data-tag="${escapeHTML(item.bundle)}" onclick="removeKitBundle(this.dataset.tag)" class="px-2.5 py-1.5 rounded-full bg-stone-100 text-[10px] font-extrabold text-stone-600 shrink-0">إزالة الحقيبة</button>` : `
           <div class="flex items-center gap-1.5 bg-stone-100 rounded-full p-1">
             <button type="button" data-key="${keyAttr}" onclick="updateCartQty(this.dataset.key, 1)" class="w-6 h-6 rounded-full bg-white shadow-xs font-bold text-stone-800 flex items-center justify-center">+</button>
             <span class="w-5 text-center text-xs font-black">${Number(item.qty) || 0}</span>
             <button type="button" data-key="${keyAttr}" onclick="updateCartQty(this.dataset.key, -1)" class="w-6 h-6 rounded-full bg-white shadow-xs font-bold text-stone-800 flex items-center justify-center">-</button>
-          </div>
+          </div>`}
         </div>
       `;
       }).join('');
@@ -3190,7 +3472,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           id: String(x.id || ''),
           qty: Math.max(1, Math.min(99, Math.trunc(Number(x.qty) || 1))),
           color: String(x.color || ''),
-          weight_label: String(x.weight_label || '')
+          weight_label: String(x.weight_label || ''),
+          bundle: String(x.bundle || '')
         }))
       };
 
