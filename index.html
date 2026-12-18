@@ -450,7 +450,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     @media (prefers-reduced-motion: reduce) { .kbw-it.cur.cut img { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .kb-item, .kb-done, .kb-slot.on .kb-ph { animation: none; } }
 </style>
-  <link rel="stylesheet" href="/assets/tw.css?v=f04d0f2f">
+  <link rel="stylesheet" href="/assets/tw.css?v=d75bef94">
 </head>
 <body class="antialiased selection:bg-orange-100">
 
@@ -4876,7 +4876,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="bg-white rounded-3xl border border-stone-200/70 p-5 text-center space-y-3">
             <div class="w-14 h-14 mx-auto rounded-2xl brand-soft-bg flex items-center justify-center"><i data-lucide="package-search" class="w-7 h-7 brand-text"></i></div>
             <div class="text-base font-black text-stone-900">طلباتك كلها بمكان واحد</div>
-            <p class="text-xs font-bold text-stone-500 leading-relaxed">سجّل دخولك لتشوف كل طلباتك وتلغي أو تعدّل أو تضيف عليها.</p>
+            <p class="text-xs font-bold text-stone-500 leading-relaxed">سجّل دخولك باسمك ورقمك لتشوف كل طلباتك وتلغي أو تعدّل أو تضيف عليها.</p>
             <button type="button" onclick="openAccount()" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">تسجيل الدخول</button>
             <button type="button" onclick="openPhoneTrackSearch()" class="w-full py-3 rounded-full border border-stone-300 text-sm font-extrabold text-stone-700">تتبع طلب برقم الجوال</button>
           </div>`;
@@ -4987,7 +4987,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     }
 
     // =====================================================================
-    // حساب الزبون: دخول برقم الهاتف + يوزرنيم من 4 أحرف، وإلغاء/تعديل/إضافة على الطلب
+    // حساب الزبون: دخول بالاسم + رقم الهاتف (أي حدا بيقدر يعمل حساب، والطلبات بتنربط بالحساب)، وإلغاء/تعديل/إضافة على الطلب
     // القواعد كلها بالسيرفر: الإلغاء والتنقيص مباشر وهو «قيد المراجعة»، بعد التأكيد بيصير طلب بانتظار الأدمن،
     // والإضافة دايماً بانتظار موافقة الأدمن. بعد تسليم الطلب للشحن ما في تعديل.
     // =====================================================================
@@ -5012,15 +5012,15 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="text-center">
             <div class="w-14 h-14 mx-auto rounded-2xl brand-soft-bg flex items-center justify-center"><i data-lucide="user-round" class="w-7 h-7 brand-text"></i></div>
             <div class="mt-3 text-base font-black text-stone-900">سجّل دخولك</div>
-            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">برقم هاتفك واليوزرنيم بس، وطلباتك بتنحفظ بحسابك وبتشوفها من أي جهاز.</p>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">باسمك ورقم هاتفك، وطلباتك بتنحفظ بحسابك وبتشوفها من أي جهاز.</p>
           </div>
           <input id="moLgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف" dir="ltr" class="${MO_INPUT} text-right">
-          <input id="moLgUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اليوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black" onkeydown="if (event.key === 'Enter') submitCustomerLogin(document.getElementById('moLgBtn'))">
+          <input id="moLgUser" type="text" maxlength="60" autocomplete="name" placeholder="اسمك" dir="auto" class="${MO_INPUT} text-right font-bold" onkeydown="if (event.key === 'Enter') submitCustomerLogin(document.getElementById('moLgBtn'))">
           ${moErrHTML('moLgErr')}
           <button id="moLgBtn" type="button" onclick="submitCustomerLogin(this)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">دخول</button>
           <div class="flex items-center justify-between text-xs font-extrabold pt-1">
             <button type="button" onclick="setMoAuthMode('setup')" class="brand-text">أول مرة؟ اعمل حساب</button>
-            <button type="button" onclick="setMoAuthMode('reset')" class="text-stone-500">نسيت اليوزرنيم؟</button>
+            <button type="button" onclick="setMoAuthMode('reset')" class="text-stone-500">ما عم يقبل اسمي؟</button>
           </div>
         </div>`;
       }
@@ -5028,15 +5028,15 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       return `
         <div class="gl bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
           <div>
-            <div class="text-base font-black text-stone-900">${reset ? 'نسيت اليوزرنيم؟' : 'اعمل حسابك'}</div>
-            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">${reset ? 'اكتب رقم الهاتف ورقم أحد طلباتك (موجود برسالة التأكيد أو بالفاتورة)، واختار يوزرنيم جديد.' : 'رقم هاتفك + يوزرنيم من 4 أحرف أو أرقام. أي طلب بتعمله وإنت داخل بينحفظ بحسابك.'}</p>
+            <div class="text-base font-black text-stone-900">${reset ? 'غيّر الاسم المسجّل' : 'اعمل حسابك'}</div>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">${reset ? 'اكتب رقم الهاتف ورقم أحد طلباتك (موجود برسالة التأكيد أو بالفاتورة)، والاسم اللي بدك تدخل فيه.' : 'اسمك ورقم هاتفك بس. أي طلب بتعمله وإنت داخل بينحفظ بحسابك.'}</p>
           </div>
           <input id="moSuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف" dir="ltr" class="${MO_INPUT} text-right">
           ${reset ? `<input id="moSuOrder" type="text" autocomplete="off" placeholder="رقم الطلب مثل DRP-12345678" dir="ltr" class="${MO_INPUT} text-right">` : ''}
-          <input id="moSuUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${reset ? 'يوزرنيم جديد (4 أحرف)' : 'اختار يوزرنيم (4 أحرف)'}" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black">
-          <p class="text-[11px] font-bold text-stone-400 leading-relaxed">احفظه منيح: رقم الهاتف + اليوزرنيم هنن مفتاح الدخول لحسابك.</p>
+          <input id="moSuUser" type="text" maxlength="60" autocomplete="name" placeholder="اسمك" dir="auto" class="${MO_INPUT} text-right font-bold">
+          <p class="text-[11px] font-bold text-stone-400 leading-relaxed">بتدخل بعدين بنفس الاسم ونفس الرقم.</p>
           ${moErrHTML('moSuErr')}
-          <button type="button" onclick="submitAccountSetup(this, false)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">${reset ? 'حفظ اليوزرنيم الجديد' : 'إنشاء الحساب'}</button>
+          <button type="button" onclick="submitAccountSetup(this, false)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">${reset ? 'حفظ' : 'إنشاء الحساب'}</button>
           <button type="button" onclick="setMoAuthMode('login')" class="w-full py-1 text-xs font-extrabold text-stone-500">عندي حساب — تسجيل الدخول</button>
         </div>`;
     }
@@ -5068,7 +5068,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const body = document.getElementById('moBody');
       const sub = document.getElementById('moSub');
       if (!c) {
-        sub.textContent = 'ادخل برقم هاتفك واليوزرنيم';
+        sub.textContent = 'ادخل باسمك ورقم هاتفك';
         body.innerHTML = authFormHTML() + supportCardHTML();
         lucide.createIcons();
         return;
@@ -5082,7 +5082,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             <div class="min-w-0">
               <div class="text-lg font-black text-stone-900 truncate">${escapeHTML(c.name || 'زبون Drip')}</div>
               <div class="text-xs font-bold text-stone-500" dir="ltr" style="text-align:right">${escapeHTML(maskPhone(c.phone || ''))}</div>
-              ${info ? `<div class="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold ${info.has_account ? 'text-emerald-700' : 'text-amber-700'}"><i data-lucide="${info.has_account ? 'shield-check' : 'shield-alert'}" class="w-3.5 h-3.5"></i>${info.has_account ? 'حسابك محمي باليوزرنيم' : 'الحساب على هالجهاز بس'}</div>` : ''}
+              ${info ? `<div class="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold ${info.has_account ? 'text-emerald-700' : 'text-amber-700'}"><i data-lucide="${info.has_account ? 'shield-check' : 'shield-alert'}" class="w-3.5 h-3.5"></i>${info.has_account ? 'حسابك مفعّل' : 'الحساب على هالجهاز بس'}</div>` : ''}
             </div>
           </div>
           ${info && (!info.has_account || moChangeUser) ? accountBannerHTML(c, info.has_account) : ''}
@@ -5090,7 +5090,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             <button type="button" onclick="openMyOrders()" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="package" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">طلباتي</span>${info ? `<span class="text-xs font-bold text-stone-400">${info.count}</span>` : ''}<i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>
             <button type="button" onclick="openPhoneTrackSearch()" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="package-search" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">تتبع طلب برقم الجوال</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>
             <button type="button" onclick="closeMyOrders(); openFavDrawer();" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="heart" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">المفضلة</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>
-            ${info && info.has_account ? `<button type="button" onclick="moChangeUser = !moChangeUser; renderMyOrders(true)" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="key-round" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">تغيير اليوزرنيم</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>` : ''}
+            ${info && info.has_account ? `<button type="button" onclick="moChangeUser = !moChangeUser; renderMyOrders(true)" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="key-round" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">تغيير اسم الدخول</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>` : ''}
           </div>
           ${supportCardHTML()}
           ${notifCardHTML()}
@@ -5114,22 +5114,22 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         <div class="gl bg-white rounded-3xl border-2 border-dashed border-[#E9C8B8] p-4 space-y-2.5">
           <div class="flex items-start gap-3">
             <span class="w-10 h-10 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5 brand-text"></i></span>
-            <div class="min-w-0"><div class="text-sm font-black text-stone-900">${change ? 'اختار يوزرنيم جديد' : 'احفظ طلباتك بحساب'}</div><div class="text-[11px] font-bold text-stone-500 leading-relaxed">اختار يوزرنيم من 4 أحرف، وادخل على طلباتك من أي جهاز برقمك واليوزرنيم.</div></div>
+            <div class="min-w-0"><div class="text-sm font-black text-stone-900">${change ? 'غيّر اسم الدخول' : 'احفظ طلباتك بحساب'}</div><div class="text-[11px] font-bold text-stone-500 leading-relaxed">${change ? 'الاسم الجديد بيصير هو اللي بتدخل فيه.' : 'اكتب اسمك، وادخل على طلباتك من أي جهاز باسمك ورقمك.'}</div></div>
           </div>
           <input id="moSuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف اللي طلبت فيه" dir="ltr" value="${escapeHTML(c.phone || '')}" class="${MO_INPUT} text-right">
-          <input id="moSuUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اختار يوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black">
+          <input id="moSuUser" type="text" maxlength="60" autocomplete="name" placeholder="اسمك" dir="auto" value="${escapeHTML(change ? '' : (c.name || ''))}" class="${MO_INPUT} text-right font-bold">
           ${moErrHTML('moSuErr')}
-          <button type="button" onclick="submitAccountSetup(this, true)" class="w-full py-2.5 rounded-full brand-bg text-white text-xs font-extrabold">${change ? 'حفظ اليوزرنيم الجديد' : 'إنشاء الحساب'}</button>
+          <button type="button" onclick="submitAccountSetup(this, true)" class="w-full py-2.5 rounded-full brand-bg text-white text-xs font-extrabold">${change ? 'حفظ الاسم' : 'إنشاء الحساب'}</button>
         </div>`;
     }
 
-    function moUserVal(id) { return (document.getElementById(id).value || '').trim().replace(/\s+/g, ''); }
+    function moUserVal(id) { return (document.getElementById(id).value || '').trim().replace(/\s+/g, ' '); }
 
     async function submitCustomerLogin(btn) {
       const phone = (document.getElementById('moLgPhone').value || '').trim();
       const user = moUserVal('moLgUser');
       if (phone.replace(/\D/g, '').length < 9) return moShowErr('moLgErr', 'أدخل رقم الهاتف بشكل صحيح');
-      if ([...user].length !== 4) return moShowErr('moLgErr', 'اليوزرنيم 4 أحرف بالضبط');
+      if ([...user].length < 2) return moShowErr('moLgErr', 'اكتب اسمك');
       btn.disabled = true; moShowErr('moLgErr', '');
       try {
         const cur = getCustomer();
@@ -5148,7 +5148,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const user = moUserVal('moSuUser');
       if (phone.replace(/\D/g, '').length < 9) return moShowErr('moSuErr', 'أدخل رقم الهاتف بشكل صحيح');
       if (moAuthMode === 'reset' && !fromSession && !orderId) return moShowErr('moSuErr', 'اكتب رقم أحد طلباتك');
-      if ([...user].length !== 4) return moShowErr('moSuErr', 'اليوزرنيم لازم يكون 4 أحرف أو أرقام بالضبط');
+      if ([...user].length < 2) return moShowErr('moSuErr', 'اكتب اسمك');
       btn.disabled = true; moShowErr('moSuErr', '');
       try {
         const cur = getCustomer();
@@ -5157,7 +5157,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         if (!r.token && !cur) { moShowErr('moSuErr', 'تعذّر إنشاء الحساب'); btn.disabled = false; return; }
         setCustomer({ token: r.token || (cur && cur.token), name: r.name || '', phone: r.phone || phone });
         moAuthMode = 'login'; moChangeUser = false;
-        showToast(r.reset ? 'تم حفظ اليوزرنيم الجديد ✅' : 'تم إنشاء حسابك ✅');
+        showToast(r.reset ? 'تم حفظ الاسم ✅' : 'تم إنشاء حسابك ✅');
         renderMyOrders(true);
       } catch (e) { moShowErr('moSuErr', 'تعذّر الاتصال، حاول مجدداً'); btn.disabled = false; }
     }
