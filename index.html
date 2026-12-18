@@ -221,7 +221,7 @@
     /* ===== القائمة السفلية (موبايل) — زجاجية عائمة متل iOS ===== */
     .tabbar { display: none; }
     @media (max-width: 767px) {
-      .tabbar { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
+      .tabbar { display: flex; position: fixed; left: 12px; right: 12px; bottom: max(6px, calc(env(safe-area-inset-bottom) - 14px)); z-index: 40;
         padding: 6px; gap: 2px; border-radius: 999px; isolation: isolate; overflow: hidden;
         background: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 55%, rgba(255,255,255,.20) 100%);
         -webkit-backdrop-filter: blur(10px) saturate(210%) contrast(1.05); backdrop-filter: blur(10px) saturate(210%) contrast(1.05);
@@ -243,7 +243,7 @@
       .tb-it.on svg { stroke-width: 2.4; }
       .tb-badge { position: absolute; top: 4px; left: calc(50% - 22px); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
       .tb-badge.hidden { display: none; }
-      body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+      body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
       .fab-wrap { display: none !important; }
       #toastBox { bottom: calc(96px + env(safe-area-inset-bottom)); }
       #openTrackBtn { display: none; }
