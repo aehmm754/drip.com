@@ -339,11 +339,11 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     .kb-slot[data-role="dripper"] { left: 32%; bottom: 40%; width: 36%; height: 48%; z-index: 2; }
     .kb-slot[data-role="server"]  { left: 34%; bottom: 5%;  width: 32%; height: 40%; z-index: 5; }
     .kb-slot[data-role="kettle"]  { left: 67%; bottom: 31%; width: 33%; height: 50%; z-index: 2; }
-    .kb-slot[data-role="bean"]    { left: 71%; bottom: 3%;  width: 28%; height: 44%; z-index: 4; }
+    .kb-slot[data-role="scale"]   { left: 71%; bottom: 3%;  width: 28%; height: 44%; z-index: 4; }
     .kb-ped { position: absolute; bottom: 0; pointer-events: none; background: linear-gradient(90deg, #d6bba9 0%, #f4e6dc 36%, #ecdace 60%, #cdae9a 100%); box-shadow: inset 0 -10px 18px -12px rgba(90,40,20,.35); }
     .kb-ped::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #fff8f3 0%, #eedfd4 70%, #dfc7b7 100%); box-shadow: 0 1px 0 rgba(120,60,30,.12); }
     .kb-ph { width: 64%; aspect-ratio: 1; max-height: 78%; border: 2px dashed rgba(154,56,21,.32); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(154,56,21,.75); font-size: 11px; font-weight: 800; background: rgba(255,255,255,.5); transition: border-color .2s, transform .2s; }
-    .kb-slot[data-role="server"] .kb-ph, .kb-slot[data-role="bean"] .kb-ph { width: auto; height: 80%; }
+    .kb-slot[data-role="server"] .kb-ph, .kb-slot[data-role="scale"] .kb-ph { width: auto; height: 80%; }
     .kb-slot.on .kb-ph { border-color: var(--brand); border-style: solid; transform: scale(1.04); animation: kbPulse 1.6s ease-in-out infinite; }
     .kb-item { position: relative; width: 100%; height: 100%; animation: kbIn .6s cubic-bezier(.2,.9,.3,1.25) both; }
     .kb-item img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.3);
@@ -601,7 +601,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               <h2 class="text-2xl sm:text-3xl font-black text-stone-900 mt-3">جهّز بكج التقطير على ذوقك</h2>
               <p class="mt-2 text-sm sm:text-base leading-relaxed text-stone-600">
                 <span class="brand-text font-extrabold">اختار كل قطعة بنفسك.</span>
-                قمعك، مطحنتك، محصولك المفضّل، السيرفر وإبريق الصب — وكل قطعة بتختارها بتنضاف لصورة البكج.
+                قمعك، مطحنتك، ميزانك، السيرفر وإبريق الصب — وكل قطعة بتختارها بتنضاف لصورة البكج.
               </p>
               <div id="kbSteps" class="grid grid-cols-2 gap-2.5 mt-5"></div>
               <div id="kbPicker" class="mt-4"></div>
@@ -2487,12 +2487,12 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
 
     // ===================== بكج على ذوقك =====================
-    // الزبون يختار قمع + مطحنة + محصول + سيرفر + إبريق صب، وكل قطعة تنضاف لصورة البكج.
+    // الزبون يختار قمع + مطحنة + ميزان + سيرفر + إبريق صب، وكل قطعة تنضاف لصورة البكج.
     // الخصم (10% افتراضياً، settings.kitBundlePercent) يحسبه السيرفر أيضاً في submit_drip_order (drip_kit_bundle_discount).
     const KB_STEPS = [
       { role: 'dripper', label: 'القمع', pick: 'اختر قمعك', icon: 'filter', the: 'هذا القمع' },
       { role: 'grinder', label: 'المطحنة', pick: 'اختر مطحنتك', icon: 'disc', the: 'هذه المطحنة' },
-      { role: 'bean', label: 'المحصول', pick: 'اختر محصولك', icon: 'bean', the: 'هذا المحصول' },
+      { role: 'scale', label: 'الميزان', pick: 'اختر ميزانك', icon: 'scale', the: 'هذا الميزان' },
       { role: 'server', label: 'السيرفر', pick: 'اختر السيرفر', icon: 'beaker', the: 'هذا السيرفر' },
       { role: 'kettle', label: 'إبريق الصب', pick: 'اختر إبريق الصب', icon: 'droplets', the: 'هذا الإبريق' }
     ];
@@ -2508,7 +2508,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       dripper: { left: 35, width: 30, h: 40, z: 1 },
       server:  { left: 38, width: 24, h: 5,  z: 4 },
       kettle:  { left: 70, width: 27, h: 31, z: 1 },
-      bean:    { left: 73, width: 24, h: 3,  z: 3 }
+      scale:   { left: 73, width: 24, h: 3,  z: 3 }
     };
 
     function kbRoleOfCategory(cat) {
@@ -2520,7 +2520,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (id === 'cat_kettles' || /(ابريق|إبريق|أباريق|اباريق|غلاي)/.test(n)) return 'kettle';
       if (/سيرفر/.test(n)) return 'server';
       if (id === 'cat_cups' || /(كوب|أكواب|اكواب|فنجان|فناجين)/.test(n)) return 'cup';
-      if (/(محاصيل|محصول)/.test(n)) return 'bean';
+      if (/(ميزان|موازين)/.test(n)) return 'scale';
       return null;
     }
     function kbRoleOfProduct(p) {
@@ -2916,7 +2916,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         const roles = items.map(x => kbRoleOfProduct(storeData.products.find(p => p.id === x.id)));
         const count = r => roles.filter(x => x === r).length;
         const ok = items.every(x => Number(x.qty) === 1)
-          && count('dripper') === 1 && count('grinder') === 1 && count('bean') === 1
+          && count('dripper') === 1 && count('grinder') === 1 && count('scale') === 1
           && count('server') === need('server') && count('kettle') === need('kettle')
           && count('cup') === 0
           && roles.every(r => r);
