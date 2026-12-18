@@ -211,25 +211,32 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
+    /* «حسابي» زجاجي شفاف متل أبل */
+    #myOrdersOverlay.glass { background: rgba(28,25,23,.18); }
+    #myOrdersOverlay.glass > div { background: rgba(250,246,242,.58); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); border: 1px solid rgba(255,255,255,.6); }
+    #myOrdersOverlay.glass > div > div:first-child { background: rgba(255,255,255,.35); border-color: rgba(255,255,255,.5); }
+    #myOrdersOverlay.glass .gl { background: rgba(255,255,255,.52) !important; border-color: rgba(255,255,255,.75) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 20px -10px rgba(60,25,10,.25), inset 0 1px 0 rgba(255,255,255,.8); }
+    #myOrdersOverlay.glass #moBody > .bg-white { background: rgba(255,255,255,.52); border-color: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    #myOrdersOverlay.glass .gl input { background: rgba(255,255,255,.7); }
     /* ===== القائمة السفلية (موبايل) — زجاجية عائمة متل iOS ===== */
     .tabbar { display: none; }
     @media (max-width: 767px) {
       .tabbar { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
-        padding: 6px; gap: 2px; border-radius: 999px; background: rgba(255, 252, 250, .74);
-        -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-        border: 1px solid rgba(255,255,255,.7); box-shadow: 0 12px 32px -10px rgba(60,25,10,.35), 0 2px 6px rgba(60,25,10,.08), inset 0 1px 0 rgba(255,255,255,.9);
+        padding: 6px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .38);
+        -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.06); backdrop-filter: blur(18px) saturate(190%) brightness(1.06);
+        border: 1px solid rgba(255,255,255,.55); box-shadow: 0 12px 32px -10px rgba(60,25,10,.35), 0 2px 6px rgba(60,25,10,.08), inset 0 1px 0 rgba(255,255,255,.9);
         transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s; }
       .tabbar.tb-hide { transform: translateY(140%); opacity: 0; }
       .tb-it { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
         height: 54px; border-radius: 999px; color: #57534e; font-size: 10.5px; font-weight: 800; transition: color .2s, background-color .25s, transform .15s; -webkit-tap-highlight-color: transparent; }
       .tb-it:active { transform: scale(.92); }
       .tb-it svg { width: 22px; height: 22px; stroke-width: 2; }
-      .tb-it.on { color: var(--brand); background: rgba(154,56,21,.11); }
+      .tb-it.on { color: var(--brand); background: rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 8px rgba(60,25,10,.10); }
       .tb-it.on svg { stroke-width: 2.4; }
       .tb-badge { position: absolute; top: 4px; left: calc(50% - 22px); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
       .tb-badge.hidden { display: none; }
       body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
-      .fab-wrap { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+      .fab-wrap { display: none !important; }
       #toastBox { bottom: calc(96px + env(safe-area-inset-bottom)); }
       #openTrackBtn { display: none; }
     }
@@ -4679,6 +4686,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       moView = 'account';
       closeAllOverlays();
       document.getElementById('moTitle').textContent = 'حسابي';
+      document.getElementById('myOrdersOverlay').classList.add('glass');
       document.getElementById('myOrdersOverlay').classList.remove('hidden');
       renderMyOrders(true);
       clearInterval(myOrdersTimer);
@@ -4693,6 +4701,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       moView = 'orders';
       closeAllOverlays();
       document.getElementById('moTitle').textContent = 'طلباتي';
+      document.getElementById('myOrdersOverlay').classList.remove('glass');
       document.getElementById('myOrdersOverlay').classList.remove('hidden');
       renderMyOrders(true);
       clearInterval(myOrdersTimer);
@@ -4999,11 +5008,11 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     function authFormHTML() {
       if (moAuthMode === 'login') {
         return `
-        <div class="bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
+        <div class="gl bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
           <div class="text-center">
             <div class="w-14 h-14 mx-auto rounded-2xl brand-soft-bg flex items-center justify-center"><i data-lucide="user-round" class="w-7 h-7 brand-text"></i></div>
             <div class="mt-3 text-base font-black text-stone-900">سجّل دخولك</div>
-            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">برقم هاتفك واليوزرنيم تبعك، وتابع طلباتك من أي جهاز.</p>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">برقم هاتفك واليوزرنيم بس، وطلباتك بتنحفظ بحسابك وبتشوفها من أي جهاز.</p>
           </div>
           <input id="moLgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف" dir="ltr" class="${MO_INPUT} text-right">
           <input id="moLgUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اليوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black" onkeydown="if (event.key === 'Enter') submitCustomerLogin(document.getElementById('moLgBtn'))">
@@ -5017,14 +5026,14 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       }
       const reset = moAuthMode === 'reset';
       return `
-        <div class="bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
+        <div class="gl bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
           <div>
-            <div class="text-base font-black text-stone-900">${reset ? 'اختار يوزرنيم جديد' : 'اعمل حسابك'}</div>
-            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">اكتب رقم الهاتف اللي طلبت فيه ورقم أحد طلباتك (موجود برسالة التأكيد أو بالفاتورة)، واختار يوزرنيم من 4 أحرف أو أرقام.</p>
+            <div class="text-base font-black text-stone-900">${reset ? 'نسيت اليوزرنيم؟' : 'اعمل حسابك'}</div>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">${reset ? 'اكتب رقم الهاتف ورقم أحد طلباتك (موجود برسالة التأكيد أو بالفاتورة)، واختار يوزرنيم جديد.' : 'رقم هاتفك + يوزرنيم من 4 أحرف أو أرقام. أي طلب بتعمله وإنت داخل بينحفظ بحسابك.'}</p>
           </div>
           <input id="moSuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف" dir="ltr" class="${MO_INPUT} text-right">
-          <input id="moSuOrder" type="text" autocomplete="off" placeholder="رقم الطلب مثل DRP-12345678" dir="ltr" class="${MO_INPUT} text-right">
-          <input id="moSuUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اختار يوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black">
+          ${reset ? `<input id="moSuOrder" type="text" autocomplete="off" placeholder="رقم الطلب مثل DRP-12345678" dir="ltr" class="${MO_INPUT} text-right">` : ''}
+          <input id="moSuUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${reset ? 'يوزرنيم جديد (4 أحرف)' : 'اختار يوزرنيم (4 أحرف)'}" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black">
           <p class="text-[11px] font-bold text-stone-400 leading-relaxed">احفظه منيح: رقم الهاتف + اليوزرنيم هنن مفتاح الدخول لحسابك.</p>
           ${moErrHTML('moSuErr')}
           <button type="button" onclick="submitAccountSetup(this, false)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">${reset ? 'حفظ اليوزرنيم الجديد' : 'إنشاء الحساب'}</button>
@@ -5033,6 +5042,26 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     }
     function setMoAuthMode(m) { moAuthMode = m; renderMyOrders(false); }
 
+    // تواصل مع الدعم (واتساب + إنستغرام) — بدل الفقاعات العائمة عالموبايل
+    function supportCardHTML() {
+      const wa = (document.getElementById('whatsappFloat') || {}).href || 'https://wa.me/963949084316';
+      const ig = (document.getElementById('instaFloat') || {}).href || 'https://www.instagram.com/drip.syr';
+      return `
+        <div class="gl bg-white rounded-3xl border border-stone-200/70 p-4">
+          <div class="flex items-center gap-2"><i data-lucide="headset" class="w-5 h-5 brand-text"></i><div class="text-sm font-black text-stone-900">تواصل مع الدعم</div></div>
+          <p class="mt-1 text-[11px] font-bold text-stone-500">عندك سؤال عن طلب أو منتج؟ احكينا.</p>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <a href="${escapeHTML(wa)}" target="_blank" rel="noopener noreferrer" class="h-11 rounded-2xl bg-[#25D366] text-white text-sm font-extrabold flex items-center justify-center gap-2">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.078c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.5.219.563.344.078.125.078.734-.172 1.438z"/></svg>
+              <span>واتساب</span>
+            </a>
+            <a href="${escapeHTML(ig)}" target="_blank" rel="noopener noreferrer" class="h-11 rounded-2xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-sm font-extrabold flex items-center justify-center gap-2">
+              <i data-lucide="instagram" class="w-5 h-5"></i><span>إنستغرام</span>
+            </a>
+          </div>
+        </div>`;
+    }
+
     // صفحة «حسابي»: دخول/إنشاء حساب، أو معلومات الحساب وتسجيل الخروج
     let moChangeUser = false;
     async function renderAccountView(c, load) {
@@ -5040,7 +5069,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const sub = document.getElementById('moSub');
       if (!c) {
         sub.textContent = 'ادخل برقم هاتفك واليوزرنيم';
-        body.innerHTML = authFormHTML();
+        body.innerHTML = authFormHTML() + supportCardHTML();
         lucide.createIcons();
         return;
       }
@@ -5048,7 +5077,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const draw = (info) => {
         const initial = (c.name || 'D').trim().charAt(0);
         body.innerHTML = `
-          <div class="bg-white rounded-3xl border border-stone-200/70 p-5 flex items-center gap-4">
+          <div class="gl bg-white rounded-3xl border border-stone-200/70 p-5 flex items-center gap-4">
             <div class="w-16 h-16 rounded-full brand-bg text-white flex items-center justify-center text-2xl font-black shrink-0">${escapeHTML(initial)}</div>
             <div class="min-w-0">
               <div class="text-lg font-black text-stone-900 truncate">${escapeHTML(c.name || 'زبون Drip')}</div>
@@ -5057,14 +5086,15 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             </div>
           </div>
           ${info && (!info.has_account || moChangeUser) ? accountBannerHTML(c, info.has_account) : ''}
-          <div class="bg-white rounded-3xl border border-stone-200/70 divide-y divide-stone-100 overflow-hidden">
+          <div class="gl bg-white rounded-3xl border border-stone-200/70 divide-y divide-stone-100 overflow-hidden">
             <button type="button" onclick="openMyOrders()" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="package" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">طلباتي</span>${info ? `<span class="text-xs font-bold text-stone-400">${info.count}</span>` : ''}<i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>
             <button type="button" onclick="openPhoneTrackSearch()" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="package-search" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">تتبع طلب برقم الجوال</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>
             <button type="button" onclick="closeMyOrders(); openFavDrawer();" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="heart" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">المفضلة</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>
             ${info && info.has_account ? `<button type="button" onclick="moChangeUser = !moChangeUser; renderMyOrders(true)" class="w-full flex items-center gap-3 px-4 py-3.5 text-right"><i data-lucide="key-round" class="w-5 h-5 brand-text"></i><span class="flex-1 text-sm font-extrabold text-stone-800">تغيير اليوزرنيم</span><i data-lucide="chevron-left" class="w-4 h-4 text-stone-300"></i></button>` : ''}
           </div>
+          ${supportCardHTML()}
           ${notifCardHTML()}
-          <button type="button" onclick="customerLogout()" class="w-full py-3 rounded-full border border-red-200 bg-white text-sm font-extrabold text-red-600">تسجيل الخروج</button>`;
+          <button type="button" onclick="customerLogout()" class="gl w-full py-3 rounded-full border border-red-200 bg-white text-sm font-extrabold text-red-600">تسجيل الخروج</button>`;
         lucide.createIcons();
       };
       draw(null);
@@ -5081,7 +5111,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
     function accountBannerHTML(c, change) {
       return `
-        <div class="bg-white rounded-3xl border-2 border-dashed border-[#E9C8B8] p-4 space-y-2.5">
+        <div class="gl bg-white rounded-3xl border-2 border-dashed border-[#E9C8B8] p-4 space-y-2.5">
           <div class="flex items-start gap-3">
             <span class="w-10 h-10 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5 brand-text"></i></span>
             <div class="min-w-0"><div class="text-sm font-black text-stone-900">${change ? 'اختار يوزرنيم جديد' : 'احفظ طلباتك بحساب'}</div><div class="text-[11px] font-bold text-stone-500 leading-relaxed">اختار يوزرنيم من 4 أحرف، وادخل على طلباتك من أي جهاز برقمك واليوزرنيم.</div></div>
@@ -5117,13 +5147,14 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const orderId = orderEl ? (orderEl.value || '').trim() : '';
       const user = moUserVal('moSuUser');
       if (phone.replace(/\D/g, '').length < 9) return moShowErr('moSuErr', 'أدخل رقم الهاتف بشكل صحيح');
-      if (!fromSession && !orderId) return moShowErr('moSuErr', 'اكتب رقم أحد طلباتك');
+      if (moAuthMode === 'reset' && !fromSession && !orderId) return moShowErr('moSuErr', 'اكتب رقم أحد طلباتك');
       if ([...user].length !== 4) return moShowErr('moSuErr', 'اليوزرنيم لازم يكون 4 أحرف أو أرقام بالضبط');
       btn.disabled = true; moShowErr('moSuErr', '');
       try {
         const cur = getCustomer();
         const r = await customerRpc('customer_account_setup', { p_phone: phone, p_order_id: orderId, p_username: user, p_token: cur ? cur.token : null });
         if (!r || !r.ok) { moShowErr('moSuErr', (r && r.error) || 'تعذّر إنشاء الحساب'); btn.disabled = false; return; }
+        if (!r.token && !cur) { moShowErr('moSuErr', 'تعذّر إنشاء الحساب'); btn.disabled = false; return; }
         setCustomer({ token: r.token || (cur && cur.token), name: r.name || '', phone: r.phone || phone });
         moAuthMode = 'login'; moChangeUser = false;
         showToast(r.reset ? 'تم حفظ اليوزرنيم الجديد ✅' : 'تم إنشاء حسابك ✅');
