@@ -302,9 +302,9 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     .kb-slot[data-role="grinder"] { left: 2%;  bottom: 8%;  width: 34%; height: 76%; z-index: 3; }
     .kb-slot[data-role="dripper"] { left: 31%; bottom: 25%; width: 38%; height: 64%; z-index: 2; }
     .kb-slot[data-role="bean"]    { right: 2%; bottom: 8%;  width: 34%; height: 76%; z-index: 3; }
-    .kb-slot[data-role="scale"]   { left: 29%; bottom: 1%;  width: 42%; height: 36%; z-index: 4; }
+    .kb-slot[data-role="cup"]     { left: 33%; bottom: 1%;  width: 34%; height: 44%; z-index: 4; }
     .kb-ph { width: 64%; aspect-ratio: 1; max-height: 78%; border: 2px dashed rgba(154,56,21,.32); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(154,56,21,.75); font-size: 11px; font-weight: 800; background: rgba(255,255,255,.5); transition: border-color .2s, transform .2s; }
-    .kb-slot[data-role="scale"] .kb-ph { width: auto; height: 86%; }
+    .kb-slot[data-role="cup"] .kb-ph { width: auto; height: 84%; }
     .kb-slot.on .kb-ph { border-color: var(--brand); border-style: solid; transform: scale(1.04); animation: kbPulse 1.6s ease-in-out infinite; }
     .kb-item { position: relative; width: 100%; height: 100%; animation: kbIn .6s cubic-bezier(.2,.9,.3,1.25) both; }
     .kb-item img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.3);
@@ -345,6 +345,50 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     .kb-sum .row + .row { margin-top: 4px; }
     .kb-sum .disc { color: #047857; font-weight: 800; }
     .kb-sum .tot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px dashed #E7DDD6; margin-top: 8px; padding-top: 8px; }
+
+    /* عجلة الاختيار */
+    .kb-step .t small.kb-pr { color: var(--brand); font-weight: 900; font-size: 11.5px; overflow: visible; text-overflow: clip; }
+    .kb-step .kb-chg { font-size: 10.5px; font-weight: 800; color: var(--brand); background: var(--brand-soft); padding: 2px 8px; border-radius: 999px; flex: none; }
+    .kb-cta { width: 100%; display: flex; align-items: center; gap: 10px; background: var(--brand); color: #fff; border-radius: 18px; padding: 14px 16px; font-size: 14px; font-weight: 800; box-shadow: 0 12px 24px -14px rgba(154,56,21,.8); }
+    .kb-cta span:first-of-type { flex: 1; text-align: right; }
+    .kb-cta-n { font-size: 11px; font-weight: 700; opacity: .8; }
+    .kbw { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: radial-gradient(120% 70% at 50% 18%, #FFFAF8 0%, #FFF4F2 55%, #F5E3DD 100%); opacity: 0; transition: opacity .25s ease; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .kbw.in { opacity: 1; }
+    .kbw-top { position: absolute; top: 0; left: 0; right: 0; z-index: 210; display: flex; align-items: center; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px 10px; }
+    .kbw-x { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center; color: #1c1917; flex: none; }
+    .kbw-title { flex: 1; text-align: right; line-height: 1.25; }
+    .kbw-title small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kbw-title b { display: block; font-size: 19px; font-weight: 900; color: #1c1917; }
+    .kbw-count { font-size: 12px; font-weight: 800; color: var(--brand); background: #fff; border-radius: 999px; padding: 4px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); direction: ltr; }
+    .kbw-disc { position: absolute; z-index: 1; pointer-events: none; }
+    .kbw-disc svg { width: 100%; height: 100%; display: block; transition: transform .7s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 -12px 30px rgba(61,23,9,.25)); }
+    .kbw.dragging .kbw-disc svg, .kbw.dragging .kbw-it { transition: none !important; }
+    .kbw-orbit { position: absolute; inset: 0; z-index: 2; }
+    .kbw-it { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .45s ease; will-change: transform; cursor: pointer; }
+    .kbw-it img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); pointer-events: none;
+      -webkit-mask-image: radial-gradient(ellipse 47% 49% at 50% 50%, #000 60%, transparent 100%);
+              mask-image: radial-gradient(ellipse 47% 49% at 50% 50%, #000 60%, transparent 100%);
+      filter: drop-shadow(0 18px 18px rgba(60,20,5,.18)); }
+    .kbw-it.cur { cursor: default; }
+    .kbw-out { position: absolute; top: 12%; right: 14%; background: #1c1917; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .kbw-info { position: absolute; left: 0; right: 0; bottom: 0; top: 60%; z-index: 205; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 26px 20px max(18px, env(safe-area-inset-bottom)); text-align: center; color: #fff; pointer-events: none; }
+    .kbw-info > * { pointer-events: auto; }
+    .kbw-name { font-size: clamp(24px, 7vw, 34px); font-weight: 900; line-height: 1.2; max-width: 92%; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
+    .kbw-name.swap { animation: kbwSwap .45s ease; }
+    @keyframes kbwSwap { from { opacity: 0; transform: translateY(10px); } }
+    .kbw-price { margin-top: 4px; font-size: 18px; font-weight: 900; color: #FBD9C3; }
+    .kbw-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; max-width: 420px; }
+    .kbw-chip { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.06); color: #fff; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .kbw-chip.sel { background: #fff; color: var(--brand); border-color: #fff; }
+    .kbw-chip:disabled { opacity: .35; text-decoration: line-through; }
+    .kbw-chip .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); }
+    .kbw-nav { margin-top: auto; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; padding-top: 14px; }
+    .kbw-arr { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; background: rgba(255,255,255,.06); }
+    .kbw-arr:disabled { opacity: .3; }
+    .kbw-choose { flex: 1; height: 50px; border-radius: 999px; background: #fff; color: var(--brand); font-size: 15px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
+    .kbw-choose:disabled { background: rgba(255,255,255,.25); color: rgba(255,255,255,.75); box-shadow: none; }
+    .kbw-hint { margin-top: 10px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,.55); }
+    @media (prefers-reduced-motion: reduce) { .kbw-it, .kbw-disc svg { transition: none; } .kbw-name.swap { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .kb-item, .kb-done, .kb-slot.on .kb-ph { animation: none; } }
 </style>
 </head>
@@ -489,7 +533,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               <h2 class="text-2xl sm:text-3xl font-black text-stone-900 mt-3">جهّز بكج التقطير على ذوقك</h2>
               <p class="mt-2 text-sm sm:text-base leading-relaxed text-stone-600">
                 <span class="brand-text font-extrabold">اختار كل قطعة بنفسك.</span>
-                قمعك، طاحونتك، ميزانك ومحصولك المفضّل — وكل قطعة بتختارها بتنضاف لصورة البكج.
+                قمعك، طاحونتك، كوبك ومحصولك المفضّل — وكل قطعة بتختارها بتنضاف لصورة البكج.
               </p>
               <div id="kbSteps" class="grid grid-cols-2 gap-2.5 mt-5"></div>
               <div id="kbPicker" class="mt-4"></div>
@@ -1031,6 +1075,39 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
   </div>
 
   <!-- ==================== ADDED TO CART CHOICE MODAL ==================== -->
+
+  <!-- عجلة اختيار قطع البكج -->
+  <div id="kbWheel" class="kbw hidden" role="dialog" aria-modal="true" aria-label="اختيار قطعة البكج">
+    <div class="kbw-top">
+      <button type="button" class="kbw-x" onclick="kbWheelClose()" aria-label="إغلاق"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="kbw-title"><small id="kbwStep"></small><b id="kbwTitle"></b></div>
+      <span id="kbwCount" class="kbw-count"></span>
+    </div>
+    <div id="kbwDisc" class="kbw-disc" aria-hidden="true">
+      <svg id="kbwRing" viewBox="0 0 1000 1000">
+        <defs>
+          <radialGradient id="kbwG" cx="50%" cy="22%" r="75%"><stop offset="0" stop-color="#8a3517"/><stop offset=".55" stop-color="#5e2510"/><stop offset="1" stop-color="#3d1709"/></radialGradient>
+          <path id="kbwTP" d="M500,500 m-410,0 a410,410 0 1,1 820,0 a410,410 0 1,1 -820,0"/>
+        </defs>
+        <path d="M500.0,2.0 L513.8,7.5 L526.9,20.8 L539.3,34.4 L551.7,40.9 L565.3,37.3 L580.4,26.8 L596.1,16.7 L610.8,14.5 L623.1,22.9 L632.9,38.8 L641.9,54.8 L652.6,63.9 L666.6,63.5 L683.7,56.5 L701.3,50.2 L716.1,51.3 L726.2,62.2 L732.2,79.9 L737.4,97.5 L745.8,108.8 L759.6,111.5 L777.8,108.5 L796.3,106.3 L810.5,110.6 L817.9,123.5 L819.8,142.1 L821.0,160.5 L826.7,173.3 L839.5,179.0 L857.9,180.2 L876.5,182.1 L889.4,189.5 L893.7,203.7 L891.5,222.2 L888.5,240.4 L891.2,254.2 L902.5,262.6 L920.1,267.8 L937.8,273.8 L948.7,283.9 L949.8,298.7 L943.5,316.3 L936.5,333.4 L936.1,347.4 L945.2,358.1 L961.2,367.1 L977.1,376.9 L985.5,389.2 L983.3,403.9 L973.2,419.6 L962.7,434.7 L959.1,448.3 L965.6,460.7 L979.2,473.1 L992.5,486.2 L998.0,500.0 L992.5,513.8 L979.2,526.9 L965.6,539.3 L959.1,551.7 L962.7,565.3 L973.2,580.4 L983.3,596.1 L985.5,610.8 L977.1,623.1 L961.2,632.9 L945.2,641.9 L936.1,652.6 L936.5,666.6 L943.5,683.7 L949.8,701.3 L948.7,716.1 L937.8,726.2 L920.1,732.2 L902.5,737.4 L891.2,745.8 L888.5,759.6 L891.5,777.8 L893.7,796.3 L889.4,810.5 L876.5,817.9 L857.9,819.8 L839.5,821.0 L826.7,826.7 L821.0,839.5 L819.8,857.9 L817.9,876.5 L810.5,889.4 L796.3,893.7 L777.8,891.5 L759.6,888.5 L745.8,891.2 L737.4,902.5 L732.2,920.1 L726.2,937.8 L716.1,948.7 L701.3,949.8 L683.7,943.5 L666.6,936.5 L652.6,936.1 L641.9,945.2 L632.9,961.2 L623.1,977.1 L610.8,985.5 L596.1,983.3 L580.4,973.2 L565.3,962.7 L551.7,959.1 L539.3,965.6 L526.9,979.2 L513.8,992.5 L500.0,998.0 L486.2,992.5 L473.1,979.2 L460.7,965.6 L448.3,959.1 L434.7,962.7 L419.6,973.2 L403.9,983.3 L389.2,985.5 L376.9,977.1 L367.1,961.2 L358.1,945.2 L347.4,936.1 L333.4,936.5 L316.3,943.5 L298.7,949.8 L283.9,948.7 L273.8,937.8 L267.8,920.1 L262.6,902.5 L254.2,891.2 L240.4,888.5 L222.2,891.5 L203.7,893.7 L189.5,889.4 L182.1,876.5 L180.2,857.9 L179.0,839.5 L173.3,826.7 L160.5,821.0 L142.1,819.8 L123.5,817.9 L110.6,810.5 L106.3,796.3 L108.5,777.8 L111.5,759.6 L108.8,745.8 L97.5,737.4 L79.9,732.2 L62.2,726.2 L51.3,716.1 L50.2,701.3 L56.5,683.7 L63.5,666.6 L63.9,652.6 L54.8,641.9 L38.8,632.9 L22.9,623.1 L14.5,610.8 L16.7,596.1 L26.8,580.4 L37.3,565.3 L40.9,551.7 L34.4,539.3 L20.8,526.9 L7.5,513.8 L2.0,500.0 L7.5,486.2 L20.8,473.1 L34.4,460.7 L40.9,448.3 L37.3,434.7 L26.8,419.6 L16.7,403.9 L14.5,389.2 L22.9,376.9 L38.8,367.1 L54.8,358.1 L63.9,347.4 L63.5,333.4 L56.5,316.3 L50.2,298.7 L51.3,283.9 L62.2,273.8 L79.9,267.8 L97.5,262.6 L108.8,254.2 L111.5,240.4 L108.5,222.2 L106.3,203.7 L110.6,189.5 L123.5,182.1 L142.1,180.2 L160.5,179.0 L173.3,173.3 L179.0,160.5 L180.2,142.1 L182.1,123.5 L189.5,110.6 L203.7,106.3 L222.2,108.5 L240.4,111.5 L254.2,108.8 L262.6,97.5 L267.8,79.9 L273.8,62.2 L283.9,51.3 L298.7,50.2 L316.3,56.5 L333.4,63.5 L347.4,63.9 L358.1,54.8 L367.1,38.8 L376.9,22.9 L389.2,14.5 L403.9,16.7 L419.6,26.8 L434.7,37.3 L448.3,40.9 L460.7,34.4 L473.1,20.8 L486.2,7.5 L500.0,2.0Z" fill="url(#kbwG)"/>
+        <circle cx="500" cy="500" r="438" fill="none" stroke="#F3D9C9" stroke-opacity=".18" stroke-width="1.5"/>
+        <circle cx="500" cy="500" r="372" fill="none" stroke="#F3D9C9" stroke-opacity=".12" stroke-width="1.5"/>
+        <text font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="7" fill="#F3D9C9" fill-opacity=".55"><textPath href="#kbwTP">DRIP · SPECIALTY COFFEE · DAMASCUS · DRIP · SPECIALTY COFFEE · DAMASCUS · DRIP · SPECIALTY COFFEE · DAMASCUS · </textPath></text>
+      </svg>
+    </div>
+    <div id="kbwOrbit" class="kbw-orbit"></div>
+    <div class="kbw-info">
+      <div id="kbwName" class="kbw-name"></div>
+      <div id="kbwPrice" class="kbw-price"></div>
+      <div id="kbwOpts"></div>
+      <div class="kbw-nav">
+        <button type="button" id="kbwNext" class="kbw-arr" onclick="kbWheelSetIndex(kbw.idx + 1)" aria-label="التالي"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+        <button type="button" id="kbwChoose" class="kbw-choose" onclick="kbWheelChoose()"></button>
+        <button type="button" id="kbwPrev" class="kbw-arr" onclick="kbWheelSetIndex(kbw.idx - 1)" aria-label="السابق"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+      </div>
+      <div class="kbw-hint">اسحب يمين ويسار لتشوف كل الخيارات</div>
+    </div>
+  </div>
   <div id="addedChoiceOverlay" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-4 flex items-end sm:items-center justify-center">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -2323,10 +2400,10 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     // الزبون يختار قمع + طاحونة + ميزان + محصول، وكل قطعة تنضاف لصورة الحقيبة.
     // الخصم (5% افتراضياً، settings.kitBundlePercent) يحسبه السيرفر أيضاً في submit_drip_order.
     const KB_STEPS = [
-      { role: 'dripper', label: 'القمع', pick: 'اختر قمعك', icon: 'coffee' },
-      { role: 'grinder', label: 'الطاحونة', pick: 'اختر طاحونتك', icon: 'disc' },
-      { role: 'scale', label: 'الميزان', pick: 'اختر ميزانك', icon: 'scale' },
-      { role: 'bean', label: 'المحصول', pick: 'اختر محصولك', icon: 'bean' }
+      { role: 'dripper', label: 'القمع', pick: 'اختر قمعك', icon: 'filter', the: 'هذا القمع' },
+      { role: 'grinder', label: 'الطاحونة', pick: 'اختر طاحونتك', icon: 'disc', the: 'هذه الطاحونة' },
+      { role: 'cup', label: 'الكوب', pick: 'اختر كوبك', icon: 'coffee', the: 'هذا الكوب' },
+      { role: 'bean', label: 'المحصول', pick: 'اختر محصولك', icon: 'bean', the: 'هذا المحصول' }
     ];
     const kbState = { active: 'dripper', sel: {} };
 
@@ -2335,7 +2412,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const id = String(cat.id || ''), n = String(cat.name || '');
       if (id === 'cat_drippers' || /(قمع|أقماع|اقماع)/.test(n)) return 'dripper';
       if (id === 'cat_grinders' || /(طاحون|طواحين|مطحن|مطاحن)/.test(n)) return 'grinder';
-      if (/(ميزان|موازين)/.test(n)) return 'scale';
+      if (id === 'cat_cups' || /(كوب|أكواب|اكواب|فنجان|فناجين)/.test(n)) return 'cup';
       if (/(محاصيل|محصول)/.test(n)) return 'bean';
       return null;
     }
@@ -2394,7 +2471,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         const inner = p
           ? `<div class="kb-item" style="${prev[s.role] === p.id ? 'animation:none' : ''}"><span class="kb-shadow"></span><img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="${escapeHTML(p.name)}"></div>`
           : `<span class="kb-ph"><i data-lucide="${s.icon}" class="w-5 h-5"></i>${escapeHTML(s.label)}</span>`;
-        return `<div class="kb-slot ${kbState.active === s.role && !p ? 'on' : ''}" data-role="${s.role}" onclick="kbOpenStep('${s.role}')">${inner}</div>`;
+        return `<div class="kb-slot ${kbState.active === s.role && !p ? 'on' : ''}" data-role="${s.role}" onclick="kbWheelOpen('${s.role}')">${inner}</div>`;
       }).join('');
       box.dataset.sig = JSON.stringify(sig);
       const done = steps.length > 0 && steps.every(s => kbSelComplete(s.role));
@@ -2407,52 +2484,21 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           return `<div class="kb-step na"><span class="n">${i + 1}</span><span class="t"><b>${escapeHTML(s.label)}</b><small>قريباً</small></span></div>`;
         }
         const p = kbSelProduct(s.role), ok = kbSelComplete(s.role), sel = kbState.sel[s.role] || {};
-        const sub = p ? [p.name, sel.color, sel.weight].filter(Boolean).join(' — ') : s.pick;
-        return `<button type="button" class="kb-step ${kbState.active === s.role ? 'on' : ''} ${ok ? 'done' : ''}" onclick="kbOpenStep('${s.role}')">
-          <span class="n">${ok ? '<i data-lucide="check" class="w-4 h-4"></i>' : i + 1}</span>
-          <span class="t"><b>${escapeHTML(s.label)}${p ? ` <span class="brand-text">· ${money(kbUnitPrice(p, sel.weight))}</span>` : ''}</b><small>${escapeHTML(sub)}</small></span>
+        const sub = p ? [p.name, sel.color, sel.weight].filter(Boolean).join(' — ') : 'اضغط للاختيار';
+        return `<button type="button" class="kb-step ${kbState.active === s.role ? 'on' : ''} ${ok ? 'done' : ''}" onclick="kbWheelOpen('${s.role}')">
+          <span class="n">${ok ? '<i data-lucide="check" class="w-4 h-4"></i>' : '<i data-lucide="plus" class="w-4 h-4"></i>'}</span>
+          <span class="t"><b>${p ? escapeHTML(s.label) : 'أضف ' + escapeHTML(s.label)}</b><small>${escapeHTML(sub)}</small>${p ? `<small class="kb-pr">${money(kbUnitPrice(p, sel.weight))}</small>` : ''}</span>
+          ${p ? '<span class="kb-chg">تغيير</span>' : ''}
         </button>`;
       }).join('');
     }
 
     function kbRenderPicker(steps) {
       const box = document.getElementById('kbPicker');
-      const step = steps.find(s => s.role === kbState.active);
-      if (!step) { box.innerHTML = ''; return; }
-      const sel = kbState.sel[step.role] || {};
-      const cards = step.products.map(p => {
-        const out = getProductEffectiveStock(p) <= 0;
-        const on = sel.id === p.id;
-        const price = getProductOptions(p).length ? Math.min(...getProductOptions(p).map(o => kbUnitPrice(p, o.label))) : Number(p.price) || 0;
-        return `<button type="button" class="kb-card ${on ? 'sel' : ''} ${out ? 'out' : ''}" ${out ? 'disabled' : ''} data-pid="${escapeHTML(p.id)}" onclick="kbPick('${step.role}', this.dataset.pid)">
-          <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" loading="lazy">
-          ${on ? '<span class="ck"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>' : ''}
-          <span class="nm">${escapeHTML(p.name)}</span>
-          <span class="pr">${getProductOptions(p).length ? 'من ' : ''}${money(price)}</span>
-        </button>`;
-      }).join('');
-      let opts = '';
-      const p = kbSelProduct(step.role);
-      if (p) {
-        const colors = normalizeProductColors(p), weights = getProductOptions(p);
-        if (colors.length) {
-          opts += `<div class="mt-3"><div class="text-xs font-extrabold text-stone-700 mb-1.5">اختر اللون</div><div class="flex flex-wrap gap-1.5">${colors.map(c => {
-            const st = getProductEffectiveStock(p, c.name, sel.weight || '');
-            return `<button type="button" class="kb-chip ${sel.color === c.name ? 'sel' : ''}" ${st <= 0 ? 'disabled' : ''} data-v="${escapeHTML(c.name)}" onclick="kbSetOpt('${step.role}','color',this.dataset.v)"><span class="w-3.5 h-3.5 rounded-full border border-stone-200" style="background:${safeHexColor(c.hex, '#1c1917')}"></span>${escapeHTML(c.name)}</button>`;
-          }).join('')}</div></div>`;
-        }
-        if (weights.length) {
-          opts += `<div class="mt-3"><div class="text-xs font-extrabold text-stone-700 mb-1.5">اختر الوزن</div><div class="flex flex-wrap gap-1.5">${weights.map(w => {
-            const st = getProductEffectiveStock(p, sel.color || '', w.label);
-            return `<button type="button" class="kb-chip ${sel.weight === w.label ? 'sel' : ''}" ${st <= 0 ? 'disabled' : ''} data-v="${escapeHTML(w.label)}" onclick="kbSetOpt('${step.role}','weight',this.dataset.v)">${escapeHTML(w.label)} <span class="brand-text font-black">${money(kbUnitPrice(p, w.label))}</span></button>`;
-          }).join('')}</div></div>`;
-        }
-        const next = steps.find(s => !kbSelComplete(s.role) && s.role !== step.role);
-        if (kbNeedsChoice(p) && kbSelComplete(step.role) && next) {
-          opts += `<button type="button" onclick="kbOpenStep('${next.role}')" class="mt-3 px-4 py-2 rounded-full brand-soft-bg brand-text text-xs font-extrabold inline-flex items-center gap-1.5">التالي: ${escapeHTML(next.label)} <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button>`;
-        }
-      }
-      box.innerHTML = `<div class="flex items-center justify-between mb-2"><span class="text-sm font-black text-stone-900">${escapeHTML(step.pick)}</span><span class="text-[11px] font-bold text-stone-400">${step.products.length} خيارات</span></div><div class="kb-rail">${cards}</div>${opts}`;
+      const next = steps.find(s => !kbSelComplete(s.role));
+      box.innerHTML = next
+        ? `<button type="button" onclick="kbWheelOpen('${next.role}')" class="kb-cta"><i data-lucide="${next.icon}" class="w-5 h-5"></i><span>${escapeHTML(next.pick)}</span><span class="kb-cta-n">${kbProducts(next.role).length} خيارات</span><i data-lucide="arrow-left" class="w-4 h-4"></i></button>`
+        : '';
     }
 
     function kbTotals(steps) {
@@ -2508,6 +2554,175 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       renderKitBuilder();
     }
 
+
+    // ===== عجلة الاختيار (مثل فيديو المرجع): القطع على مدار فوق قرص، بالسحب أو الأسهم =====
+    const kbw = { role: null, items: [], idx: 0, pos: 0, opt: { color: '', weight: '' }, geo: null, drag: null };
+
+    function kbWheelOpen(role) {
+      const items = kbProducts(role);
+      if (!items.length) return;
+      kbState.active = role;
+      kbw.role = role;
+      // المنتجات المتوفرة أولاً
+      kbw.items = items.slice().sort((a, b) => (getProductEffectiveStock(b) > 0) - (getProductEffectiveStock(a) > 0));
+      const sel = kbState.sel[role];
+      const at = sel ? kbw.items.findIndex(p => p.id === sel.id) : -1;
+      kbw.idx = kbw.pos = at >= 0 ? at : 0;
+      const ov = document.getElementById('kbWheel');
+      ov.classList.remove('hidden');
+      document.documentElement.classList.add('map-full-lock');
+      const step = KB_STEPS.find(s => s.role === role);
+      const steps = kbSteps();
+      document.getElementById('kbwTitle').textContent = step.pick;
+      document.getElementById('kbwStep').textContent = `الخطوة ${steps.findIndex(s => s.role === role) + 1} من ${steps.length}`;
+      document.getElementById('kbwOrbit').innerHTML = kbw.items.map((p, i) => `
+        <button type="button" class="kbw-it" data-i="${i}" aria-label="${escapeHTML(p.name)}">
+          <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" draggable="false">
+          ${getProductEffectiveStock(p) <= 0 ? '<span class="kbw-out">نفدت</span>' : ''}
+        </button>`).join('');
+      kbWheelGeo();
+      kbWheelSetIndex(kbw.idx, true, sel && at >= 0 ? sel : null);
+      requestAnimationFrame(() => ov.classList.add('in'));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function kbWheelClose() {
+      const ov = document.getElementById('kbWheel');
+      ov.classList.remove('in');
+      document.documentElement.classList.remove('map-full-lock');
+      setTimeout(() => ov.classList.add('hidden'), 260);
+    }
+
+    function kbWheelGeo() {
+      const ov = document.getElementById('kbWheel');
+      const W = ov.clientWidth, H = ov.clientHeight;
+      const Ws = Math.min(W, 620);
+      const D = Math.max(Ws * 1.6, 560);
+      const discTop = H * 0.55;
+      const cy = discTop + D / 2;
+      const S = Math.min(Ws * 0.64, H * 0.36, 330);
+      const R = D / 2 + S * 0.46;
+      kbw.geo = { W, H, D, cx: W / 2, cy, R, S, step: 30 };
+      const disc = document.getElementById('kbwDisc');
+      disc.style.width = disc.style.height = D + 'px';
+      disc.style.left = (W / 2 - D / 2) + 'px';
+      disc.style.top = discTop + 'px';
+      document.querySelectorAll('#kbwOrbit .kbw-it').forEach(el => { el.style.width = el.style.height = S + 'px'; });
+    }
+
+    function kbWheelLayout(animate) {
+      const g = kbw.geo; if (!g) return;
+      document.getElementById('kbWheel').classList.toggle('dragging', !animate);
+      document.querySelectorAll('#kbwOrbit .kbw-it').forEach(el => {
+        const r = Number(el.dataset.i) - kbw.pos;
+        const ar = Math.abs(r);
+        const a = r * g.step * Math.PI / 180;
+        const x = g.cx + g.R * Math.sin(a) - g.S / 2;
+        const y = g.cy - g.R * Math.cos(a) - g.S / 2;
+        const sc = Math.max(0.42, 1 - 0.36 * Math.min(ar, 1.6));
+        el.style.transform = `translate(${x}px, ${y}px) rotate(${r * 14}deg) scale(${sc})`;
+        el.style.opacity = ar > 2.4 ? 0 : String(Math.max(0, 1 - Math.max(0, ar - 0.6) * 0.45));
+        el.style.zIndex = String(100 - Math.round(ar * 10));
+        el.classList.toggle('cur', ar < 0.5);
+        el.tabIndex = ar < 0.5 ? 0 : -1;
+      });
+      document.getElementById('kbwRing').style.transform = `rotate(${-kbw.pos * g.step * 0.55}deg)`;
+    }
+
+    function kbWheelSetIndex(i, animate = true, keepOpt = null) {
+      const n = kbw.items.length;
+      kbw.idx = Math.max(0, Math.min(n - 1, i));
+      kbw.pos = kbw.idx;
+      const p = kbw.items[kbw.idx];
+      if (keepOpt) kbw.opt = { color: keepOpt.color || '', weight: keepOpt.weight || '' };
+      else {
+        const c = normalizeProductColors(p).find(c => getProductEffectiveStock(p, c.name) > 0);
+        const w = getProductOptions(p).find(o => getProductEffectiveStock(p, c ? c.name : '', o.label) > 0);
+        kbw.opt = { color: c ? c.name : '', weight: w ? w.label : '' };
+      }
+      kbWheelLayout(animate);
+      kbWheelInfo();
+    }
+
+    function kbWheelInfo() {
+      const p = kbw.items[kbw.idx];
+      if (!p) return;
+      const step = KB_STEPS.find(s => s.role === kbw.role);
+      const out = getProductEffectiveStock(p, kbw.opt.color, kbw.opt.weight) <= 0;
+      document.getElementById('kbwCount').textContent = `${kbw.idx + 1} / ${kbw.items.length}`;
+      const nm = document.getElementById('kbwName');
+      nm.textContent = p.name;
+      nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap');
+      document.getElementById('kbwPrice').textContent = money(kbUnitPrice(p, kbw.opt.weight));
+      const colors = normalizeProductColors(p), weights = getProductOptions(p);
+      let h = '';
+      if (colors.length) h += `<div class="kbw-chips">${colors.map(c => `<button type="button" class="kbw-chip ${kbw.opt.color === c.name ? 'sel' : ''}" ${getProductEffectiveStock(p, c.name, kbw.opt.weight) <= 0 ? 'disabled' : ''} data-k="color" data-v="${escapeHTML(c.name)}"><span class="dot" style="background:${safeHexColor(c.hex, '#1c1917')}"></span>${escapeHTML(c.name)}</button>`).join('')}</div>`;
+      if (weights.length) h += `<div class="kbw-chips">${weights.map(w => `<button type="button" class="kbw-chip ${kbw.opt.weight === w.label ? 'sel' : ''}" ${getProductEffectiveStock(p, kbw.opt.color, w.label) <= 0 ? 'disabled' : ''} data-k="weight" data-v="${escapeHTML(w.label)}">${escapeHTML(w.label)}</button>`).join('')}</div>`;
+      document.getElementById('kbwOpts').innerHTML = h;
+      const btn = document.getElementById('kbwChoose');
+      btn.disabled = out;
+      btn.innerHTML = out ? 'نفدت الكمية' : `اختيار ${escapeHTML(step ? step.the : '')} <i data-lucide="check" class="w-4 h-4"></i>`;
+      document.getElementById('kbwPrev').disabled = kbw.idx <= 0;
+      document.getElementById('kbwNext').disabled = kbw.idx >= kbw.items.length - 1;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function kbWheelChoose() {
+      const p = kbw.items[kbw.idx];
+      if (!p || getProductEffectiveStock(p, kbw.opt.color, kbw.opt.weight) <= 0) return;
+      const role = kbw.role;
+      kbState.sel[role] = { id: p.id, color: kbw.opt.color, weight: kbw.opt.weight };
+      const next = kbSteps().find(s => !kbSelComplete(s.role));
+      if (next) kbState.active = next.role;
+      kbWheelClose();
+      // نرجّع الزبون لصورة البكج ونخليه يشوف القطعة عم تنضاف
+      const stage = document.getElementById('kbStage');
+      const hdr = document.querySelector('header.sticky');
+      const top = stage.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 64) - 14;
+      const needScroll = Math.abs(window.scrollY - top) > 40;
+      if (needScroll) window.scrollTo({ top, behavior: 'smooth' });
+      setTimeout(renderKitBuilder, needScroll ? 520 : 200);
+    }
+
+    (function kbWheelBind() {
+      const ov = document.getElementById('kbWheel');
+      if (!ov) return;
+      const orbit = document.getElementById('kbwOrbit');
+      const stepPx = () => kbw.geo ? kbw.geo.R * Math.sin(kbw.geo.step * Math.PI / 180) : 200;
+      ov.addEventListener('pointerdown', e => {
+        if (e.target.closest('button:not(.kbw-it)') || e.target.closest('.kbw-chips')) return;
+        kbw.drag = { x: e.clientX, start: kbw.pos, moved: false };
+      });
+      window.addEventListener('pointermove', e => {
+        if (!kbw.drag) return;
+        const dx = e.clientX - kbw.drag.x;
+        if (Math.abs(dx) > 6) kbw.drag.moved = true;
+        if (!kbw.drag.moved) return;
+        const n = kbw.items.length;
+        kbw.pos = Math.max(-0.35, Math.min(n - 0.65, kbw.drag.start - dx / stepPx()));
+        kbWheelLayout(false);
+      });
+      window.addEventListener('pointerup', e => {
+        if (!kbw.drag) return;
+        const d = kbw.drag; kbw.drag = null;
+        if (d.moved) { kbWheelSetIndex(Math.round(kbw.pos)); return; }
+        const it = e.target.closest && e.target.closest('.kbw-it');
+        if (it && !it.classList.contains('cur')) kbWheelSetIndex(Number(it.dataset.i));
+      });
+      document.getElementById('kbwOpts').addEventListener('click', e => {
+        const b = e.target.closest('.kbw-chip'); if (!b || b.disabled) return;
+        kbw.opt[b.dataset.k] = b.dataset.v;
+        kbWheelInfo();
+      });
+      document.addEventListener('keydown', e => {
+        if (ov.classList.contains('hidden')) return;
+        if (e.key === 'Escape') kbWheelClose();
+        if (e.key === 'ArrowLeft') kbWheelSetIndex(kbw.idx - 1);
+        if (e.key === 'ArrowRight') kbWheelSetIndex(kbw.idx + 1);
+      });
+      window.addEventListener('resize', () => { if (!ov.classList.contains('hidden')) { kbWheelGeo(); kbWheelLayout(true); } });
+    })();
+
     function kbAddToCart() {
       const steps = kbSteps();
       if (!steps.length || steps.some(s => !kbSelComplete(s.role))) { showToast('كمّل اختيار قطع البكج أولاً'); return; }
@@ -2546,14 +2761,14 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     function kbCartBundleDiscount() {
       const groups = {};
       cart.forEach(x => { if (x && x.bundle) (groups[x.bundle] = groups[x.bundle] || []).push(x); });
-      const scaleNeeded = kbProducts('scale').length > 0;
+      const cupNeeded = kbProducts('cup').length > 0;
       let disc = 0;
       Object.values(groups).forEach(items => {
         const roles = items.map(x => kbRoleOfProduct(storeData.products.find(p => p.id === x.id)));
         const count = r => roles.filter(x => x === r).length;
         const ok = items.every(x => Number(x.qty) === 1)
           && count('dripper') === 1 && count('grinder') === 1 && count('bean') === 1
-          && count('scale') === (scaleNeeded ? 1 : 0)
+          && count('cup') === (cupNeeded ? 1 : 0)
           && roles.every(r => r);
         if (!ok) return;
         const sum = items.reduce((s, x) => s + Number(x.price || 0), 0);
