@@ -4672,6 +4672,9 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         if (r && r.ok) {
           setCustomer({ token: r.token || (cur && cur.token), name: r.name || '', phone: r.phone || '' });
           prefillCustomerInfo();
+          if (r.state === 'created' || r.state === 'logged_in') {
+            setTimeout(() => showToast(r.state === 'created' ? 'انعملك حساب باسمك ورقمك، وطلبك محفوظ فيه ✅' : 'دخلت لحسابك تلقائياً، وطلبك محفوظ فيه ✅'), 2600);
+          }
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted') registerWebPushForRole('customer');
           return true;
         }
@@ -4907,7 +4910,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       try {
         const r = await customerRpc('customer_orders', { p_token: c.token });
         if (!r || !r.ok) {
-          if (r && r.error === 'AUTH_REQUIRED') { setCustomer(null); return renderMyOrders(false); }
+          if (r && r.error === 'AUTH_REQUIRED') { setCustomer(null); showToast('انسجل دخول لحسابك من جهاز تاني، فطلعت من هون'); return renderMyOrders(false); }
           throw new Error('ERR');
         }
         if (r.name || r.phone) setCustomer({ token: c.token, name: r.name || c.name, phone: r.phone || c.phone });
@@ -5109,7 +5112,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (!load) return;
       try {
         const r = await customerRpc('customer_orders', { p_token: c.token });
-        if (!r || !r.ok) { if (r && r.error === 'AUTH_REQUIRED') { setCustomer(null); return renderAccountView(null); } return; }
+        if (!r || !r.ok) { if (r && r.error === 'AUTH_REQUIRED') { setCustomer(null); showToast('انسجل دخول لحسابك من جهاز تاني، فطلعت من هون'); return renderAccountView(null); } return; }
         if (r.name || r.phone) setCustomer({ token: c.token, name: r.name || c.name, phone: r.phone || c.phone });
         myOrdersCache = r.orders || [];
         moHasAccount = !!r.has_account;
