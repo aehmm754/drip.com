@@ -474,22 +474,22 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div class="md:sticky md:top-24">
               <div class="bg-white p-2.5 rounded-3xl shadow-sm">
-                <div id="kbStage" class="kb-stage" aria-label="صورة حقيبتك">
+                <div id="kbStage" class="kb-stage" aria-label="صورة البكج">
                   <img src="/assets/pattern.webp" alt="" class="kb-pat kb-pat1">
                   <img src="/assets/pattern.webp" alt="" class="kb-pat kb-pat2">
                   <div class="kb-floor"></div>
                   <div id="kbSlots"></div>
                   <span id="kbStageBadge" class="kb-badge">جهّزها على ذوقك</span>
-                  <span id="kbDoneBadge" class="kb-done hidden"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>حقيبتك جاهزة</span>
+                  <span id="kbDoneBadge" class="kb-done hidden"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>البكج جاهز</span>
                 </div>
               </div>
             </div>
             <div class="text-right">
-              <span id="kbOffChip" class="kb-off"><i data-lucide="badge-percent" class="w-3.5 h-3.5"></i><span>خصم 5% على الحقيبة كاملة</span></span>
-              <h2 class="text-2xl sm:text-3xl font-black text-stone-900 mt-3">جهّز حقيبة التقطير على ذوقك</h2>
+              <span id="kbOffChip" class="kb-off"><i data-lucide="badge-percent" class="w-3.5 h-3.5"></i><span>خصم 5% على البكج كامل</span></span>
+              <h2 class="text-2xl sm:text-3xl font-black text-stone-900 mt-3">جهّز بكج التقطير على ذوقك</h2>
               <p class="mt-2 text-sm sm:text-base leading-relaxed text-stone-600">
                 <span class="brand-text font-extrabold">اختار كل قطعة بنفسك.</span>
-                قمعك، طاحونتك، ميزانك ومحصولك المفضّل — وكل قطعة بتختارها بتنضاف لحقيبتك بالصورة.
+                قمعك، طاحونتك، ميزانك ومحصولك المفضّل — وكل قطعة بتختارها بتنضاف لصورة البكج.
               </p>
               <div id="kbSteps" class="grid grid-cols-2 gap-2.5 mt-5"></div>
               <div id="kbPicker" class="mt-4"></div>
@@ -2376,7 +2376,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (!document.getElementById('kbSteps')) return;
       const steps = kbSteps();
       if (!steps.some(s => s.role === kbState.active)) kbState.active = steps.length ? steps[0].role : 'dripper';
-      document.getElementById('kbOffChip').querySelector('span').textContent = `خصم ${kbPercent()}% على الحقيبة كاملة`;
+      document.getElementById('kbOffChip').querySelector('span').textContent = `خصم ${kbPercent()}% على البكج كامل`;
       kbRenderStage(steps);
       kbRenderSteps(steps);
       kbRenderPicker(steps);
@@ -2472,10 +2472,10 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const sypLine = isLocalSypMode() ? '' : `<span class="text-xs font-bold text-stone-500" data-usd="${ready ? t.total : t.sum}">${fmtSYP(ready ? t.total : t.sum)}</span>`;
       box.innerHTML = `<div class="kb-sum">
         <div class="row"><span>مجموع القطع</span><span class="${ready ? 'line-through' : ''}">${money(t.sum)}</span></div>
-        <div class="row disc"><span>خصم الحقيبة ${kbPercent()}%</span><span>${ready ? '-' + money(t.disc) : 'عند اكتمال الحقيبة'}</span></div>
-        <div class="tot"><span class="text-sm font-black text-stone-900">سعر حقيبتك</span><span class="flex items-baseline gap-2">${sypLine}<span class="text-xl font-black brand-text">${money(ready ? t.total : t.sum)}</span></span></div>
+        <div class="row disc"><span>خصم البكج ${kbPercent()}%</span><span>${ready ? '-' + money(t.disc) : 'عند اكتمال البكج'}</span></div>
+        <div class="tot"><span class="text-sm font-black text-stone-900">سعر البكج</span><span class="flex items-baseline gap-2">${sypLine}<span class="text-xl font-black brand-text">${money(ready ? t.total : t.sum)}</span></span></div>
         <button type="button" onclick="kbAddToCart()" ${ready ? '' : 'disabled'} class="mt-3 w-full py-3 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 transition ${ready ? 'brand-bg brand-bg-hover text-white shadow-md' : 'bg-stone-200 text-stone-500'}">
-          <span>${ready ? 'أضف حقيبتك إلى السلة' : 'باقي تختار: ' + missing.map(s => s.label).join('، ')}</span>${ready ? '<i data-lucide="arrow-left" class="w-4 h-4"></i>' : ''}
+          <span>${ready ? 'أضف البكج إلى السلة' : 'باقي تختار: ' + missing.map(s => s.label).join('، ')}</span>${ready ? '<i data-lucide="arrow-left" class="w-4 h-4"></i>' : ''}
         </button>
       </div>`;
     }
@@ -2510,7 +2510,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
     function kbAddToCart() {
       const steps = kbSteps();
-      if (!steps.length || steps.some(s => !kbSelComplete(s.role))) { showToast('كمّل اختيار قطع حقيبتك أولاً'); return; }
+      if (!steps.length || steps.some(s => !kbSelComplete(s.role))) { showToast('كمّل اختيار قطع البكج أولاً'); return; }
       for (const s of steps) {
         const p = kbSelProduct(s.role), sel = kbState.sel[s.role];
         if (countCartUnitsForVariant(p, sel.color, sel.weight) >= getProductEffectiveStock(p, sel.color, sel.weight)) {
@@ -2539,7 +2539,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       updateBadges();
       const t = kbTotals(steps);
       const img = (kbSelProduct('dripper') || kbSelProduct(steps[0].role)).image;
-      openAddedChoiceModal(`حقيبة التقطير الخاصة بك (خصم ${kbPercent()}%)`, t.total, img);
+      openAddedChoiceModal(`بكج التقطير الخاص بك (خصم ${kbPercent()}%)`, t.total, img);
     }
 
     // خصم الحقائب داخل السلة — نفس قاعدة السيرفر: قطعة واحدة من كل قسم، كمية 1، بدون قطع زائدة
@@ -3209,7 +3209,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         const badges = [];
         if (item.color) badges.push(`<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 text-[10px] font-bold">اللون: ${escapeHTML(item.color)}</span>`);
         if (item.weight_label) badges.push(`<span class="px-2 py-0.5 rounded-full brand-soft-bg brand-text text-[10px] font-bold">الوزن: ${escapeHTML(item.weight_label)}</span>`);
-        if (item.bundle) badges.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">ضمن حقيبتك −${kbPercent()}%</span>`);
+        if (item.bundle) badges.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">ضمن البكج −${kbPercent()}%</span>`);
         return `
         <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 bg-white">
           <img src="${safeMediaUrl(item.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
@@ -3218,7 +3218,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             ${badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : ''}
             <div class="text-sm font-black brand-text mt-1">${isLocalSypMode() ? fmtSYP(item.price) : `${fmtUSD(item.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(item.price)}">${fmtSYP(item.price)}</span>`}</div>
           </div>
-          ${item.bundle ? `<button type="button" data-tag="${escapeHTML(item.bundle)}" onclick="removeKitBundle(this.dataset.tag)" class="px-2.5 py-1.5 rounded-full bg-stone-100 text-[10px] font-extrabold text-stone-600 shrink-0">إزالة الحقيبة</button>` : `
+          ${item.bundle ? `<button type="button" data-tag="${escapeHTML(item.bundle)}" onclick="removeKitBundle(this.dataset.tag)" class="px-2.5 py-1.5 rounded-full bg-stone-100 text-[10px] font-extrabold text-stone-600 shrink-0">إزالة البكج</button>` : `
           <div class="flex items-center gap-1.5 bg-stone-100 rounded-full p-1">
             <button type="button" data-key="${keyAttr}" onclick="updateCartQty(this.dataset.key, 1)" class="w-6 h-6 rounded-full bg-white shadow-xs font-bold text-stone-800 flex items-center justify-center">+</button>
             <span class="w-5 text-center text-xs font-black">${Number(item.qty) || 0}</span>
