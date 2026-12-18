@@ -238,6 +238,7 @@
         <p class="text-xs text-stone-500 mt-0.5">تغيير الحالة يحدّث شريط التتبع عند الزبون مباشرة</p>
       </div>
 
+      <div id="orderChangesBox" class="space-y-3"></div>
       <input id="orderSearchInput" type="text" oninput="renderOrders()" placeholder="ابحث بالاسم أو الهاتف أو رقم الطلب..." class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-white text-sm outline-none focus:border-stone-500">
       <div id="orderFilterPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       <div id="ordersListContainer" class="space-y-3"></div>
@@ -549,6 +550,7 @@
         <div class="relative">
           <i data-lucide="shopping-bag" class="w-5 h-5"></i>
           <span id="navOrdersBadge" class="hidden absolute -top-1.5 -left-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-stone-900 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          <span id="navChangesBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
         <span class="text-[11px]">الطلبات</span>
       </button>
@@ -1253,7 +1255,8 @@
               shippingStatus: shipStatus,
               codFee: Number(o.cod_fee) || 0,
               wadilyService: o.wadily_service || null,
-              wadilyOrderNumber: o.wadily_order_number || ''
+              wadilyOrderNumber: o.wadily_order_number || '',
+              cancelledBy: o.cancelled_by || ''
             };
           });
           checkIncomingOrderAlerts(mappedOrders);
@@ -1261,7 +1264,98 @@
         }
         try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
         renderAll();
+        loadOrderChanges();
       } catch (e) {} finally { isPullingDashboard = false; }
+    }
+
+    // ==================== طلبات الزبائن: إلغاء / تعديل / إضافة ====================
+    let orderChanges = [];
+    const CHANGE_KIND = { cancel: 'إلغاء الطلب', edit: 'تعديل كميات', add: 'إضافة منتجات' };
+    const CHANGE_ST = {
+      pending: ['بانتظار موافقتك', 'bg-amber-100 text-amber-800'], approved: ['وافقت', 'bg-emerald-100 text-emerald-800'],
+      rejected: ['رفضت', 'bg-red-100 text-red-700'], applied: ['نفّذه الزبون مباشرة', 'bg-stone-100 text-stone-700'],
+      withdrawn: ['سحبه الزبون', 'bg-stone-100 text-stone-500']
+    };
+    async function loadOrderChanges() {
+      if (!adminToken) return;
+      try {
+        const r = await supaRpc('admin_order_changes', { p_token: adminToken });
+        if (!r || !r.ok) return;
+        orderChanges = Array.isArray(r.changes) ? r.changes : [];
+        renderOrderChanges();
+        if (currentTab === 'orders') renderOrders();
+      } catch (e) {}
+    }
+    function changeItemsHTML(ch) {
+      const its = Array.isArray(ch.items) ? ch.items : [];
+      return its.map(x => {
+        const opt = [x.weight_label, x.color].filter(Boolean).join(' • ');
+        const nm = escapeHTML(x.name || '') + (opt ? ` <span class="brand-text">(${escapeHTML(opt)})</span>` : '');
+        if (ch.kind === 'edit') return `<div>${nm}: ${Number(x.to) === 0 ? '<b class="text-red-600">حذف</b>' : `من ${Number(x.from)} إلى <b>${Number(x.to)}</b>`}</div>`;
+        return `<div class="flex justify-between gap-2"><span>${nm} &times; ${Number(x.qty)}</span><span class="font-bold">${fmtUSD(Number(x.price) * Number(x.qty))}</span></div>`;
+      }).join('');
+    }
+    function pendingChangesFor(orderId) { return orderChanges.filter(c => c.order_id === orderId && c.status === 'pending'); }
+    function renderOrderChanges() {
+      const box = document.getElementById('orderChangesBox');
+      if (!box) return;
+      const pend = orderChanges.filter(c => c.status === 'pending');
+      const recent = orderChanges.filter(c => c.status !== 'pending').slice(0, 30);
+      const badge = document.getElementById('navChangesBadge');
+      if (badge) { badge.textContent = pend.length; badge.classList.toggle('hidden', !pend.length); }
+      const card = c => {
+        const amt = c.amount == null ? '' : `${Number(c.amount) > 0 ? '+' : ''}${fmtUSD(c.amount)}`;
+        return `
+        <div class="admin-card p-4 space-y-2.5 border-2 border-amber-200">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-black text-stone-900">${CHANGE_KIND[c.kind] || ''}</span>
+                <span class="text-[11px] font-bold text-stone-400" dir="ltr">${escapeHTML(c.order_id)}</span>
+              </div>
+              <div class="text-xs text-stone-500 mt-0.5">${escapeHTML(c.customer_name || '')} · <span dir="ltr">${escapeHTML(c.phone || '')}</span> · ${(STATUS_MAP[c.order_status] || {}).label || escapeHTML(c.order_status)} · ${c.payment_method === 'shamcash' ? 'شام كاش' : 'عند الاستلام'}</div>
+            </div>
+            <div class="text-left shrink-0"><div class="text-xs font-bold text-stone-500">الطلب ${fmtUSD(c.order_total)}</div>${amt ? `<div class="text-sm font-black ${Number(c.amount) > 0 ? 'text-emerald-700' : 'text-red-600'}">${amt}</div>` : ''}</div>
+          </div>
+          ${c.kind !== 'cancel' ? `<div class="rounded-xl bg-stone-50 border border-stone-100 p-2.5 text-xs text-stone-700 space-y-1">${changeItemsHTML(c)}</div>` : ''}
+          ${c.note ? `<div class="text-xs text-stone-600"><b>ملاحظة الزبون:</b> ${escapeHTML(c.note)}</div>` : ''}
+          ${c.kind === 'add' ? '<div class="text-[11px] font-bold text-stone-400">بيتسعّر من جديد وقت الموافقة وبينخصم من المخزون. أجرة الشحن بتضل نفسها.</div>' : ''}
+          ${c.locked ? '<div class="text-[11px] font-extrabold text-red-600">الطلب طلع للشحن، ما بينفع يتطبّق — ارفضه.</div>' : ''}
+          <input id="chgNote${Number(c.id)}" type="text" maxlength="300" placeholder="ملاحظة للزبون (اختياري)" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs outline-none focus:border-stone-500">
+          <div class="flex gap-2">
+            <button type="button" data-id="${Number(c.id)}" onclick="decideOrderChange(this.dataset.id, true, this)" ${c.locked ? 'disabled' : ''} class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold disabled:opacity-40">موافقة</button>
+            <button type="button" data-id="${Number(c.id)}" onclick="decideOrderChange(this.dataset.id, false, this)" class="flex-1 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-extrabold">رفض</button>
+          </div>
+        </div>`;
+      };
+      box.innerHTML = (pend.length ? `
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span><h2 class="text-sm font-black text-stone-900">طلبات تعديل من الزبائن (${pend.length})</h2></div>
+        ${pend.map(card).join('')}` : '') + (recent.length ? `
+        <details class="admin-card p-3">
+          <summary class="cursor-pointer text-xs font-extrabold text-stone-600">آخر تعديلات الزبائن (${recent.length})</summary>
+          <div class="mt-2 space-y-2">
+            ${recent.map(c => { const st = CHANGE_ST[c.status] || ['', '']; return `
+              <div class="rounded-xl border border-stone-100 p-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2"><span class="font-black text-stone-800">${CHANGE_KIND[c.kind] || ''} · <span dir="ltr" class="font-bold text-stone-400">${escapeHTML(c.order_id)}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st[1]}">${st[0]}</span></div>
+                <div class="text-stone-500 mt-0.5">${escapeHTML(c.customer_name || '')}${c.amount != null ? ` · ${Number(c.amount) > 0 ? '+' : ''}${fmtUSD(c.amount)}` : ''}</div>
+                ${c.kind !== 'cancel' ? `<div class="mt-1 text-stone-600 space-y-0.5">${changeItemsHTML(c)}</div>` : ''}
+              </div>`; }).join('')}
+          </div>
+        </details>` : '');
+      lucide.createIcons();
+    }
+    async function decideOrderChange(id, approve, btn) {
+      const c = orderChanges.find(x => String(x.id) === String(id));
+      if (!c) return;
+      if (approve && c.kind === 'cancel' && !confirm(`تأكيد إلغاء الطلب ${c.order_id}؟`)) return;
+      const noteEl = document.getElementById('chgNote' + Number(id));
+      btn.disabled = true;
+      try {
+        const r = await supaRpc('admin_decide_order_change', { p_token: adminToken, p_change_id: Number(id), p_approve: !!approve, p_note: noteEl ? noteEl.value : '' });
+        if (!r || !r.ok) { showToast((r && r.error) || 'تعذّر تنفيذ العملية'); btn.disabled = false; return; }
+        showToast(approve ? (c.kind === 'cancel' ? 'تم إلغاء الطلب' : 'تمت الموافقة وتحديث الطلب ✅') : 'تم الرفض');
+        await pullDashboardFromSupabase(true);
+      } catch (e) { showToast('تعذّر الاتصال: ' + (e.message || '')); btn.disabled = false; }
     }
 
     // ==================== AUTHENTICATION (USERNAME + PASSWORD FROM DB) ====================
@@ -1629,6 +1723,8 @@
                   <span class="text-sm font-black text-stone-900">${escapeHTML(o.customerName)}</span>
                   <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${st.cls}">${st.label}</span>
                   <span class="text-[11px] font-bold text-stone-400">${safeId}</span>
+                  ${o.cancelledBy === 'customer' ? '<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">ألغاه الزبون</span>' : ''}
+                  ${pendingChangesFor(o.id).map(c => `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">بانتظار موافقتك: ${CHANGE_KIND[c.kind] || ''}</span>`).join('')}
                 </div>
                 <div class="text-xs text-stone-500 mt-1">${escapeHTML(o.city)} — ${escapeHTML(o.address)}</div>
                 ${isValidCoord(o.locationLat, o.locationLng) ? `<a href="https://maps.google.com/?q=${encodeURIComponent(o.locationLat)},${encodeURIComponent(o.locationLng)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold hover:bg-sky-100 transition">فتح موقع الزبون على الخريطة (GPS)</a>` : ''}

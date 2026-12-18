@@ -293,20 +293,21 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 #mapFullSearchSlot #mapSearchResults{max-height:4.5rem;overflow:auto}
 #checkoutMapBox .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.7);pointer-events:none}
     /* ===== حقيبة على ذوقك (Kit builder) ===== */
-    .kb-stage { position: relative; aspect-ratio: 4/3; border-radius: 18px; overflow: hidden; background: radial-gradient(120% 95% at 50% 30%, #FFFAF8 0%, #FFF4F2 52%, #F6E4DE 100%); }
+    .kb-stage { position: relative; aspect-ratio: 5/4; border-radius: 18px; overflow: hidden; background: radial-gradient(120% 95% at 50% 30%, #FFFAF8 0%, #FFF4F2 52%, #F6E4DE 100%); }
     .kb-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(180deg, rgba(154,56,21,0) 0%, rgba(154,56,21,.07) 100%); }
     .kb-pat { position: absolute; width: 36%; opacity: .07; pointer-events: none; }
     .kb-pat1 { top: -9%; right: -9%; }
     .kb-pat2 { bottom: -11%; left: -11%; transform: rotate(180deg); }
     .kb-slot { position: absolute; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .kb-slot[data-role="grinder"] { left: 2%;  bottom: 19%; width: 33%; height: 66%; z-index: 3; }
-    .kb-slot[data-role="dripper"] { left: 31%; bottom: 33%; width: 38%; height: 56%; z-index: 2; }
-    .kb-slot[data-role="bean"]    { right: 2%; bottom: 13%; width: 33%; height: 70%; z-index: 3; }
-    .kb-slot[data-role="cup"]     { left: 35%; bottom: 6%;  width: 30%; height: 36%; z-index: 5; }
+    .kb-slot[data-role="grinder"] { left: 1%;  bottom: 18%; width: 32%; height: 60%; z-index: 3; }
+    .kb-slot[data-role="dripper"] { left: 32%; bottom: 40%; width: 36%; height: 48%; z-index: 2; }
+    .kb-slot[data-role="server"]  { left: 34%; bottom: 5%;  width: 32%; height: 40%; z-index: 5; }
+    .kb-slot[data-role="kettle"]  { left: 67%; bottom: 31%; width: 33%; height: 50%; z-index: 2; }
+    .kb-slot[data-role="bean"]    { left: 71%; bottom: 3%;  width: 28%; height: 44%; z-index: 4; }
     .kb-ped { position: absolute; bottom: 0; pointer-events: none; background: linear-gradient(90deg, #d6bba9 0%, #f4e6dc 36%, #ecdace 60%, #cdae9a 100%); box-shadow: inset 0 -10px 18px -12px rgba(90,40,20,.35); }
     .kb-ped::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #fff8f3 0%, #eedfd4 70%, #dfc7b7 100%); box-shadow: 0 1px 0 rgba(120,60,30,.12); }
     .kb-ph { width: 64%; aspect-ratio: 1; max-height: 78%; border: 2px dashed rgba(154,56,21,.32); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(154,56,21,.75); font-size: 11px; font-weight: 800; background: rgba(255,255,255,.5); transition: border-color .2s, transform .2s; }
-    .kb-slot[data-role="cup"] .kb-ph { width: auto; height: 84%; }
+    .kb-slot[data-role="server"] .kb-ph, .kb-slot[data-role="bean"] .kb-ph { width: auto; height: 80%; }
     .kb-slot.on .kb-ph { border-color: var(--brand); border-style: solid; transform: scale(1.04); animation: kbPulse 1.6s ease-in-out infinite; }
     .kb-item { position: relative; width: 100%; height: 100%; animation: kbIn .6s cubic-bezier(.2,.9,.3,1.25) both; }
     .kb-item img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.3);
@@ -328,6 +329,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     .kb-step .t small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kb-step.done .t small { color: var(--brand); font-weight: 700; }
     .kb-step.na { opacity: .55; }
+    #kbSteps > :last-child:nth-child(odd) { grid-column: span 2; }
     .kb-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; scrollbar-width: none; }
     .kb-rail::-webkit-scrollbar { display: none; }
     .kb-card { flex: 0 0 118px; scroll-snap-align: start; background: #fff; border: 1.5px solid #EFE7E1; border-radius: 16px; padding: 7px; text-align: right; position: relative; transition: border-color .2s, transform .2s; }
@@ -401,6 +403,22 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     .kbw-it.cut::after { content: ""; position: absolute; left: 16%; right: 16%; bottom: -5%; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30,8,2,.38), transparent); z-index: -1; }
     .kbw-it.cur.cut img { animation: kbwFloat 3.4s ease-in-out infinite; }
     @keyframes kbwFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(-1.2deg); } }
+    /* وصف المنتج بالخلفية — يظهر ويختفي بشكل سينمائي عند التقليب */
+    .kbw-bg { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .kbw-bgx { position: absolute; left: 0; right: 0; top: calc(max(14px, env(safe-area-inset-top)) + 64px); height: 52%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+    .kbw-bg-kick { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--brand); white-space: nowrap; }
+    .kbw-bg-desc { margin-top: 8px; max-width: 520px; font-size: 13.5px; font-weight: 700; line-height: 1.8; color: #6b5d55; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .kbw-bg-title { position: absolute; left: 0; right: 0; top: 30%; padding: 0 10px; font-size: clamp(54px, 17vw, 132px); font-weight: 900; line-height: 1.02; color: var(--brand); max-height: 2.1em; overflow: hidden; }
+    .kbw-bg-glow { position: absolute; left: 50%; top: 52%; width: 120vw; max-width: 760px; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+    .kbw-bgx .w, .kbw-bgx .kbw-bg-kick { display: inline-block; opacity: 0; filter: blur(9px); transform: translateY(12px); transition: opacity .75s ease, filter .9s ease, transform 1s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 32ms + 160ms); }
+    .kbw-bgx .kbw-bg-title { opacity: 0; filter: blur(24px); transform: scale(1.16); letter-spacing: .14em; transition: opacity 1.2s ease, filter 1.3s ease, transform 1.8s cubic-bezier(.16,.84,.24,1), letter-spacing 1.8s cubic-bezier(.16,.84,.24,1); }
+    .kbw-bgx .kbw-bg-glow { opacity: 0; transition: opacity 1.2s ease; }
+    .kbw-bgx.in .w, .kbw-bgx.in .kbw-bg-kick { opacity: 1; filter: blur(0); transform: none; }
+    .kbw-bgx.in .kbw-bg-title { opacity: .085; filter: blur(0); transform: none; letter-spacing: 0; }
+    .kbw-bgx.in .kbw-bg-glow { opacity: .9; }
+    .kbw-bgx.out { opacity: 0; filter: blur(16px); transform: scale(.95) translateY(-10px); transition: opacity .42s ease, filter .5s ease, transform .6s cubic-bezier(.4,0,.6,1); }
+    .kbw-bgx.out .w, .kbw-bgx.out .kbw-bg-kick, .kbw-bgx.out .kbw-bg-title { transition-delay: 0s; }
+    @media (prefers-reduced-motion: reduce) { .kbw-bgx, .kbw-bgx * { transition: opacity .3s ease !important; filter: none !important; transform: none !important; } }
     @media (prefers-reduced-motion: reduce) { .kbw-it.cur.cut img { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .kb-item, .kb-done, .kb-slot.on .kb-ph { animation: none; } }
 </style>
@@ -542,11 +560,11 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               </div>
             </div>
             <div class="text-right">
-              <span id="kbOffChip" class="kb-off"><i data-lucide="badge-percent" class="w-3.5 h-3.5"></i><span>خصم 5% على البكج كامل</span></span>
+              <span id="kbOffChip" class="kb-off"><i data-lucide="badge-percent" class="w-3.5 h-3.5"></i><span>خصم 10% على البكج كامل</span></span>
               <h2 class="text-2xl sm:text-3xl font-black text-stone-900 mt-3">جهّز بكج التقطير على ذوقك</h2>
               <p class="mt-2 text-sm sm:text-base leading-relaxed text-stone-600">
                 <span class="brand-text font-extrabold">اختار كل قطعة بنفسك.</span>
-                قمعك، طاحونتك، كوبك ومحصولك المفضّل — وكل قطعة بتختارها بتنضاف لصورة البكج.
+                قمعك، مطحنتك، محصولك المفضّل، السيرفر وإبريق الصب — وكل قطعة بتختارها بتنضاف لصورة البكج.
               </p>
               <div id="kbSteps" class="grid grid-cols-2 gap-2.5 mt-5"></div>
               <div id="kbPicker" class="mt-4"></div>
@@ -1067,6 +1085,18 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     </div>
   </div>
 
+  <!-- نافذة تعديل/إضافة/إلغاء الطلب -->
+  <div id="moSheet" style="z-index:65" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center" onclick="if (event.target === this) closeMoSheet()">
+    <div class="bg-white w-full sm:max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="msTitle">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-stone-100">
+        <div class="min-w-0"><h3 id="msTitle" class="text-base font-black text-stone-900"></h3><p id="msSub" class="text-[11px] font-bold text-stone-500 truncate" dir="auto"></p></div>
+        <button type="button" onclick="closeMoSheet()" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="msBody" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div id="msFoot" class="p-4 border-t border-stone-100 bg-white"></div>
+    </div>
+  </div>
+
   <!-- ==================== فاتورة الطلب ==================== -->
   <div id="invoiceOverlay" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs overflow-y-auto">
     <div class="min-h-full flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6">
@@ -1096,6 +1126,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       <div class="kbw-title"><small id="kbwStep"></small><b id="kbwTitle"></b></div>
       <span id="kbwCount" class="kbw-count"></span>
     </div>
+    <div id="kbwBg" class="kbw-bg" aria-hidden="true"></div>
     <div id="kbwDisc" class="kbw-disc" aria-hidden="true">
       <svg id="kbwRing" viewBox="0 0 1000 1000">
         <defs>
@@ -2409,34 +2440,39 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     }
 
 
-    // ===================== حقيبة على ذوقك =====================
-    // الزبون يختار قمع + طاحونة + ميزان + محصول، وكل قطعة تنضاف لصورة الحقيبة.
-    // الخصم (5% افتراضياً، settings.kitBundlePercent) يحسبه السيرفر أيضاً في submit_drip_order.
+    // ===================== بكج على ذوقك =====================
+    // الزبون يختار قمع + مطحنة + محصول + سيرفر + إبريق صب، وكل قطعة تنضاف لصورة البكج.
+    // الخصم (10% افتراضياً، settings.kitBundlePercent) يحسبه السيرفر أيضاً في submit_drip_order (drip_kit_bundle_discount).
     const KB_STEPS = [
       { role: 'dripper', label: 'القمع', pick: 'اختر قمعك', icon: 'filter', the: 'هذا القمع' },
-      { role: 'grinder', label: 'الطاحونة', pick: 'اختر طاحونتك', icon: 'disc', the: 'هذه الطاحونة' },
-      { role: 'cup', label: 'الكوب', pick: 'اختر كوبك', icon: 'coffee', the: 'هذا الكوب' },
-      { role: 'bean', label: 'المحصول', pick: 'اختر محصولك', icon: 'bean', the: 'هذا المحصول' }
+      { role: 'grinder', label: 'المطحنة', pick: 'اختر مطحنتك', icon: 'disc', the: 'هذه المطحنة' },
+      { role: 'bean', label: 'المحصول', pick: 'اختر محصولك', icon: 'bean', the: 'هذا المحصول' },
+      { role: 'server', label: 'السيرفر', pick: 'اختر السيرفر', icon: 'beaker', the: 'هذا السيرفر' },
+      { role: 'kettle', label: 'إبريق الصب', pick: 'اختر إبريق الصب', icon: 'droplets', the: 'هذا الإبريق' }
     ];
     const kbState = { active: 'dripper', sel: {} };
     // صور مقصوصة بخلفية شفافة (assets/kit) — تُستخدم فقط إذا صورة المنتج نفسها ما تغيّرت
-    const KB_CUT = {"p_1796862471648":"49ad6f30-357c-451f-9c9f-022257d3eabf.jpg","p_1796862406104":"a73f65f0-f5ee-4054-ae72-3734fa5a0037.jpg","p_1796862339681":"9b288e4c-b89b-451f-91a4-6eeb7b8ed749.jpg","p_1796862279300":"106f5da8-fd7e-413b-a8c8-e9769534586d.jpg","p_1796862144965":"6575d9d9-0859-4c97-82ab-9be94917a840.jpg","p_1796862100069":"1f630371-96e8-4c0d-9597-b56b45ca71ee.jpg","p_1796839770510":"1796839743804-df693678.jpg","p_1796839705924":"1796839666978-824d88ed.jpg","p_1796839625496":"1796839592625-041d87d0.jpg","p_1796839508103":"1796839473492-6fd64e76.jpg","p_1796839431348":"1796839322275-d303f4ee.jpg","p_1796839237489":"1796839224044-15bc33b4.jpg","p_1796839155634":"1796839097924-e458e297.jpg","p_1796838961561":"1796838996537-8e0a1fa6.jpg","p_1796828751837":"1796828739218-ff1844a9.jpg","p_1796828532291":"1796828474919-2e234da8.jpg","p_1796828417943":"1796828286848-b01f5b63.jpg","p_1796828195987":"1796828141981-4d5226d3.jpg","p_1796828054356":"1796828042195-dc37281a.jpg","p_1796827869183":"1796827745896-6171bede.jpg","p_1796827279800":"1796827638547-aa584cfe.jpg","p_1796825612364":"1796825575465-6a63b9cf.jpg","p_1796825504357":"1796825426913-6ca291da.jpg","p_1796776638680":"1796776517694-80a72279.jpg","p_1796747523562":"1796747486448-14251d6b.jpg","p_1796747462966":"1796747382597-b56d9d62.jpg","p_1796747358525":"1796747329870-abbea787.jpg","p_1796747307230":"1796747233914-2ce907e4.jpg","p_1796517460377":"1796688656122-6c341541.webp","p_1796517415314":"1796688657032-4ac72be2.webp","p_1796517381377":"1796688657636-b8f2b38c.webp","p_1796517355975":"1796688658409-f1f08d10.webp","p_1796517326463":"1796688659043-5ab5363a.webp","p_1796517286343":"1796688659738-b48ac5ec.webp","p_1796515750998":"1796746695634-2f442462.jpg"};
+    const KB_CUT = {"p_1796862471648":"49ad6f30-357c-451f-9c9f-022257d3eabf.jpg","p_1796862406104":"a73f65f0-f5ee-4054-ae72-3734fa5a0037.jpg","p_1796862339681":"9b288e4c-b89b-451f-91a4-6eeb7b8ed749.jpg","p_1796862279300":"106f5da8-fd7e-413b-a8c8-e9769534586d.jpg","p_1796862144965":"6575d9d9-0859-4c97-82ab-9be94917a840.jpg","p_1796862100069":"1f630371-96e8-4c0d-9597-b56b45ca71ee.jpg","p_1796839770510":"1796839743804-df693678.jpg","p_1796839705924":"1796839666978-824d88ed.jpg","p_1796839625496":"1796839592625-041d87d0.jpg","p_1796839508103":"1796839473492-6fd64e76.jpg","p_1796839431348":"1796839322275-d303f4ee.jpg","p_1796839237489":"1796839224044-15bc33b4.jpg","p_1796839155634":"1796839097924-e458e297.jpg","p_1796838961561":"1796838996537-8e0a1fa6.jpg","p_1796828751837":"1796828739218-ff1844a9.jpg","p_1796828532291":"1796828474919-2e234da8.jpg","p_1796828417943":"1796828286848-b01f5b63.jpg","p_1796828195987":"1796828141981-4d5226d3.jpg","p_1796828054356":"1796828042195-dc37281a.jpg","p_1796827869183":"1796827745896-6171bede.jpg","p_1796827279800":"1796827638547-aa584cfe.jpg","p_1796825612364":"1796825575465-6a63b9cf.jpg","p_1796825504357":"1796825426913-6ca291da.jpg","p_1796776638680":"1796776517694-80a72279.jpg","p_1796747523562":"1796747486448-14251d6b.jpg","p_1796747462966":"1796747382597-b56d9d62.jpg","p_1796747358525":"1796747329870-abbea787.jpg","p_1796747307230":"1796747233914-2ce907e4.jpg","p_1796517460377":"1796688656122-6c341541.webp","p_1796517415314":"1796688657032-4ac72be2.webp","p_1796517381377":"1796688657636-b8f2b38c.webp","p_1796517355975":"1796688658409-f1f08d10.webp","p_1796517326463":"1796688659043-5ab5363a.webp","p_1796517286343":"1796688659738-b48ac5ec.webp","p_1796515750998":"1796746695634-2f442462.jpg","p_1796823749460":"1796823628041-cc485bda.jpg","p_1796777709042":"1796777666703-46cc0b67.jpg","p_1796777023860":"1796776988720-d9edeca5.jpg","p_1796776969438":"1796776907746-60c86301.jpg","p_1796776878257":"1796776860690-71dd25c1.jpg","p_1796776772779":"1796776723402-c7d50186.jpg"};
     function kbCutout(p) {
       const f = p && KB_CUT[p.id];
       return f && String(p.image || '').endsWith(f) ? `/assets/kit/${p.id}.webp` : '';
     }
     const KB_PEDS = {
-      grinder: { left: 3, width: 31, h: 20, z: 2 },
-      dripper: { left: 34, width: 32, h: 34, z: 1 },
-      bean:    { left: 66, width: 31, h: 14, z: 2 },
-      cup:     { left: 39, width: 22, h: 7,  z: 4 }
+      grinder: { left: 3,  width: 28, h: 18, z: 2 },
+      dripper: { left: 35, width: 30, h: 40, z: 1 },
+      server:  { left: 38, width: 24, h: 5,  z: 4 },
+      kettle:  { left: 70, width: 27, h: 31, z: 1 },
+      bean:    { left: 73, width: 24, h: 3,  z: 3 }
     };
 
     function kbRoleOfCategory(cat) {
       if (!cat) return null;
       const id = String(cat.id || ''), n = String(cat.name || '');
+      // نفس ترتيب drip_kit_role بالسيرفر
       if (id === 'cat_drippers' || /(قمع|أقماع|اقماع)/.test(n)) return 'dripper';
       if (id === 'cat_grinders' || /(طاحون|طواحين|مطحن|مطاحن)/.test(n)) return 'grinder';
+      if (id === 'cat_kettles' || /(ابريق|إبريق|أباريق|اباريق|غلاي)/.test(n)) return 'kettle';
+      if (/سيرفر/.test(n)) return 'server';
       if (id === 'cat_cups' || /(كوب|أكواب|اكواب|فنجان|فناجين)/.test(n)) return 'cup';
       if (/(محاصيل|محصول)/.test(n)) return 'bean';
       return null;
@@ -2450,7 +2486,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     }
     function kbPercent() {
       const v = Number(storeData.settings && storeData.settings.kitBundlePercent);
-      return Number.isFinite(v) && v >= 0 ? Math.min(30, v) : 5;
+      return Number.isFinite(v) && v >= 0 ? Math.min(30, v) : 10;
     }
     function kbSteps() {
       return KB_STEPS.map(s => ({ ...s, products: kbProducts(s.role) })).filter(s => s.products.length > 0);
@@ -2596,6 +2632,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const sel = kbState.sel[role];
       const at = sel ? kbw.items.findIndex(p => p.id === sel.id) : -1;
       kbw.idx = kbw.pos = at >= 0 ? at : 0;
+      kbw.bgFor = null;
+      document.getElementById('kbwBg').innerHTML = '';
       const ov = document.getElementById('kbWheel');
       ov.classList.remove('hidden');
       document.documentElement.classList.add('map-full-lock');
@@ -2672,9 +2710,46 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       kbWheelInfo();
     }
 
+    // نص الخلفية: وصف المنتج من لوحة التحكم، وإذا فاضي منبني سطر من معلوماته الحقيقية
+    function kbProductBlurb(p) {
+      const d = String(p.desc || '').replace(/\s+/g, ' ').trim();
+      if (d) return d.length > 240 ? d.slice(0, 237).replace(/\s+\S*$/, '') + '…' : d;
+      const cat = storeData.categories.find(c => c.id === p.categoryId);
+      const parts = [];
+      if (cat && cat.name) parts.push('من تشكيلة ' + cat.name);
+      if (p.brand) parts.push(String(p.brand));
+      const colors = normalizeProductColors(p).map(c => c.name).filter(Boolean);
+      if (colors.length) parts.push(colors.length > 1 ? `متوفر بـ ${colors.length} ألوان: ${colors.slice(0, 4).join('، ')}` : `اللون: ${colors[0]}`);
+      const ws = getProductOptions(p).map(o => o.label).filter(Boolean);
+      if (ws.length) parts.push('الخيارات: ' + ws.slice(0, 4).join('، '));
+      const st = getProductEffectiveStock(p);
+      parts.push(st <= 0 ? 'نفدت الكمية حالياً' : st <= 3 ? `آخر ${st} قطع بالمخزون` : 'متوفر وجاهز للشحن');
+      return parts.join(' · ');
+    }
+    function kbWheelBg(p) {
+      const box = document.getElementById('kbwBg');
+      if (!box || !p || kbw.bgFor === p.id) return;
+      kbw.bgFor = p.id;
+      box.querySelectorAll('.kbw-bgx').forEach(el => {
+        el.classList.remove('in'); el.classList.add('out');
+        setTimeout(() => el.remove(), 650);
+      });
+      const step = KB_STEPS.find(s => s.role === kbw.role);
+      const words = kbProductBlurb(p).split(' ').filter(Boolean);
+      const el = document.createElement('div');
+      el.className = 'kbw-bgx';
+      el.innerHTML = `<div class="kbw-bg-glow"></div>
+        <div class="kbw-bg-title">${escapeHTML(p.name)}</div>
+        <div class="kbw-bg-kick" style="--i:0">${escapeHTML(step ? step.label : '')} · <span dir="ltr">${String(kbw.idx + 1).padStart(2, '0')}</span></div>
+        <div class="kbw-bg-desc">${words.map((w, i) => `<span class="w" style="--i:${i + 2}">${escapeHTML(w)}</span>`).join(' ')}</div>`;
+      box.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    }
+
     function kbWheelInfo() {
       const p = kbw.items[kbw.idx];
       if (!p) return;
+      kbWheelBg(p);
       const step = KB_STEPS.find(s => s.role === kbw.role);
       const out = getProductEffectiveStock(p, kbw.opt.color, kbw.opt.weight) <= 0;
       document.getElementById('kbwCount').textContent = `${kbw.idx + 1} / ${kbw.items.length}`;
@@ -2785,18 +2860,19 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       openAddedChoiceModal(`بكج التقطير الخاص بك (خصم ${kbPercent()}%)`, t.total, img);
     }
 
-    // خصم الحقائب داخل السلة — نفس قاعدة السيرفر: قطعة واحدة من كل قسم، كمية 1، بدون قطع زائدة
+    // خصم البكج داخل السلة — نفس قاعدة السيرفر: قطعة واحدة من كل قسم، كمية 1، بدون قطع زائدة
     function kbCartBundleDiscount() {
       const groups = {};
       cart.forEach(x => { if (x && x.bundle) (groups[x.bundle] = groups[x.bundle] || []).push(x); });
-      const cupNeeded = kbProducts('cup').length > 0;
+      const need = r => kbProducts(r).length > 0 ? 1 : 0;
       let disc = 0;
       Object.values(groups).forEach(items => {
         const roles = items.map(x => kbRoleOfProduct(storeData.products.find(p => p.id === x.id)));
         const count = r => roles.filter(x => x === r).length;
         const ok = items.every(x => Number(x.qty) === 1)
           && count('dripper') === 1 && count('grinder') === 1 && count('bean') === 1
-          && count('cup') === (cupNeeded ? 1 : 0)
+          && count('server') === need('server') && count('kettle') === need('kettle')
+          && count('cup') === 0
           && roles.every(r => r);
         if (!ok) return;
         const sum = items.reduce((s, x) => s + Number(x.price || 0), 0);
@@ -4132,7 +4208,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     }
 
     function closeAllOverlays() {
-      ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'invoiceOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
+      ['menuOverlay', 'searchOverlay', 'productModalOverlay', 'favOverlay', 'cartOverlay', 'trackOverlay', 'myOrdersOverlay', 'moSheet', 'invoiceOverlay', 'addedChoiceOverlay', 'iosInstallOverlay', 'notifPromptOverlay'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
     }
@@ -4621,7 +4697,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const rejected = o.status === 'rejected';
       const idx = ORDER_STEPS.findIndex(s => s.k === o.status);
       const steps = rejected ? `
-        <div class="mt-3 rounded-2xl bg-red-50 border border-red-100 px-3 py-2.5 text-xs font-bold text-red-700">تم إلغاء هذا الطلب. للاستفسار تواصل معنا عبر واتساب.</div>` : `
+        <div class="mt-3 rounded-2xl bg-red-50 border border-red-100 px-3 py-2.5 text-xs font-bold text-red-700">${o.cancelled_by === 'customer' ? 'ألغيت هذا الطلب.' : 'تم إلغاء هذا الطلب. للاستفسار تواصل معنا عبر واتساب.'}</div>` : `
         <div class="mt-4 grid grid-cols-4 gap-1.5">
           ${ORDER_STEPS.map((s, i) => `
             <div class="flex flex-col items-center gap-1.5 text-center">
@@ -4695,10 +4771,13 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           </div>
           ${steps}
           ${items ? `<ul class="mt-3 space-y-1 text-xs text-stone-700">${items}</ul>` : ''}
+          ${orderPendingHTML(o)}
           ${Number(o.cod_fee) > 0 ? `<div class="mt-3 flex justify-between text-[11px] text-stone-500 font-bold"><span>رسوم الدفع عند الاستلام</span><span dir="ltr">${fmtUSD(o.cod_fee)}</span></div>` : ''}
           <div class="mt-3 pt-3 border-t border-stone-100 flex justify-between items-center gap-2 text-xs"><span class="font-bold text-stone-500">الإجمالي</span><span class="font-black text-stone-900">${totalTxt}</span></div>
           <button type="button" data-id="${safeId}" onclick="openInvoiceFromOrders(this.dataset.id)" class="mt-3 w-full h-10 rounded-full border border-stone-200 bg-white text-xs font-extrabold text-stone-700 flex items-center justify-center gap-1.5"><i data-lucide="receipt-text" class="w-4 h-4"></i><span>الفاتورة / PDF</span></button>
+          ${orderActionsHTML(o)}
           ${shipBox}
+          ${orderHistoryHTML(o)}
         </div>`;
     }
 
@@ -4739,15 +4818,9 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const sub = document.getElementById('moSub');
       const c = getCustomer();
       if (!c) {
-        sub.textContent = 'تتبّع طلباتك ووصول الشحنة';
-        body.innerHTML = `
-          <div class="bg-white rounded-3xl border border-stone-200/70 p-5 text-center">
-            <div class="w-14 h-14 mx-auto rounded-2xl brand-soft-bg flex items-center justify-center"><i data-lucide="package-search" class="w-7 h-7 brand-text"></i></div>
-            <div class="mt-3 text-base font-black text-stone-900">طلباتك كلها بمكان واحد</div>
-            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">حسابك يُنشأ تلقائياً أول ما تأكّد طلبك، وتقدر تتابع كل خطوة لحد ما يوصلك الطلب.</p>
-          </div>
-          ${linkFormHTML(false)}
-          <button type="button" onclick="openPhoneTrackSearch()" class="w-full py-2 text-xs font-extrabold text-stone-500 underline underline-offset-4">ما عندك رقم الطلب؟ ابحث برقم الجوال</button>`;
+        sub.textContent = 'تتبّع طلباتك، ألغِ أو عدّل أو ضيف عليها';
+        body.innerHTML = `${authFormHTML()}
+          <button type="button" onclick="openPhoneTrackSearch()" class="w-full py-2 text-xs font-extrabold text-stone-500 underline underline-offset-4">بس بدك تتبع طلب؟ ابحث برقم الجوال</button>`;
         lucide.createIcons();
         return;
       }
@@ -4765,7 +4838,9 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         }
         if (r.name || r.phone) setCustomer({ token: c.token, name: r.name || c.name, phone: r.phone || c.phone });
         myOrdersCache = r.orders || [];
+        moHasAccount = !!r.has_account;
         body.innerHTML = `
+          ${moHasAccount ? '' : accountBannerHTML(c)}
           ${notifCardHTML()}
           <div id="moList" class="space-y-3">
             ${myOrdersCache.length ? myOrdersCache.map(myOrderCardHTML).join('') : `<div class="py-10 text-center text-xs font-bold text-stone-400">لا توجد طلبات بعد.</div>`}
@@ -4843,6 +4918,420 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       myOrdersCache = [];
       showToast('تم تسجيل الخروج من هذا الجهاز');
       renderMyOrders(false);
+    }
+
+    // =====================================================================
+    // حساب الزبون: دخول برقم الهاتف + يوزرنيم من 4 أحرف، وإلغاء/تعديل/إضافة على الطلب
+    // القواعد كلها بالسيرفر: الإلغاء والتنقيص مباشر وهو «قيد المراجعة»، بعد التأكيد بيصير طلب بانتظار الأدمن،
+    // والإضافة دايماً بانتظار موافقة الأدمن. بعد تسليم الطلب للشحن ما في تعديل.
+    // =====================================================================
+    let moAuthMode = 'login';
+    let moHasAccount = false;
+    let moEdit = null, moAdd = null;
+
+    function moMoney(o, v) {
+      return (o && o.is_governorates === false && fmtSYP(v)) ? fmtSYP(v) : fmtUSD(v);
+    }
+    function moErrHTML(id) { return `<p id="${id}" class="hidden text-xs font-extrabold text-red-600 leading-relaxed"></p>`; }
+    function moShowErr(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.toggle('hidden', !msg); }
+    }
+    const MO_INPUT = 'w-full px-3.5 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-stone-500 bg-white';
+
+    function authFormHTML() {
+      if (moAuthMode === 'login') {
+        return `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
+          <div class="text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl brand-soft-bg flex items-center justify-center"><i data-lucide="user-round" class="w-7 h-7 brand-text"></i></div>
+            <div class="mt-3 text-base font-black text-stone-900">سجّل دخولك</div>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">برقم هاتفك واليوزرنيم تبعك، وتابع طلباتك من أي جهاز.</p>
+          </div>
+          <input id="moLgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف" dir="ltr" class="${MO_INPUT} text-right">
+          <input id="moLgUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اليوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black" onkeydown="if (event.key === 'Enter') submitCustomerLogin(document.getElementById('moLgBtn'))">
+          ${moErrHTML('moLgErr')}
+          <button id="moLgBtn" type="button" onclick="submitCustomerLogin(this)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">دخول</button>
+          <div class="flex items-center justify-between text-xs font-extrabold pt-1">
+            <button type="button" onclick="setMoAuthMode('setup')" class="brand-text">أول مرة؟ اعمل حساب</button>
+            <button type="button" onclick="setMoAuthMode('reset')" class="text-stone-500">نسيت اليوزرنيم؟</button>
+          </div>
+        </div>`;
+      }
+      const reset = moAuthMode === 'reset';
+      return `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-5 space-y-3">
+          <div>
+            <div class="text-base font-black text-stone-900">${reset ? 'اختار يوزرنيم جديد' : 'اعمل حسابك'}</div>
+            <p class="mt-1 text-xs font-bold text-stone-500 leading-relaxed">اكتب رقم الهاتف اللي طلبت فيه ورقم أحد طلباتك (موجود برسالة التأكيد أو بالفاتورة)، واختار يوزرنيم من 4 أحرف أو أرقام.</p>
+          </div>
+          <input id="moSuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف" dir="ltr" class="${MO_INPUT} text-right">
+          <input id="moSuOrder" type="text" autocomplete="off" placeholder="رقم الطلب مثل DRP-12345678" dir="ltr" class="${MO_INPUT} text-right">
+          <input id="moSuUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اختار يوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black">
+          <p class="text-[11px] font-bold text-stone-400 leading-relaxed">احفظه منيح: رقم الهاتف + اليوزرنيم هنن مفتاح الدخول لحسابك.</p>
+          ${moErrHTML('moSuErr')}
+          <button type="button" onclick="submitAccountSetup(this, false)" class="w-full py-3 rounded-full brand-bg text-white text-sm font-extrabold">${reset ? 'حفظ اليوزرنيم الجديد' : 'إنشاء الحساب'}</button>
+          <button type="button" onclick="setMoAuthMode('login')" class="w-full py-1 text-xs font-extrabold text-stone-500">عندي حساب — تسجيل الدخول</button>
+        </div>`;
+    }
+    function setMoAuthMode(m) { moAuthMode = m; renderMyOrders(false); }
+
+    function accountBannerHTML(c) {
+      return `
+        <div class="bg-white rounded-3xl border-2 border-dashed border-[#E9C8B8] p-4 space-y-2.5">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5 brand-text"></i></span>
+            <div class="min-w-0"><div class="text-sm font-black text-stone-900">احفظ طلباتك بحساب</div><div class="text-[11px] font-bold text-stone-500 leading-relaxed">اختار يوزرنيم من 4 أحرف، وادخل على طلباتك من أي جهاز برقمك واليوزرنيم.</div></div>
+          </div>
+          <input id="moSuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف اللي طلبت فيه" dir="ltr" value="${escapeHTML(c.phone || '')}" class="${MO_INPUT} text-right">
+          <input id="moSuUser" type="text" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اختار يوزرنيم (4 أحرف)" dir="auto" class="${MO_INPUT} text-center tracking-[.4em] font-black">
+          ${moErrHTML('moSuErr')}
+          <button type="button" onclick="submitAccountSetup(this, true)" class="w-full py-2.5 rounded-full brand-bg text-white text-xs font-extrabold">إنشاء الحساب</button>
+        </div>`;
+    }
+
+    function moUserVal(id) { return (document.getElementById(id).value || '').trim().replace(/\s+/g, ''); }
+
+    async function submitCustomerLogin(btn) {
+      const phone = (document.getElementById('moLgPhone').value || '').trim();
+      const user = moUserVal('moLgUser');
+      if (phone.replace(/\D/g, '').length < 9) return moShowErr('moLgErr', 'أدخل رقم الهاتف بشكل صحيح');
+      if ([...user].length !== 4) return moShowErr('moLgErr', 'اليوزرنيم 4 أحرف بالضبط');
+      btn.disabled = true; moShowErr('moLgErr', '');
+      try {
+        const cur = getCustomer();
+        const r = await customerRpc('customer_login', { p_phone: phone, p_username: user, p_token: cur ? cur.token : null });
+        if (!r || !r.ok) { moShowErr('moLgErr', (r && r.error) || 'تعذّر تسجيل الدخول'); btn.disabled = false; return; }
+        setCustomer({ token: r.token || (cur && cur.token), name: r.name || '', phone: r.phone || phone });
+        showToast('أهلاً فيك 👋');
+        renderMyOrders(true);
+      } catch (e) { moShowErr('moLgErr', 'تعذّر الاتصال، حاول مجدداً'); btn.disabled = false; }
+    }
+
+    async function submitAccountSetup(btn, fromSession) {
+      const phone = (document.getElementById('moSuPhone').value || '').trim();
+      const orderEl = document.getElementById('moSuOrder');
+      const orderId = orderEl ? (orderEl.value || '').trim() : '';
+      const user = moUserVal('moSuUser');
+      if (phone.replace(/\D/g, '').length < 9) return moShowErr('moSuErr', 'أدخل رقم الهاتف بشكل صحيح');
+      if (!fromSession && !orderId) return moShowErr('moSuErr', 'اكتب رقم أحد طلباتك');
+      if ([...user].length !== 4) return moShowErr('moSuErr', 'اليوزرنيم لازم يكون 4 أحرف أو أرقام بالضبط');
+      btn.disabled = true; moShowErr('moSuErr', '');
+      try {
+        const cur = getCustomer();
+        const r = await customerRpc('customer_account_setup', { p_phone: phone, p_order_id: orderId, p_username: user, p_token: cur ? cur.token : null });
+        if (!r || !r.ok) { moShowErr('moSuErr', (r && r.error) || 'تعذّر إنشاء الحساب'); btn.disabled = false; return; }
+        setCustomer({ token: r.token || (cur && cur.token), name: r.name || '', phone: r.phone || phone });
+        moAuthMode = 'login';
+        showToast(r.reset ? 'تم حفظ اليوزرنيم الجديد ✅' : 'تم إنشاء حسابك ✅');
+        renderMyOrders(true);
+      } catch (e) { moShowErr('moSuErr', 'تعذّر الاتصال، حاول مجدداً'); btn.disabled = false; }
+    }
+
+    // ---------- بطاقة الطلب: طلبات معلّقة + أزرار + سجل ----------
+    const MO_KIND = { cancel: 'إلغاء الطلب', edit: 'تعديل الكميات', add: 'إضافة منتجات' };
+    const MO_ST = {
+      pending: ['بانتظار موافقة المتجر', 'bg-amber-50 text-amber-800 border-amber-200'],
+      approved: ['وافق المتجر', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+      rejected: ['رفض المتجر', 'bg-red-50 text-red-700 border-red-200'],
+      applied: ['تم', 'bg-stone-50 text-stone-600 border-stone-200'],
+      withdrawn: ['انسحب', 'bg-stone-50 text-stone-400 border-stone-200']
+    };
+    function moChangeItems(ch) {
+      const its = Array.isArray(ch.items) ? ch.items : [];
+      return its.map(x => {
+        const opt = [x.weight_label, x.color].filter(Boolean).join(' · ');
+        const nm = escapeHTML(x.name || '') + (opt ? ` <span class="text-stone-400">(${escapeHTML(opt)})</span>` : '');
+        if (ch.kind === 'edit') return `<li>${nm}: ${Number(x.to) === 0 ? 'انحذف' : `من ${escapeHTML(String(x.from))} إلى ${escapeHTML(String(x.to))}`}</li>`;
+        return `<li>${escapeHTML(String(x.qty))}× ${nm}</li>`;
+      }).join('');
+    }
+    function orderPendingHTML(o) {
+      const pend = (o.changes || []).filter(ch => ch.status === 'pending');
+      return pend.map(ch => `
+        <div class="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-black text-amber-800"><i data-lucide="hourglass" class="w-3.5 h-3.5"></i><span>${MO_KIND[ch.kind] || ''} — بانتظار موافقة المتجر</span></div>
+            <button type="button" data-id="${Number(ch.id)}" onclick="withdrawOrderChange(this.dataset.id, this)" class="shrink-0 text-[11px] font-extrabold text-amber-900 underline underline-offset-2">سحب الطلب</button>
+          </div>
+          ${ch.kind !== 'cancel' ? `<ul class="mt-1.5 space-y-0.5 text-[11px] font-bold text-amber-900/80">${moChangeItems(ch)}</ul>` : ''}
+          ${ch.amount != null && ch.kind !== 'cancel' ? `<div class="mt-1 text-[11px] font-extrabold text-amber-900">${Number(ch.amount) > 0 ? '+' : ''}${moMoney(o, ch.amount)} تقريباً</div>` : ''}
+        </div>`).join('');
+    }
+    function orderActionsHTML(o) {
+      const canMod = o.can_edit_direct || o.can_request;
+      if (!canMod && !o.can_add) return '';
+      const qtyTotal = (o.items || []).reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      const btn = (fn, icon, label, cls) => `<button type="button" data-id="${escapeHTML(o.id)}" onclick="${fn}(this.dataset.id)" class="h-10 rounded-full border text-[11.5px] font-extrabold flex items-center justify-center gap-1 ${cls}"><i data-lucide="${icon}" class="w-3.5 h-3.5"></i><span>${label}</span></button>`;
+      return `
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          ${canMod && qtyTotal > 1 ? btn('openEditOrder', 'pencil', 'تعديل', 'border-stone-200 bg-white text-stone-700') : canMod ? '<span></span>' : ''}
+          ${o.can_add ? btn('openAddToOrder', 'plus', 'أضف منتجات', 'border-stone-200 bg-white text-stone-700') : '<span></span>'}
+          ${canMod ? btn('openCancelOrder', 'x-circle', 'إلغاء', 'border-red-200 bg-red-50 text-red-700') : ''}
+        </div>
+        ${o.can_request ? `<p class="mt-1.5 text-[10.5px] font-bold text-stone-400 leading-relaxed">طلبك مأكّد: أي إلغاء أو تعديل بيوصل للمتجر للموافقة.</p>` : `<p class="mt-1.5 text-[10.5px] font-bold text-stone-400 leading-relaxed">${canMod ? 'فيك تلغي أو تنقّص مباشرة لحد ما نأكّد الطلب. ' : ''}الإضافة بتوصل للمتجر للموافقة.</p>`}`;
+    }
+    function orderHistoryHTML(o) {
+      const hist = (o.changes || []).filter(ch => ch.status !== 'pending');
+      if (!hist.length) return '';
+      return `
+        <details class="mt-3 group">
+          <summary class="list-none cursor-pointer flex items-center justify-between text-[11.5px] font-extrabold text-stone-500"><span>سجل التعديلات (${hist.length})</span><i data-lucide="chevron-down" class="w-4 h-4 transition group-open:rotate-180"></i></summary>
+          <ol class="mt-2 space-y-2">
+            ${hist.map(ch => { const st = MO_ST[ch.status] || ['', '']; return `
+              <li class="rounded-xl border ${st[1]} px-3 py-2">
+                <div class="flex items-center justify-between gap-2 text-[11.5px] font-black"><span>${MO_KIND[ch.kind] || ''}</span><span>${st[0]}</span></div>
+                ${ch.kind !== 'cancel' ? `<ul class="mt-1 space-y-0.5 text-[11px] font-bold opacity-80">${moChangeItems(ch)}</ul>` : ''}
+                ${ch.admin_note ? `<div class="mt-1 text-[11px] font-bold">ملاحظة المتجر: ${escapeHTML(ch.admin_note)}</div>` : ''}
+                <div class="mt-0.5 text-[10.5px] font-bold opacity-60">${escapeHTML(fmtDateTimeAr(ch.decided_at || ch.created_at))}</div>
+              </li>`; }).join('')}
+          </ol>
+        </details>`;
+    }
+
+    function notifyOrderChange(changeId) {
+      try {
+        const { url, key } = getSupaCreds();
+        fetch(`${url}/functions/v1/send-drip-push`, {
+          method: 'POST', headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ type: 'order_change', changeId: Number(changeId) })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+    async function withdrawOrderChange(id, btn) {
+      const c = getCustomer(); if (!c) return;
+      if (btn) btn.disabled = true;
+      try {
+        const r = await customerRpc('customer_withdraw_change', { p_token: c.token, p_change_id: Number(id) });
+        showToast(r && r.ok ? 'سحبت الطلب' : ((r && r.error) || 'تعذّر السحب'));
+      } catch (e) { showToast('تعذّر الاتصال'); }
+      renderMyOrders(true, true);
+    }
+
+    // ---------- نافذة جانبية ----------
+    function openMoSheet(title, sub) {
+      document.getElementById('msTitle').textContent = title;
+      document.getElementById('msSub').textContent = sub || '';
+      document.getElementById('moSheet').classList.remove('hidden');
+    }
+    function closeMoSheet() {
+      document.getElementById('moSheet').classList.add('hidden');
+      moEdit = null; moAdd = null;
+    }
+    function moFindOrder(id) { return myOrdersCache.find(x => x.id === id); }
+    function moAfterChange(r, okDirect, okReq) {
+      if (r && r.change_id) notifyOrderChange(r.change_id);
+      showToast(r && r.applied ? okDirect : okReq);
+      closeMoSheet();
+      renderMyOrders(true, true);
+    }
+
+    // إلغاء
+    function openCancelOrder(id) {
+      const o = moFindOrder(id); if (!o) return;
+      const direct = o.can_edit_direct;
+      openMoSheet('إلغاء الطلب', o.id);
+      document.getElementById('msBody').innerHTML = `
+        <div class="rounded-2xl ${direct ? 'bg-red-50 border-red-100 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-900'} border p-3 text-xs font-bold leading-relaxed">
+          ${direct ? 'رح ينلغى الطلب مباشرة.' : 'طلبك مأكّد، فرح يوصل طلب الإلغاء للمتجر وبيرد عليك.'}
+          ${o.payment_method === 'shamcash' ? '<br>دفعت بشام كاش: منتواصل معك لنرجعلك المبلغ.' : ''}
+        </div>
+        <textarea id="msNote" rows="2" maxlength="300" placeholder="سبب الإلغاء (اختياري)" class="${MO_INPUT} resize-none"></textarea>
+        ${moErrHTML('msErr')}`;
+      document.getElementById('msFoot').innerHTML = `<button type="button" onclick="submitCancelOrder(this, '${escapeHTML(o.id)}')" class="w-full py-3 rounded-full bg-red-600 text-white text-sm font-extrabold">${direct ? 'إلغاء الطلب' : 'إرسال طلب الإلغاء'}</button>`;
+      lucide.createIcons();
+    }
+    async function submitCancelOrder(btn, id) {
+      const c = getCustomer(); if (!c) return;
+      btn.disabled = true;
+      try {
+        const r = await customerRpc('customer_cancel_order', { p_token: c.token, p_order_id: id, p_note: document.getElementById('msNote').value || '' });
+        if (!r || !r.ok) { moShowErr('msErr', (r && r.error) || 'تعذّر الإلغاء'); btn.disabled = false; return; }
+        moAfterChange(r, 'تم إلغاء الطلب', 'انبعت طلب الإلغاء للمتجر ⏳');
+      } catch (e) { moShowErr('msErr', 'تعذّر الاتصال، حاول مجدداً'); btn.disabled = false; }
+    }
+
+    // تعديل الكميات (تنقيص/حذف)
+    function openEditOrder(id) {
+      const o = moFindOrder(id); if (!o) return;
+      moEdit = { o, qty: (o.items || []).map(x => Number(x.qty) || 0) };
+      openMoSheet('تعديل الطلب', o.id);
+      renderEditSheet();
+    }
+    function renderEditSheet() {
+      const { o, qty } = moEdit;
+      const items = o.items || [];
+      const sum = items.reduce((s, x, i) => s + (Number(x.price) || 0) * qty[i], 0);
+      const orig = items.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
+      const touchedBundle = items.some((x, i) => x.bundle && qty[i] < Number(x.qty));
+      document.getElementById('msBody').innerHTML = `
+        <p class="text-[11px] font-bold text-stone-500 leading-relaxed">نقّص الكمية أو احذف منتج. لزيادة الكمية استعمل «أضف منتجات».</p>
+        ${items.map((x, i) => {
+          const opt = [x.weight_label, x.color].filter(Boolean).join(' · ');
+          const max = Number(x.qty) || 0, q = qty[i];
+          return `
+          <div class="flex items-center gap-3 rounded-2xl border ${q === 0 ? 'border-red-100 bg-red-50/60' : 'border-stone-200'} p-3">
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-extrabold text-stone-900 ${q === 0 ? 'line-through text-stone-400' : ''}">${escapeHTML(x.name || '')}</div>
+              <div class="text-[11px] font-bold text-stone-400">${opt ? escapeHTML(opt) + ' · ' : ''}${moMoney(o, x.price)}${x.bundle ? ' · ضمن البكج' : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="moEditQty(${i}, 1)" ${q >= max ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center disabled:opacity-30"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+              <span class="w-6 text-center text-sm font-black">${q}</span>
+              <button type="button" onclick="moEditQty(${i}, -1)" ${q <= 0 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center disabled:opacity-30"><i data-lucide="${q === 1 ? 'trash-2' : 'minus'}" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+        }).join('')}
+        ${touchedBundle ? '<div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] font-bold text-amber-900">إذا شلت قطعة من البكج بيروح خصم البكج.</div>' : ''}
+        <div class="flex items-center justify-between text-xs font-extrabold text-stone-600"><span>مجموع المنتجات</span><span>${sum < orig ? `<span class="line-through text-stone-400 ml-1.5">${moMoney(o, orig)}</span>` : ''}${moMoney(o, sum)}</span></div>
+        <textarea id="msNote" rows="2" maxlength="300" placeholder="ملاحظة (اختياري)" class="${MO_INPUT} resize-none"></textarea>
+        ${moErrHTML('msErr')}`;
+      const changed = qty.some((q, i) => q !== (Number(items[i].qty) || 0));
+      const all0 = qty.every(q => q === 0);
+      document.getElementById('msFoot').innerHTML = all0
+        ? `<button type="button" onclick="openCancelOrder('${escapeHTML(o.id)}')" class="w-full py-3 rounded-full bg-red-600 text-white text-sm font-extrabold">شلت كل المنتجات؟ ألغِ الطلب</button>`
+        : `<button type="button" ${changed ? '' : 'disabled'} onclick="submitEditOrder(this)" class="w-full py-3 rounded-full text-sm font-extrabold ${changed ? 'brand-bg text-white' : 'bg-stone-200 text-stone-500'}">${o.can_edit_direct ? 'حفظ التعديل' : 'إرسال طلب التعديل'}</button>`;
+      lucide.createIcons();
+    }
+    function moEditQty(i, d) {
+      if (!moEdit) return;
+      const note = document.getElementById('msNote') ? document.getElementById('msNote').value : '';
+      const max = Number(moEdit.o.items[i].qty) || 0;
+      moEdit.qty[i] = Math.max(0, Math.min(max, moEdit.qty[i] + d));
+      renderEditSheet();
+      if (document.getElementById('msNote')) document.getElementById('msNote').value = note;
+    }
+    async function submitEditOrder(btn) {
+      const c = getCustomer(); if (!c || !moEdit) return;
+      btn.disabled = true;
+      try {
+        const r = await customerRpc('customer_edit_order', { p_token: c.token, p_order_id: moEdit.o.id, p_qty: moEdit.qty, p_note: document.getElementById('msNote').value || '' });
+        if (!r || !r.ok) { moShowErr('msErr', (r && r.error) || 'تعذّر التعديل'); btn.disabled = false; return; }
+        moAfterChange(r, 'تم تعديل طلبك ✅', 'انبعت طلب التعديل للمتجر ⏳');
+      } catch (e) { moShowErr('msErr', 'تعذّر الاتصال، حاول مجدداً'); btn.disabled = false; }
+    }
+
+    // إضافة منتجات (بانتظار موافقة المتجر)
+    function openAddToOrder(id) {
+      const o = moFindOrder(id); if (!o) return;
+      moAdd = { o, lines: [], q: '', pick: null };
+      openMoSheet('أضف منتجات على الطلب', o.id);
+      renderAddSheet();
+    }
+    function moAddLineQty(p, color, weight) {
+      return moAdd.lines.filter(l => l.id === p.id && l.color === color && l.weight_label === weight).reduce((s, l) => s + l.qty, 0);
+    }
+    function renderAddSheet() {
+      const { o, lines, pick } = moAdd;
+      const body = document.getElementById('msBody');
+      const note = document.getElementById('msNote') ? document.getElementById('msNote').value : (moAdd.note || '');
+      const sum = lines.reduce((s, l) => s + l.price * l.qty, 0);
+      const linesHTML = lines.length ? `
+        <div class="rounded-2xl brand-soft-bg p-3 space-y-2">
+          <div class="text-xs font-black brand-text">رح تنضاف على طلبك:</div>
+          ${lines.map((l, i) => `
+            <div class="flex items-center gap-2 text-xs font-bold text-stone-800">
+              <span class="flex-1 min-w-0 truncate">${escapeHTML(l.name)}${l.weight_label || l.color ? ` <span class="text-stone-500">(${escapeHTML([l.weight_label, l.color].filter(Boolean).join(' · '))})</span>` : ''}</span>
+              <button type="button" onclick="moAddLine(${i}, -1)" class="w-7 h-7 rounded-full bg-white flex items-center justify-center"><i data-lucide="${l.qty === 1 ? 'trash-2' : 'minus'}" class="w-3 h-3"></i></button>
+              <span class="w-5 text-center font-black">${l.qty}</span>
+              <button type="button" onclick="moAddLine(${i}, 1)" class="w-7 h-7 rounded-full bg-white flex items-center justify-center"><i data-lucide="plus" class="w-3 h-3"></i></button>
+            </div>`).join('')}
+        </div>` : '';
+      let main;
+      if (pick) {
+        const p = storeData.products.find(x => x.id === pick.id);
+        const colors = normalizeProductColors(p), weights = getProductOptions(p);
+        const unit = kbUnitPrice(p, pick.weight);
+        const avail = getProductEffectiveStock(p, pick.color, pick.weight) - moAddLineQty(p, pick.color, pick.weight);
+        main = `
+          <div class="rounded-2xl border border-stone-200 p-3 space-y-3">
+            <div class="flex items-center gap-3">
+              <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-cover bg-stone-100">
+              <div class="min-w-0 flex-1"><div class="text-sm font-black text-stone-900">${escapeHTML(p.name)}</div><div class="text-xs font-extrabold brand-text">${moMoney(o, unit)}</div></div>
+            </div>
+            ${colors.length ? `<div class="flex flex-wrap gap-1.5">${colors.map(c => `<button type="button" data-v="${escapeHTML(c.name)}" onclick="moAddPick('color', this.dataset.v)" ${getProductEffectiveStock(p, c.name, pick.weight) <= 0 ? 'disabled' : ''} class="px-3 h-8 rounded-full border text-xs font-bold disabled:opacity-30 ${pick.color === c.name ? 'brand-bg text-white border-transparent' : 'border-stone-200'}">${escapeHTML(c.name)}</button>`).join('')}</div>` : ''}
+            ${weights.length ? `<div class="flex flex-wrap gap-1.5">${weights.map(w => `<button type="button" data-v="${escapeHTML(w.label)}" onclick="moAddPick('weight', this.dataset.v)" ${getProductEffectiveStock(p, pick.color, w.label) <= 0 ? 'disabled' : ''} class="px-3 h-8 rounded-full border text-xs font-bold disabled:opacity-30 ${pick.weight === w.label ? 'brand-bg text-white border-transparent' : 'border-stone-200'}">${escapeHTML(w.label)}</button>`).join('')}</div>` : ''}
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="moAddPick('qty', ${pick.qty + 1})" ${pick.qty >= avail ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center disabled:opacity-30"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                <span class="w-6 text-center text-sm font-black">${pick.qty}</span>
+                <button type="button" onclick="moAddPick('qty', ${pick.qty - 1})" ${pick.qty <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center disabled:opacity-30"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="moAdd.pick = null; renderAddSheet()" class="h-9 px-3 rounded-full bg-stone-100 text-xs font-extrabold text-stone-600">رجوع</button>
+                <button type="button" onclick="moAddConfirmPick()" ${avail <= 0 || (colors.length && !pick.color) || (weights.length && !pick.weight) ? 'disabled' : ''} class="h-9 px-4 rounded-full brand-bg text-white text-xs font-extrabold disabled:opacity-40">${avail <= 0 ? 'نفدت الكمية' : 'أضف'}</button>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const q = normalizeArabicSearch(moAdd.q);
+        const list = storeData.products
+          .filter(p => p && p.id !== 'featured_kit' && getProductEffectiveStock(p) > 0)
+          .filter(p => !q || normalizeArabicSearch(p.name).includes(q))
+          .slice(0, 40);
+        main = `
+          <div class="relative"><input id="msSearch" type="search" placeholder="دوّر على منتج…" value="${escapeHTML(moAdd.q)}" oninput="moAdd.q = this.value; renderAddSheet(); const s = document.getElementById('msSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length);" class="${MO_INPUT} pr-10"><i data-lucide="search" class="w-4 h-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i></div>
+          <div class="space-y-2">
+            ${list.length ? list.map(p => `
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="moAddChoose(this.dataset.id)" class="w-full flex items-center gap-3 rounded-2xl border border-stone-200 p-2 text-right hover:border-stone-400">
+                <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" loading="lazy" class="w-12 h-12 rounded-xl object-cover bg-stone-100 shrink-0">
+                <span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-stone-900 truncate">${escapeHTML(p.name)}</span><span class="block text-xs font-bold brand-text">${moMoney(o, Number(p.price) || 0)}</span></span>
+                <span class="w-8 h-8 rounded-full brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="plus" class="w-4 h-4 brand-text"></i></span>
+              </button>`).join('') : '<div class="py-6 text-center text-xs font-bold text-stone-400">ما لقينا منتج بهالاسم</div>'}
+          </div>`;
+      }
+      body.innerHTML = linesHTML + main + `
+        <textarea id="msNote" rows="2" maxlength="300" placeholder="ملاحظة للمتجر (اختياري)" class="${MO_INPUT} resize-none"></textarea>
+        <p class="text-[10.5px] font-bold text-stone-400 leading-relaxed">الإضافة بتوصل للمتجر للموافقة، والسعر بيتأكد وقت الموافقة. أجرة التوصيل بتضل نفسها.</p>
+        ${moErrHTML('msErr')}`;
+      document.getElementById('msNote').value = note;
+      document.getElementById('msFoot').innerHTML = `<button type="button" ${lines.length ? '' : 'disabled'} onclick="submitAddToOrder(this)" class="w-full py-3 rounded-full text-sm font-extrabold ${lines.length ? 'brand-bg text-white' : 'bg-stone-200 text-stone-500'}">${lines.length ? `إرسال طلب الإضافة · +${moMoney(o, sum)}` : 'اختار منتج لتضيفه'}</button>`;
+      lucide.createIcons();
+    }
+    function moAddChoose(pid) {
+      const p = storeData.products.find(x => x.id === pid); if (!p) return;
+      const c = normalizeProductColors(p).find(c => getProductEffectiveStock(p, c.name) > 0);
+      const w = getProductOptions(p).find(o => getProductEffectiveStock(p, c ? c.name : '', o.label) > 0);
+      moAdd.note = document.getElementById('msNote') ? document.getElementById('msNote').value : '';
+      moAdd.pick = { id: p.id, color: c ? c.name : '', weight: w ? w.label : '', qty: 1 };
+      renderAddSheet();
+      document.getElementById('msBody').scrollTop = 0;
+    }
+    function moAddPick(k, v) {
+      if (!moAdd || !moAdd.pick) return;
+      if (k === 'qty') moAdd.pick.qty = Math.max(1, Math.min(20, Number(v) || 1));
+      else { moAdd.pick[k] = v; moAdd.pick.qty = 1; }
+      renderAddSheet();
+    }
+    function moAddConfirmPick() {
+      const pk = moAdd.pick; const p = storeData.products.find(x => x.id === pk.id); if (!p) return;
+      const ex = moAdd.lines.find(l => l.id === p.id && l.color === pk.color && l.weight_label === pk.weight);
+      if (ex) ex.qty = Math.min(20, ex.qty + pk.qty);
+      else moAdd.lines.push({ id: p.id, name: p.name, price: kbUnitPrice(p, pk.weight), qty: pk.qty, color: pk.color, weight_label: pk.weight });
+      moAdd.pick = null; moAdd.q = '';
+      renderAddSheet();
+    }
+    function moAddLine(i, d) {
+      const l = moAdd.lines[i]; if (!l) return;
+      const p = storeData.products.find(x => x.id === l.id);
+      const avail = p ? getProductEffectiveStock(p, l.color, l.weight_label) : 0;
+      l.qty += d;
+      if (l.qty > Math.min(20, avail)) l.qty = Math.min(20, avail);
+      if (l.qty <= 0) moAdd.lines.splice(i, 1);
+      renderAddSheet();
+    }
+    async function submitAddToOrder(btn) {
+      const c = getCustomer(); if (!c || !moAdd || !moAdd.lines.length) return;
+      btn.disabled = true;
+      try {
+        const r = await customerRpc('customer_request_add', {
+          p_token: c.token, p_order_id: moAdd.o.id,
+          p_items: moAdd.lines.map(l => ({ id: l.id, qty: l.qty, color: l.color, weight_label: l.weight_label })),
+          p_note: document.getElementById('msNote').value || ''
+        });
+        if (!r || !r.ok) { moShowErr('msErr', (r && r.error) || 'تعذّر الإرسال'); btn.disabled = false; return; }
+        moAfterChange(r, '', 'انبعت طلب الإضافة للمتجر ⏳');
+      } catch (e) { moShowErr('msErr', 'تعذّر الاتصال، حاول مجدداً'); btn.disabled = false; }
     }
 
     // ---------------- قوائم منسدلة أجمل (مع بحث) ----------------
