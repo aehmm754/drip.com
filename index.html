@@ -2118,7 +2118,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               return `
                 <button type="button" data-id="${safePid}" onclick="closeAllOverlays(); openQuickView(this.dataset.id);" class="w-full text-right px-2.5 py-2 rounded-xl hover:bg-stone-50 transition flex items-center justify-between gap-2 group">
                   <div class="flex items-center gap-2 min-w-0">
-                    <img src="${safePimg}" alt="" class="w-7 h-7 rounded-lg object-contain bg-stone-50 border border-stone-100 p-0.5 shrink-0">
+                    <img loading="lazy" decoding="async" src="${safePimg}" alt="" class="w-7 h-7 rounded-lg object-contain bg-stone-50 border border-stone-100 p-0.5 shrink-0">
                     <span class="text-xs font-bold text-stone-700 group-hover:text-stone-950 truncate">${safePname}</span>
                   </div>
                   <span class="text-xs font-extrabold brand-text shrink-0" dir="ltr">$${Number(p.price) || 0}</span>
@@ -2136,7 +2136,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="drawer-cat-group" data-cat-group="${safeCatId}">
             <button type="button" data-id="${safeCatId}" aria-expanded="${isExpanded ? 'true' : 'false'}" onclick="toggleDrawerCategory(this.dataset.id)" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between gap-2 transition ${activeCategoryId === cat.id ? 'brand-soft-bg brand-text' : 'text-stone-700 hover:bg-stone-50'}">
               <span class="flex items-center gap-2.5 min-w-0">
-                <img src="${safeCatImg}" alt="" class="w-7 h-7 rounded-full object-cover border border-stone-200 shrink-0">
+                <img loading="lazy" decoding="async" src="${safeCatImg}" alt="" class="w-7 h-7 rounded-full object-cover border border-stone-200 shrink-0">
                 <span class="truncate">${safeCatName}</span>
               </span>
               <span class="flex items-center gap-1.5 shrink-0">
@@ -2333,7 +2333,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       }
       box.innerHTML = items.map(p => `
         <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200">
-          <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
+          <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 truncate">${escapeHTML(p.name)}</div>
             <div class="text-sm font-black brand-text mt-0.5">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}">${fmtSYP(p.price)}</span></div>
@@ -2577,7 +2577,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         sig[s.role] = p ? p.id : '';
         const cut = p ? kbCutout(p) : '';
         const inner = p
-          ? `<div class="kb-item ${cut ? 'cut' : ''}" style="${prev[s.role] === p.id ? 'animation:none' : ''}"><span class="kb-shadow"></span><img src="${cut || safeMediaUrl(p.image, ASSETS.v60)}" alt="${escapeHTML(p.name)}"></div>`
+          ? `<div class="kb-item ${cut ? 'cut' : ''}" style="${prev[s.role] === p.id ? 'animation:none' : ''}"><span class="kb-shadow"></span><img loading="lazy" decoding="async" src="${cut || safeMediaUrl(p.image, ASSETS.v60)}" alt="${escapeHTML(p.name)}"></div>`
           : `<span class="kb-ph"><i data-lucide="${s.icon}" class="w-5 h-5"></i>${escapeHTML(s.label)}</span>`;
         const ped = KB_PEDS[s.role];
         return (ped ? `<span class="kb-ped" style="left:${ped.left}%;width:${ped.width}%;height:${ped.h}%;z-index:${ped.z}"></span>` : '')
@@ -2689,7 +2689,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       document.getElementById('kbwStep').textContent = `الخطوة ${steps.findIndex(s => s.role === role) + 1} من ${steps.length}`;
       document.getElementById('kbwOrbit').innerHTML = kbw.items.map((p, i) => `
         <button type="button" class="kbw-it ${kbCutout(p) ? 'cut' : ''}" data-i="${i}" aria-label="${escapeHTML(p.name)}">
-          <img src="${kbCutout(p) || safeMediaUrl(p.image, ASSETS.v60)}" alt="" draggable="false">
+          <img loading="lazy" decoding="async" src="${kbCutout(p) || safeMediaUrl(p.image, ASSETS.v60)}" alt="" draggable="false">
           ${getProductEffectiveStock(p) <= 0 ? '<span class="kbw-out">نفدت</span>' : ''}
         </button>`).join('');
       kbWheelGeo();
@@ -3577,7 +3577,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         if (item.bundle) badges.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">ضمن البكج −${kbPercent()}%</span>`);
         return `
         <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 bg-white">
-          <img src="${safeMediaUrl(item.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
+          <img loading="lazy" decoding="async" src="${safeMediaUrl(item.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 line-clamp-2">${escapeHTML(item.name)}</div>
             ${badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : ''}
@@ -4179,7 +4179,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       }
       box.innerHTML = matches.map(p => `
         <div data-id="${escapeHTML(p.id)}" onclick="closeAllOverlays(); openQuickView(this.dataset.id);" class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-stone-50 cursor-pointer border border-stone-100">
-          <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-12 h-12 rounded-xl object-contain bg-stone-50 p-1">
+          <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-12 h-12 rounded-xl object-contain bg-stone-50 p-1">
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold text-stone-900 truncate">${escapeHTML(p.name)}</div>
             <div class="text-xs font-black brand-text">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}">${fmtSYP(p.price)}</span></div>
@@ -4457,7 +4457,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         <div class="iv-paper" id="invoicePaper">
           <div class="iv-head">
             <div class="iv-brand">
-              ${logo ? `<img src="${logo}" alt="Drip" class="iv-logo">` : '<div class="iv-logo-txt">Drip</div>'}
+              ${logo ? `<img loading="lazy" decoding="async" src="${logo}" alt="Drip" class="iv-logo">` : '<div class="iv-logo-txt">Drip</div>'}
               <div>
                 <div class="iv-store">متجر Drip</div>
                 <div class="iv-tag">أدوات القهوة المختصة · dripsyr.com</div>
@@ -5391,7 +5391,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         main = `
           <div class="rounded-2xl border border-stone-200 p-3 space-y-3">
             <div class="flex items-center gap-3">
-              <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-cover bg-stone-100">
+              <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-cover bg-stone-100">
               <div class="min-w-0 flex-1"><div class="text-sm font-black text-stone-900">${escapeHTML(p.name)}</div><div class="text-xs font-extrabold brand-text">${moMoney(o, unit)}</div></div>
             </div>
             ${colors.length ? `<div class="flex flex-wrap gap-1.5">${colors.map(c => `<button type="button" data-v="${escapeHTML(c.name)}" onclick="moAddPick('color', this.dataset.v)" ${getProductEffectiveStock(p, c.name, pick.weight) <= 0 ? 'disabled' : ''} class="px-3 h-8 rounded-full border text-xs font-bold disabled:opacity-30 ${pick.color === c.name ? 'brand-bg text-white border-transparent' : 'border-stone-200'}">${escapeHTML(c.name)}</button>`).join('')}</div>` : ''}
