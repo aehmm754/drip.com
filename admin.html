@@ -2894,6 +2894,11 @@
           showToast('جارٍ ضغط الصورة ورفعها...');
           const compressed = await compressDataUrlToWebp(e.target.result);
           const finalUrl = await uploadCompressedImageToStorage(compressed, folder);
+          // ما منحفظ الصورة كنص داخل بيانات المتجر (بتكبّر البيانات وبتزيد استهلاك قاعدة البيانات)
+          if (!/^https:\/\//.test(finalUrl)) {
+            showToast('تعذّر رفع الصورة، تأكد من النت وجرّب مرة تانية');
+            return;
+          }
           document.getElementById(inputId).value = finalUrl;
           if (previewId) {
             const p = document.getElementById(previewId);
