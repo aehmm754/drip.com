@@ -247,6 +247,11 @@
       .fab-wrap { display: none !important; }
       #toastBox { bottom: calc(96px + env(safe-area-inset-bottom)); }
       #openTrackBtn { display: none; }
+      /* القائمة تضل ظاهرة فوق السلة/البحث/طلباتي/المفضلة لحتى تقدر تطلع منهم */
+      .tabbar.tb-over { z-index: 60; }
+      #cartOverlay > div, #favOverlay > div { padding-top: env(safe-area-inset-top); padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+      #myOrdersOverlay > div { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+      #searchOverlay { padding-top: calc(3.5rem + env(safe-area-inset-top)); padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
     }
   
     /* قوائم الاختيار المحسّنة */
@@ -5621,13 +5626,16 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (tab === 'account') { openAccount(); return; }
     }
     (function tbWatch() {
-      const ids = ['searchOverlay', 'cartOverlay', 'myOrdersOverlay', 'menuOverlay', 'productModalOverlay', 'favOverlay', 'trackOverlay', 'invoiceOverlay', 'addedChoiceOverlay', 'kbWheel', 'mapFullOverlay'];
+      const ids = ['searchOverlay', 'cartOverlay', 'myOrdersOverlay', 'menuOverlay', 'productModalOverlay', 'favOverlay', 'trackOverlay', 'invoiceOverlay', 'addedChoiceOverlay', 'kbWheel', 'mapFullOverlay', 'iosInstallOverlay', 'notifPromptOverlay', 'moSheet'];
       const sync = () => {
         const open = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
         const bar = document.getElementById('tabBar');
         if (!bar) return;
         // نخبي القائمة وقت العجلة والخريطة الكاملة
         bar.classList.toggle('tb-hide', open('kbWheel') || open('mapFullOverlay'));
+        // القائمة فوق السلة/البحث/طلباتي/المفضلة — بس إذا ما في نافذة تانية مفتوحة فوقهم
+        const popupOpen = ['addedChoiceOverlay', 'productModalOverlay', 'trackOverlay', 'invoiceOverlay', 'menuOverlay', 'iosInstallOverlay', 'notifPromptOverlay', 'moSheet'].some(open);
+        bar.classList.toggle('tb-over', !popupOpen && ['searchOverlay', 'cartOverlay', 'myOrdersOverlay', 'favOverlay'].some(open));
         if (open('searchOverlay')) tbSetActive('search');
         else if (open('cartOverlay')) tbSetActive('cart');
         else if (open('myOrdersOverlay')) tbSetActive(moView === 'account' ? 'account' : 'orders');
