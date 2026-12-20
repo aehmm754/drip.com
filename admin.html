@@ -152,7 +152,7 @@
     <section id="tab-overview" class="space-y-4">
       <div>
         <h1 class="text-2xl font-black brand-text">نظرة عامة</h1>
-        <p class="text-xs text-stone-500 mt-0.5">المبيعات والأرباح بالدولار الأمريكي ($) وتستثني الطلبات المرفوضة</p>
+        <p class="text-xs text-stone-500 mt-0.5">المبيعات والأرباح بالليرة السورية وتستثني الطلبات المرفوضة</p>
       </div>
 
       <!-- Quick Daily SYP Exchange Rate Card -->
@@ -914,7 +914,7 @@
       hero: { badge: 'الآن في Drip', title: 'اكتشف أحدث أدوات القهوة المقطرة الاحترافية', subtitle: 'أقماع تقطير، طواحين دقيقة، موازين ومحاصيل مختصة تصلك أينما كنت في سوريا', ctaText: 'تسوّق الآن', image: ASSETS.hero },
       promo: { title: 'عروض Drip الحصرية متاحة الآن', subtitle: 'استخدم كود الخصم DRIP10 واحصل على خصم 10% فوري على طلبك', btnText: 'انسخ DRIP10', code: 'DRIP10' },
       kit: { title: 'حقيبة التقطير المتكاملة', desc: 'كل ما تحتاجه لتحضير كوب قهوة مختصة في منتج واحد — طاحونة دقيقة، قمع V60، ميزان رقمي وحقيبة منظمة.', price: 119, cost: 75, image: ASSETS.kit },
-      paymentBanner: { title: 'ادفع بالطريقة التي تريحك بالدولار الأمريكي ($)', desc: 'اختر الدفع نقداً عند الاستلام أو التحويل الفوري عبر شام كاش مع إرفاق وصل التحويل بسهولة.' },
+      paymentBanner: { title: 'ادفع بالطريقة التي تريحك بالليرة السورية', desc: 'اختر الدفع نقداً عند الاستلام أو التحويل الفوري عبر شام كاش مع إرفاق وصل التحويل بسهولة.' },
       categories: [
         { id: 'cat_drippers', name: 'أدوات التقطير', image: ASSETS.v60 },
         { id: 'cat_grinders', name: 'طواحين', image: ASSETS.grinder },
@@ -1292,7 +1292,7 @@
         const opt = [x.weight_label, x.color].filter(Boolean).join(' • ');
         const nm = escapeHTML(x.name || '') + (opt ? ` <span class="brand-text">(${escapeHTML(opt)})</span>` : '');
         if (ch.kind === 'edit') return `<div>${nm}: ${Number(x.to) === 0 ? '<b class="text-red-600">حذف</b>' : `من ${Number(x.from)} إلى <b>${Number(x.to)}</b>`}</div>`;
-        return `<div class="flex justify-between gap-2"><span>${nm} &times; ${Number(x.qty)}</span><span class="font-bold">${fmtUSD(Number(x.price) * Number(x.qty))}</span></div>`;
+        return `<div class="flex justify-between gap-2"><span>${nm} &times; ${Number(x.qty)}</span><span class="font-bold">${fmtOrd(Number(x.price) * Number(x.qty))}</span></div>`;
       }).join('');
     }
     function pendingChangesFor(orderId) { return orderChanges.filter(c => c.order_id === orderId && c.status === 'pending'); }
@@ -1304,7 +1304,7 @@
       const badge = document.getElementById('navChangesBadge');
       if (badge) { badge.textContent = pend.length; badge.classList.toggle('hidden', !pend.length); }
       const card = c => {
-        const amt = c.amount == null ? '' : `${Number(c.amount) > 0 ? '+' : ''}${fmtUSD(c.amount)}`;
+        const amt = c.amount == null ? '' : `${Number(c.amount) > 0 ? '+' : ''}${fmtOrd(c.amount)}`;
         return `
         <div class="admin-card p-4 space-y-2.5 border-2 border-amber-200">
           <div class="flex items-start justify-between gap-2">
@@ -1315,7 +1315,7 @@
               </div>
               <div class="text-xs text-stone-500 mt-0.5">${escapeHTML(c.customer_name || '')} · <span dir="ltr">${escapeHTML(c.phone || '')}</span> · ${(STATUS_MAP[c.order_status] || {}).label || escapeHTML(c.order_status)} · ${c.payment_method === 'shamcash' ? 'شام كاش' : 'عند الاستلام'}</div>
             </div>
-            <div class="text-left shrink-0"><div class="text-xs font-bold text-stone-500">الطلب ${fmtUSD(c.order_total)}</div>${amt ? `<div class="text-sm font-black ${Number(c.amount) > 0 ? 'text-emerald-700' : 'text-red-600'}">${amt}</div>` : ''}</div>
+            <div class="text-left shrink-0"><div class="text-xs font-bold text-stone-500">الطلب ${fmtOrd(c.order_total)}</div>${amt ? `<div class="text-sm font-black ${Number(c.amount) > 0 ? 'text-emerald-700' : 'text-red-600'}">${amt}</div>` : ''}</div>
           </div>
           ${c.kind !== 'cancel' ? `<div class="rounded-xl bg-stone-50 border border-stone-100 p-2.5 text-xs text-stone-700 space-y-1">${changeItemsHTML(c)}</div>` : ''}
           ${c.note ? `<div class="text-xs text-stone-600"><b>ملاحظة الزبون:</b> ${escapeHTML(c.note)}</div>` : ''}
@@ -1337,7 +1337,7 @@
             ${recent.map(c => { const st = CHANGE_ST[c.status] || ['', '']; return `
               <div class="rounded-xl border border-stone-100 p-2.5 text-xs">
                 <div class="flex items-center justify-between gap-2"><span class="font-black text-stone-800">${CHANGE_KIND[c.kind] || ''} · <span dir="ltr" class="font-bold text-stone-400">${escapeHTML(c.order_id)}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st[1]}">${st[0]}</span></div>
-                <div class="text-stone-500 mt-0.5">${escapeHTML(c.customer_name || '')}${c.amount != null ? ` · ${Number(c.amount) > 0 ? '+' : ''}${fmtUSD(c.amount)}` : ''}</div>
+                <div class="text-stone-500 mt-0.5">${escapeHTML(c.customer_name || '')}${c.amount != null ? ` · ${Number(c.amount) > 0 ? '+' : ''}${fmtOrd(c.amount)}` : ''}</div>
                 ${c.kind !== 'cancel' ? `<div class="mt-1 text-stone-600 space-y-0.5">${changeItemsHTML(c)}</div>` : ''}
               </div>`; }).join('')}
           </div>
@@ -1513,6 +1513,19 @@
       const v = Number(n) || 0;
       return '$' + (Number.isInteger(v) ? v : v.toFixed(2));
     }
+    // مبالغ الطلبات والمبيعات تُعرض بالليرة السورية الجديدة (مقرّبة لأقرب 10) — نفس ما يراه الزبون
+    function adminNewSypRate() {
+      const r = Number(storeData.settings && storeData.settings.sypRate) || 0;
+      return r >= 1000 ? r / 100 : r;
+    }
+    function usdToSypAdmin(usd) {
+      const rate = adminNewSypRate();
+      return rate > 0 ? Math.round(((Number(usd) || 0) * rate) / 10) * 10 : null;
+    }
+    function fmtOrd(usd) {
+      const v = usdToSypAdmin(usd);
+      return v == null ? fmtUSD(usd) : v.toLocaleString('en-US') + ' ل.س';
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -1571,8 +1584,8 @@
       const pendingCount = storeData.orders.filter(o => o.status === 'new').length;
       const totalStock = storeData.products.reduce((s, p) => s + Number(p.stock || 0), 0);
 
-      document.getElementById('kpiSales').textContent = fmtUSD(totalSales);
-      document.getElementById('kpiProfit').textContent = fmtUSD(totalProfit);
+      document.getElementById('kpiSales').textContent = fmtOrd(totalSales);
+      document.getElementById('kpiProfit').textContent = fmtOrd(totalProfit);
       document.getElementById('kpiPending').textContent = pendingCount;
       document.getElementById('kpiStock').textContent = `${totalStock} قطعة`;
 
@@ -1591,7 +1604,7 @@
               <div class="text-xs text-stone-400">${escapeHTML(o.city)} &bull; ${escapeHTML(o.date)}</div>
             </div>
             <div class="text-left">
-              <div class="text-sm font-black brand-text">${fmtUSD(o.total)}</div>
+              <div class="text-sm font-black brand-text">${fmtOrd(o.total)}</div>
               <span class="inline-block mt-0.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${st.cls}">${st.label}</span>
             </div>
           </div>
@@ -1634,7 +1647,7 @@
         const sum = storeData.orders
           .filter(o => o.status !== 'rejected' && o.date === key)
           .reduce((s, o) => s + Number(o.total || 0), 0);
-        values.push(sum);
+        values.push(usdToSypAdmin(sum) ?? sum);
       }
       if (salesChart) salesChart.destroy();
       salesChart = new Chart(ctx, {
@@ -1642,7 +1655,7 @@
         data: {
           labels,
           datasets: [{
-            label: 'المبيعات ($)',
+            label: 'المبيعات (ل.س)',
             data: values,
             backgroundColor: safeHexColor(storeData.theme.brandColor, '#9A3815'),
             borderRadius: 8,
@@ -1735,8 +1748,8 @@
                 </div>
               </div>
               <div class="text-left shrink-0">
-                <div class="text-base font-black brand-text">${fmtUSD(o.total)}</div>
-                <div class="text-xs font-bold text-emerald-700">ربح ${fmtUSD(o.profit)}</div>
+                <div class="text-base font-black brand-text">${fmtOrd(o.total)}</div>
+                <div class="text-xs font-bold text-emerald-700">ربح ${fmtOrd(o.profit)}</div>
               </div>
             </div>
 
@@ -1746,9 +1759,9 @@
                 if (it.color) metaParts.push('اللون: ' + escapeHTML(it.color));
                 if (it.weight_label) metaParts.push('الوزن: ' + escapeHTML(it.weight_label));
                 const metaHtml = metaParts.length ? `<span class="text-[11px] font-bold brand-text mr-1">(${metaParts.join(' • ')})</span>` : '';
-                return `<div class="flex justify-between gap-2"><span>${escapeHTML(it.name)} &times; ${Number(it.qty)}${metaHtml}</span><span class="font-bold shrink-0">${fmtUSD(it.price * it.qty)}</span></div>`;
+                return `<div class="flex justify-between gap-2"><span>${escapeHTML(it.name)} &times; ${Number(it.qty)}${metaHtml}</span><span class="font-bold shrink-0">${fmtOrd(it.price * it.qty)}</span></div>`;
               }).join('')}
-              ${o.couponCode ? `<div class="text-emerald-700 font-bold">كود الخصم: ${escapeHTML(o.couponCode)} (-${fmtUSD(o.discount)})</div>` : ''}
+              ${o.couponCode ? `<div class="text-emerald-700 font-bold">كود الخصم: ${escapeHTML(o.couponCode)} (-${fmtOrd(o.discount)})</div>` : ''}
               ${o.notes ? `<div class="text-stone-500">ملاحظة: ${escapeHTML(o.notes)}</div>` : ''}
             </div>
 
@@ -1811,9 +1824,9 @@
         return { amount: Math.max(0, Number((totalUsd - babelFee).toFixed(2))), currency: 'USD', isNewSYP: false };
       }
       const rate = Number(storeData.settings.sypRate || 0);
-      let sypAmount = rate > 0 ? totalUsd * rate : 0;
-      if (isNewSYP && rate >= 1000) sypAmount = sypAmount / 100;
-      else if (!isNewSYP && rate > 0 && rate < 1000) sypAmount = sypAmount * 100;
+      // نفس الإجمالي اللي شافه الزبون بالموقع: الليرة الجديدة مقرّبة لأقرب 10
+      let sypAmount = usdToSypAdmin(totalUsd) || 0;
+      if (!isNewSYP && rate > 0) sypAmount = sypAmount * 100;
       // بابل تقبل مبالغ التحصيل بالليرة فقط من مضاعفات 5 — نقرّب لأقرب 5 للأعلى
       const codSyp = Math.max(0, Math.ceil(Math.round(sypAmount - babelFee) / 5) * 5);
       return { amount: codSyp, currency: 'SYP', isNewSYP };
@@ -1955,7 +1968,7 @@
       const shipLabel = o.shippingCost != null
         ? (String(o.shippingCurrency || 'SYP').toUpperCase() === 'USD'
             ? fmtUSD(o.shippingCost)
-            : Math.trunc(Math.round(Number(o.shippingCost))).toLocaleString('en-US', { maximumFractionDigits: 0 }) + (o.isNewSyp ? ' ل.س جديدة' : ' ل.س'))
+            : Math.trunc(Math.round(Number(o.shippingCost))).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ل.س')
         : '';
       const isCancelledShip = String(o.shippingStatus || '').toLowerCase() === 'cancelled';
       if (!o.awbNumber || isCancelledShip) {
@@ -2247,13 +2260,13 @@
           <div><span class="text-stone-400">العنوان:</span> <strong>${escapeHTML(o.city)} - ${escapeHTML(o.address)}</strong></div>
         </div>
         <div class="divide-y divide-stone-100 border-t border-b border-stone-100 py-2">
-          ${(o.items || []).map(it => `<div class="py-1.5 flex justify-between text-xs"><span>${escapeHTML(it.name)} &times; ${Number(it.qty)}</span><strong>${fmtUSD(it.price * it.qty)}</strong></div>`).join('')}
+          ${(o.items || []).map(it => `<div class="py-1.5 flex justify-between text-xs"><span>${escapeHTML(it.name)} &times; ${Number(it.qty)}</span><strong>${fmtOrd(it.price * it.qty)}</strong></div>`).join('')}
         </div>
         <div class="space-y-1 text-xs">
-          <div class="flex justify-between"><span>المجموع الفرعي</span><span>${fmtUSD(o.subtotal)}</span></div>
-          ${o.discount ? `<div class="flex justify-between text-emerald-700"><span>الخصم (${escapeHTML(o.couponCode)})</span><span>-${fmtUSD(o.discount)}</span></div>` : ''}
-          <div class="flex justify-between"><span>التوصيل</span><span>${fmtUSD(o.shipping)}</span></div>
-          <div class="flex justify-between text-base font-black brand-text pt-1.5 border-t border-stone-200"><span>الإجمالي</span><span>${fmtUSD(o.total)}</span></div>
+          <div class="flex justify-between"><span>المجموع الفرعي</span><span>${fmtOrd(o.subtotal)}</span></div>
+          ${o.discount ? `<div class="flex justify-between text-emerald-700"><span>الخصم (${escapeHTML(o.couponCode)})</span><span>-${fmtOrd(o.discount)}</span></div>` : ''}
+          <div class="flex justify-between"><span>التوصيل</span><span>${fmtOrd(o.shipping)}</span></div>
+          <div class="flex justify-between text-base font-black brand-text pt-1.5 border-t border-stone-200"><span>الإجمالي</span><span>${fmtOrd(o.total)}</span></div>
         </div>
       `;
       document.getElementById('invoicePrintModal').classList.remove('hidden');
@@ -2729,7 +2742,7 @@
             <div class="flex items-start justify-between">
               <div>
                 <div class="text-lg font-black text-stone-900 tracking-wide">${escapeHTML(c.code)}</div>
-                <div class="text-base font-black text-emerald-700">${c.type === 'percent' ? `خصم ${Number(c.value) || 0}%` : `خصم ${fmtUSD(c.value)}`}</div>
+                <div class="text-base font-black text-emerald-700">${c.type === 'percent' ? `خصم ${Number(c.value) || 0}%` : `خصم ${fmtOrd(c.value)}`}</div>
               </div>
               <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isLive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}">
                 ${isExpired ? 'منتهي' : (c.active ? 'فعّال' : 'متوقف')}
@@ -3179,7 +3192,7 @@
       if (seen && Array.isArray(seen)) {
         const fresh = (ordersList || []).filter(o => !seen.includes(o.id));
         fresh.forEach(o => {
-          pushAdminNotif('طلب جديد في Drip', `الزبون: ${o.customerName} (${o.city}) — ${fmtUSD(o.total)}`, 'order');
+          pushAdminNotif('طلب جديد في Drip', `الزبون: ${o.customerName} (${o.city}) — ${fmtOrd(o.total)}`, 'order');
         });
       }
       try { localStorage.setItem(SEEN_ORDERS_KEY, JSON.stringify(ids)); } catch (e) {}

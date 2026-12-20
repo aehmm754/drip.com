@@ -625,7 +625,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <img src="/assets/pattern.webp" alt="" class="absolute -left-12 -bottom-12 w-48 h-48 opacity-10 pointer-events-none">
           <div class="relative z-10 text-center sm:text-right">
             <span class="inline-block text-xs font-extrabold brand-text bg-white px-3 py-1 rounded-full border border-orange-200 mb-2">التوصيل لجميع المحافظات السورية</span>
-            <h3 id="paymentBannerTitle" class="text-xl sm:text-2xl font-black text-stone-900">ادفع بالطريقة التي تريحك بالدولار الأمريكي ($)</h3>
+            <h3 id="paymentBannerTitle" class="text-xl sm:text-2xl font-black text-stone-900">ادفع بالطريقة التي تريحك بالليرة السورية</h3>
             <p id="paymentBannerDesc" class="text-xs sm:text-sm text-stone-600 mt-1">اختر الدفع نقداً عند الاستلام أو التحويل الفوري عبر شام كاش مع إرفاق وصل التحويل بسهولة.</p>
           </div>
           <div class="relative z-10 flex items-center gap-3 shrink-0">
@@ -640,7 +640,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="banknote" class="w-5 h-5"></i></span>
               <div>
                 <div class="text-xs font-black text-stone-900">عند الاستلام</div>
-                <div class="text-[11px] text-stone-500">دفع نقدي ($)</div>
+                <div class="text-[11px] text-stone-500">دفع نقدي بالليرة</div>
               </div>
             </div>
           </div>
@@ -1002,7 +1002,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           </div>
 
           <div class="pt-2 border-t border-stone-100">
-            <label id="payMethodLabel" class="block text-xs font-bold text-stone-600 mb-2">طريقة الدفع (بالدولار الأمريكي $)</label>
+            <label id="payMethodLabel" class="block text-xs font-bold text-stone-600 mb-2">طريقة الدفع (بالليرة السورية)</label>
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" id="payCodBtn" onclick="selectPaymentMethod('cod')" class="p-3 rounded-2xl border-2 brand-border brand-soft-bg text-right transition">
                 <div class="flex items-center gap-2 font-extrabold text-sm text-stone-900">
@@ -1340,7 +1340,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         image: ASSETS.kit
       },
       paymentBanner: {
-        title: 'ادفع بالطريقة التي تريحك بالدولار الأمريكي ($)',
+        title: 'ادفع بالطريقة التي تريحك بالليرة السورية',
         desc: 'اختر الدفع نقداً عند الاستلام أو التحويل الفوري عبر شام كاش مع إرفاق وصل التحويل بسهولة.'
       },
       categories: [
@@ -1537,14 +1537,20 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       return (Number.isFinite(r) && r > 0) ? Math.round(r) : 0;
     }
 
+    // المتجر كله بالليرة السورية: الأسعار تُخزَّن بالدولار بالخلفية وتُعرض بالليرة الجديدة مقرّبة لأقرب 10
     function fmtUSD(num) {
+      if (getAdminSypRate() > 0) return fmtSYP(num);
       const n = Number(num) || 0;
       return '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+    }
+    function usdToSyp(usd) {
+      const rate = getNewSypRate();
+      return rate ? Math.round(((Number(usd) || 0) * rate) / 10) * 10 : 0;
     }
 
     // توصيل دمشق وريفها (وديلي): كل الأسعار بالليرة السورية فقط بدون دولار
     function isLocalSypMode() {
-      return typeof babelShippingState !== 'undefined' && babelShippingState.mode !== 'governorates' && getAdminSypRate() > 0;
+      return getAdminSypRate() > 0;
     }
     function money(usd) {
       return isLocalSypMode() ? fmtSYP(usd) : fmtUSD(usd);
@@ -1559,17 +1565,14 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     function fmtSYP(usd) {
       const rate = getNewSypRate();
       if (!rate) return '';
-      const val = Math.round((Number(usd) || 0) * rate);
-      return Math.trunc(val).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ل.س';
+      return usdToSyp(usd).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ل.س';
     }
 
     function applySypToDom() {
       const rate = getNewSypRate();
       document.querySelectorAll('[data-usd]').forEach(el => {
         const usd = parseFloat(el.dataset.usd);
-        if (!rate || !Number.isFinite(usd) || usd <= 0) { el.textContent = ''; return; }
-        const syp = Math.round(usd * rate);
-        el.textContent = Math.trunc(syp).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ل.س';
+        if (rate || !Number.isFinite(usd) || usd <= 0) { el.textContent = ''; return; }
       });
       syncCheckoutTotalsUI();
     }
@@ -2065,7 +2068,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
       renderKitBuilder();
 
-      document.getElementById('paymentBannerTitle').textContent = storeData.paymentBanner.title;
+      document.getElementById('paymentBannerTitle').textContent = String(storeData.paymentBanner.title || '').replace(/بالدولار الأمريكي\s*\(\$\)|بالدولار الأمريكي|بالدولار/g, 'بالليرة السورية');
       document.getElementById('paymentBannerDesc').textContent = storeData.paymentBanner.desc;
 
       const cleanWa = (storeData.settings.whatsapp || '963949084316').replace(/\D/g, '');
@@ -2121,7 +2124,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
                     <img loading="lazy" decoding="async" src="${safePimg}" alt="" class="w-7 h-7 rounded-lg object-contain bg-stone-50 border border-stone-100 p-0.5 shrink-0">
                     <span class="text-xs font-bold text-stone-700 group-hover:text-stone-950 truncate">${safePname}</span>
                   </div>
-                  <span class="text-xs font-extrabold brand-text shrink-0" dir="ltr">$${Number(p.price) || 0}</span>
+                  <span class="text-xs font-extrabold brand-text shrink-0" dir="ltr">${fmtUSD(p.price)}</span>
                 </button>
               `;
             }).join('') + `
@@ -2204,7 +2207,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               <span class="text-base font-black brand-text">${fmtUSD(p.price)}</span>
               ${hasDiscount ? `<span class="text-xs text-stone-400 line-through">${fmtUSD(p.oldPrice)}</span>` : ''}
             </div>
-            <div class="text-[11px] font-bold text-stone-500 mt-0.5 min-h-[1rem]" data-usd="${Number(p.price)}">${fmtSYP(p.price)}</div>
+            <div class="text-[11px] font-bold text-stone-500 mt-0.5 min-h-[1rem]" data-usd="${Number(p.price)}"></div>
           </div>
           <button type="button" ${outOfStock ? 'disabled' : ''} data-id="${safeId}" onclick="addToCart(this.dataset.id)" class="mt-3 w-full py-2.5 rounded-full text-xs font-extrabold transition flex items-center justify-center gap-1 ${outOfStock ? 'bg-stone-200 text-stone-500 cursor-not-allowed' : 'brand-bg brand-bg-hover text-white shadow-sm'}">
             ${outOfStock ? 'نفدت الكمية' : '<span>+ أضف إلى السلة</span>'}
@@ -2336,7 +2339,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 truncate">${escapeHTML(p.name)}</div>
-            <div class="text-sm font-black brand-text mt-0.5">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}">${fmtSYP(p.price)}</span></div>
+            <div class="text-sm font-black brand-text mt-0.5">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}"></span></div>
             <div class="flex gap-2 mt-2">
               <button type="button" data-id="${escapeHTML(p.id)}" onclick="addToCart(this.dataset.id)" class="px-3 py-1 rounded-full brand-bg text-white text-[11px] font-bold">أضف للسلة</button>
               <button type="button" data-id="${escapeHTML(p.id)}" onclick="toggleFavorite(this.dataset.id)" class="px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-[11px] font-bold">حذف</button>
@@ -2952,7 +2955,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const { totalItems, subtotal } = calcCartTotals();
       document.getElementById('acImg').src = safeMediaUrl(image, ASSETS.v60);
       document.getElementById('acName').textContent = name;
-      document.getElementById('acPrice').textContent = fmtSYP(price) ? `${fmtUSD(price)} • ${fmtSYP(price)}` : fmtUSD(price);
+      document.getElementById('acPrice').textContent = fmtUSD(price);
       document.getElementById('acCartInfo').textContent = `في السلة: ${totalItems} (${fmtUSD(subtotal)})`;
       document.getElementById('addedChoiceOverlay').classList.remove('hidden');
       lucide.createIcons();
@@ -3093,7 +3096,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const amount = Number(price) || 0;
       if (String(currency || '').toUpperCase() === 'USD') return fmtUSD(amount);
       const formatted = Math.trunc(Math.round(amount)).toLocaleString('en-US', { maximumFractionDigits: 0 });
-      return formatted + (isNewSYP ? ' ل.س جديدة' : ' ل.س');
+      return formatted + ' ل.س';
     }
 
     async function callBabelProxy(action, payload = {}) {
@@ -3144,7 +3147,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       }
       priceEl.textContent = formatBabelCurrencyLabel(babelShippingState.price, babelShippingState.currency, babelShippingState.isNewSYP);
       // الرسوم الثابتة تُضاف ضمن أجرة الشحن ولا تظهر للزبون كبند منفصل
-      usdEl.textContent = babelShippingState.usdEquivalent > 0 ? `يعادل ${fmtUSD(babelShippingState.usdEquivalent)}` : '';
+      usdEl.textContent = '';
     }
 
     async function selectDeliveryMode(mode) {
@@ -3483,7 +3486,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const shamTag = document.getElementById('shamAmountTag');
       if (shamTag) shamTag.textContent = local ? `المبلغ: ${sypStr}` : (sypStr ? `${fmtUSD(total)} • ${sypStr}` : `المبلغ: ${fmtUSD(total)}`);
       const payLbl = document.getElementById('payMethodLabel');
-      if (payLbl) payLbl.textContent = local ? 'طريقة الدفع (بالليرة السورية)' : 'طريقة الدفع (بالدولار الأمريكي $)';
+      if (payLbl) payLbl.textContent = local ? 'طريقة الدفع (بالليرة السورية)' : 'طريقة الدفع (بالليرة السورية)';
     }
 
     async function applyCoupon(sourceInputId = 'couponInput') {
@@ -3581,7 +3584,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 line-clamp-2">${escapeHTML(item.name)}</div>
             ${badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : ''}
-            <div class="text-sm font-black brand-text mt-1">${isLocalSypMode() ? fmtSYP(item.price) : `${fmtUSD(item.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(item.price)}">${fmtSYP(item.price)}</span>`}</div>
+            <div class="text-sm font-black brand-text mt-1">${isLocalSypMode() ? fmtSYP(item.price) : `${fmtUSD(item.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(item.price)}"></span>`}</div>
           </div>
           ${item.bundle ? `<button type="button" data-tag="${escapeHTML(item.bundle)}" onclick="removeKitBundle(this.dataset.tag)" class="px-2.5 py-1.5 rounded-full bg-stone-100 text-[10px] font-extrabold text-stone-600 shrink-0">إزالة البكج</button>` : `
           <div class="flex items-center gap-1.5 bg-stone-100 rounded-full p-1">
@@ -3912,7 +3915,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       document.getElementById('checkoutStepForm').classList.add('hidden');
       document.getElementById('orderSuccessView').classList.remove('hidden');
       document.getElementById('confOrderId').textContent = orderId;
-      document.getElementById('confOrderTotal').textContent = (!isGov && fmtSYP(finalTotal)) ? fmtSYP(finalTotal) : (fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal));
+      document.getElementById('confOrderTotal').textContent = fmtSYP(finalTotal) ? fmtSYP(finalTotal) : (fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal));
       document.getElementById('confOrderPay').textContent = payMethod === 'shamcash' ? 'شام كاش (تم إرفاق الوصل)' : 'الدفع عند الاستلام';
       lastInvoiceData = {
         id: orderId,
@@ -4182,7 +4185,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-12 h-12 rounded-xl object-contain bg-stone-50 p-1">
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold text-stone-900 truncate">${escapeHTML(p.name)}</div>
-            <div class="text-xs font-black brand-text">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}">${fmtSYP(p.price)}</span></div>
+            <div class="text-xs font-black brand-text">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}"></span></div>
           </div>
           <i data-lucide="chevron-left" class="w-4 h-4 text-stone-400"></i>
         </div>
@@ -4434,7 +4437,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     }
 
     function buildInvoiceHTML(d) {
-      const ivLocal = d && d.is_governorates === false && getAdminSypRate() > 0;
+      const ivLocal = getAdminSypRate() > 0;
       const fmtUSD = (v) => ivLocal ? fmtSYP(v) : window.fmtUSD(v);
       const rows = (d.items || []).map((it, i) => {
         const opt = [it.weight_label, it.color].filter(Boolean).join(' · ');
@@ -4822,7 +4825,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         shipBox = `<div class="mt-3 rounded-2xl bg-stone-50 border border-stone-200/80 px-3 py-2.5 text-xs font-bold text-stone-500">سيظهر رقم بوليصة بابل وخطوات الشحن هنا فور تسليم الطلب لشركة الشحن.</div>`;
       }
 
-      const totalTxt = (o.is_governorates === false && fmtSYP(o.total)) ? fmtSYP(o.total) : (fmtSYP(o.total) ? `${fmtUSD(o.total)} · ${fmtSYP(o.total)}` : fmtUSD(o.total));
+      const totalTxt = fmtSYP(o.total) ? fmtSYP(o.total) : (fmtSYP(o.total) ? `${fmtUSD(o.total)} · ${fmtSYP(o.total)}` : fmtUSD(o.total));
       return `
         <div class="bg-white rounded-3xl border border-stone-200/70 p-4 shadow-sm">
           <div class="flex items-start justify-between gap-2">
@@ -5007,7 +5010,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     let moEdit = null, moAdd = null;
 
     function moMoney(o, v) {
-      return (o && o.is_governorates === false && fmtSYP(v)) ? fmtSYP(v) : fmtUSD(v);
+      return fmtUSD(v);
     }
     function moErrHTML(id) { return `<p id="${id}" class="hidden text-xs font-extrabold text-red-600 leading-relaxed"></p>`; }
     function moShowErr(id, msg) {
