@@ -1814,7 +1814,9 @@
       let sypAmount = rate > 0 ? totalUsd * rate : 0;
       if (isNewSYP && rate >= 1000) sypAmount = sypAmount / 100;
       else if (!isNewSYP && rate > 0 && rate < 1000) sypAmount = sypAmount * 100;
-      return { amount: Math.max(0, Math.round(sypAmount - babelFee)), currency: 'SYP', isNewSYP };
+      // بابل تقبل مبالغ التحصيل بالليرة فقط من مضاعفات 5 — نقرّب لأقرب 5 للأعلى
+      const codSyp = Math.max(0, Math.ceil(Math.round(sypAmount - babelFee) / 5) * 5);
+      return { amount: codSyp, currency: 'SYP', isNewSYP };
     }
 
     async function callBabelProxyAdmin(action, payload = {}, orderId = undefined) {
