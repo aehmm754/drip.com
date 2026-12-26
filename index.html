@@ -792,7 +792,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         </div>
         <div class="mt-4 flex items-center justify-between">
           <div class="flex items-baseline gap-2.5">
-            <span id="qvPrice" class="text-2xl font-black brand-text"></span>
+            <span id="qvPrice" class="text-2xl font-black brand-text" style="white-space:nowrap"></span>
             <span id="qvOldPrice" class="text-sm text-stone-400 line-through"></span>
             <span id="qvPriceSyp" data-usd="0" class="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-0.5 rounded-full"></span>
           </div>
@@ -4098,7 +4098,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         : Number(p.price);
       document.getElementById('qvPrice').textContent = fmtUSD(activePrice);
       const qvSyp = document.getElementById('qvPriceSyp');
-      if (qvSyp) { qvSyp.dataset.usd = String(activePrice); qvSyp.textContent = fmtSYP(activePrice); }
+      // السعر الأساسي صار بالليرة، فهالشارة كانت تكرر نفس السعر — منخفيها
+      if (qvSyp) { qvSyp.dataset.usd = String(activePrice); qvSyp.textContent = getAdminSypRate() > 0 ? '' : fmtSYP(activePrice); qvSyp.classList.toggle('hidden', getAdminSypRate() > 0); }
       document.getElementById('qvOldPrice').textContent = !weights.length && Number(p.oldPrice) > Number(p.price) ? fmtUSD(p.oldPrice) : '';
       const effectiveStock = getProductEffectiveStock(p, qvSelectionState.color, qvSelectionState.weightOption ? qvSelectionState.weightOption.label : '');
       const stockEl = document.getElementById('qvStock');
