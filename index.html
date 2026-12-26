@@ -463,7 +463,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     @media (prefers-reduced-motion: reduce) { .kbw-it.cur.cut img { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .kb-item, .kb-done, .kb-slot.on .kb-ph { animation: none; } }
 </style>
-  <link rel="stylesheet" href="/assets/tw.css?v=d75bef94">
+  <link rel="stylesheet" href="/assets/tw.css?v=0678d831">
 </head>
 <body class="antialiased selection:bg-orange-100">
 
@@ -540,7 +540,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             <span id="heroBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-orange-100 text-xs font-semibold mb-3 border border-white/20">الآن في Drip</span>
             <h1 id="heroTitle" class="text-white text-2xl sm:text-4xl md:text-5xl font-extrabold leading-tight max-w-2xl drop-shadow">اكتشف أحدث أدوات القهوة المقطرة الاحترافية</h1>
             <p id="heroSubtitle" class="text-stone-200 text-xs sm:text-base mt-2.5 max-w-xl">أقماع تقطير، طواحين دقيقة، موازين ومحاصيل مختصة تصلك أينما كنت في سوريا</p>
-            <a href="#dealsSection" id="heroCta" class="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-full brand-bg brand-bg-hover text-white text-sm font-bold shadow-lg transition">
+            <a href="#newArrivalsSection" id="heroCta" class="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-full brand-bg brand-bg-hover text-white text-sm font-bold shadow-lg transition">
               <span>تسوّق الآن</span>
               <i data-lucide="arrow-left" class="w-4 h-4"></i>
             </a>
@@ -586,6 +586,15 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         </div>
       </section>
 
+      <section id="bestSellersSection" class="max-w-6xl mx-auto px-4 py-6">
+        <div class="text-center mb-5">
+          <h2 class="text-2xl font-black text-stone-900">الأكثر طلباً في Drip</h2>
+          <div class="w-12 h-1 brand-bg rounded-full mx-auto mt-1.5"></div>
+          <p class="text-sm text-stone-500 mt-2">منتجات اختارها عشاق القهوة المختصة وطلبوها أكثر</p>
+        </div>
+        <div id="bestSellersCarousel" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
+      </section>
+
       <section id="featuredKitSection" class="max-w-6xl mx-auto px-4 py-5">
         <div class="rounded-[28px] p-4 sm:p-8 border border-stone-200/70" style="background: var(--cream);">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
@@ -615,6 +624,16 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           </div>
         </div>
       </section>
+
+      <section id="newArrivalsSection" class="max-w-6xl mx-auto px-4 py-6">
+        <div class="text-center mb-5">
+          <h2 class="text-2xl font-black text-stone-900">وصل حديثاً</h2>
+          <div class="w-12 h-1 brand-bg rounded-full mx-auto mt-1.5"></div>
+          <p class="text-sm text-stone-500 mt-2">أحدث الأدوات والمحاصيل المضافة لمتجرنا</p>
+        </div>
+        <div id="newArrivalsCarousel" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
+      </section>
+
 
       <section id="dealsSection" class="max-w-6xl mx-auto px-4 py-6">
         <div class="text-center mb-5">
@@ -652,24 +671,13 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         </div>
       </section>
 
-      <div id="dynamicCategorySections" class="space-y-4"></div>
-
-      <section id="bestSellersSection" class="max-w-6xl mx-auto px-4 py-6">
-        <div class="text-center mb-5">
-          <h2 class="text-2xl font-black text-stone-900">الأكثر طلباً في Drip</h2>
+      <section id="shopByCategory" class="max-w-6xl mx-auto px-4 py-6">
+        <div class="text-center mb-4">
+          <h2 class="text-2xl font-black text-stone-900">تسوّق حسب القسم</h2>
           <div class="w-12 h-1 brand-bg rounded-full mx-auto mt-1.5"></div>
-          <p class="text-sm text-stone-500 mt-2">منتجات اختارها عشاق القهوة المختصة وطلبوها أكثر</p>
+          <p class="text-sm text-stone-500 mt-2">كل منتجات Drip، مرتبة بأقسامها</p>
         </div>
-        <div id="bestSellersCarousel" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
-      </section>
-
-      <section id="newArrivalsSection" class="max-w-6xl mx-auto px-4 py-6">
-        <div class="text-center mb-5">
-          <h2 class="text-2xl font-black text-stone-900">وصل حديثاً</h2>
-          <div class="w-12 h-1 brand-bg rounded-full mx-auto mt-1.5"></div>
-          <p class="text-sm text-stone-500 mt-2">أحدث الأدوات والمحاصيل المضافة لمتجرنا</p>
-        </div>
-        <div id="newArrivalsCarousel" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
+        <div id="dynamicCategorySections" class="flex flex-wrap justify-center gap-2"></div>
       </section>
     </div>
   </main>
@@ -772,8 +780,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
   <!-- ==================== QUICK VIEW PRODUCT MODAL ==================== -->
   <div id="productModalOverlay" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-4 flex items-center justify-center">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="relative bg-stone-50 p-4 flex flex-col items-center justify-center">
-        <img id="qvImg" src="" alt="" class="w-56 h-56 object-contain rounded-2xl select-none">
+      <div class="relative p-3 flex flex-col items-center justify-center" style="background:#FFF5F3">
+        <img id="qvImg" src="" alt="" class="w-full object-contain select-none" style="height:min(330px,40vh)">
         <div id="qvThumbsWrap" class="hidden mt-3 flex items-center justify-center gap-2"></div>
         <button type="button" onclick="closeAllOverlays()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white shadow flex items-center justify-center text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
         <span id="qvBadge" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full brand-bg text-white text-xs font-bold"></span>
@@ -1383,9 +1391,27 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+    // صور المنتجات الموحّدة (نفس الخلفية والحجم) + نسخ كل الصور على موقعنا بدل Supabase (توفير الاستهلاك)
+    const DRIP_IMG_U = {"img":["product-p-1796854513423","product-p-1796854600072","product-p-1796854775913","product-p-1796856143236"],"products":["0a903f34-b7fc-40ce-b492-14fca8173a2a","106f5da8-fd7e-413b-a8c8-e9769534586d","1796688656122-6c341541","1796688657032-4ac72be2","1796688657636-b8f2b38c","1796688658409-f1f08d10","1796688659043-5ab5363a","1796688659738-b48ac5ec","1796746695634-2f442462","1796747233914-2ce907e4","1796747329870-abbea787","1796747382597-b56d9d62","1796747486448-14251d6b","1796776517694-80a72279","1796776723402-c7d50186","1796776860690-71dd25c1","1796776907746-60c86301","1796776988720-d9edeca5","1796777129935-e00f4410","1796777302165-c0a85ffb","1796777443554-f5e6abf8","1796777666703-46cc0b67","1796777986756-92c25b0a","1796778170358-b6952a14","1796778271982-05f13cf8","1796778333168-bee8d122","1796778392594-25ee6c0c","1796778447265-631222f6","1796778493130-7dfe7485","1796820047117-6c2b283f","1796823628041-cc485bda","1796823882305-1bd5c2af","1796824051835-49e9518e","1796824182432-a1121f2a","1796824227277-c0406e66","1796824323839-69ca6113","1796824385270-6f30c444","1796824516408-8cc00999","1796824940446-f476ffe6","1796825098702-9b519473","1796825128258-82028bfb","1796825426913-6ca291da","1796825575465-6a63b9cf","1796828042195-dc37281a","1796828141981-4d5226d3","1796828286848-b01f5b63","1796828474919-2e234da8","1796828739218-ff1844a9","1796838996537-8e0a1fa6","1796839097924-e458e297","1796839224044-15bc33b4","1796839322275-d303f4ee","1796839473492-6fd64e76","1796839592625-041d87d0","1796839666978-824d88ed","1796839743804-df693678","1f630371-96e8-4c0d-9597-b56b45ca71ee","2c39efb7-9233-441f-9727-2eedd2f49cc0","2cebe9f5-61fa-48df-913e-318aea7b4211","354acad5-5032-45e2-8fd6-f5bd89318e56","43ecd342-de69-4277-adb9-908e47b0c478","49ad6f30-357c-451f-9c9f-022257d3eabf","6575d9d9-0859-4c97-82ab-9be94917a840","8e0ca5cd-8a57-4fad-876d-a10426acb438","9b288e4c-b89b-451f-91a4-6eeb7b8ed749","9d394c2e-7351-4c7c-bf2f-d4f2a507164c","a73f65f0-f5ee-4054-ae72-3734fa5a0037","bb76cf50-0c03-455b-a64b-4ca04ea94ec6","bc85a469-1f95-4652-90cc-bba5c41e3841"]};
+    const DRIP_IMG_S = {"banners":["1796688666238-d87a490d","1796688667357-d16f1e5f"],"general":["1264bfc3-d239-47c7-899b-90c1defe2f03","1796771482258-79765e9f","1796777892475-5a0d4f87","1796820600348-bfac0930","1796820663340-a485fd78","1796821361250-7b124fb1","1796821495649-e09f7fa0","1796823815501-b86c0b3b","1796829412263-d8b24609","1796829455006-759aa645","1796850431158-edd18430","3f55a70d-3fd3-4e9a-bbf0-799843640fe7","6c051698-6c89-475b-9927-a710eb6a6f75"],"products":["106f5da8-fd7e-413b-a8c8-e9769534586d","1796688656122-6c341541","1796688657032-4ac72be2","1796688657636-b8f2b38c","1796688658409-f1f08d10","1796688659043-5ab5363a","1796688659738-b48ac5ec","1796746695634-2f442462","1796747233914-2ce907e4","1796747329870-abbea787","1796747382597-b56d9d62","1796747486448-14251d6b","1796776517694-80a72279","1796776723402-c7d50186","1796776860690-71dd25c1","1796776907746-60c86301","1796776988720-d9edeca5","1796777129935-e00f4410","1796777302165-c0a85ffb","1796777443554-f5e6abf8","1796777666703-46cc0b67","1796777986756-92c25b0a","1796778170358-b6952a14","1796778271982-05f13cf8","1796778333168-bee8d122","1796778392594-25ee6c0c","1796778447265-631222f6","1796778493130-7dfe7485","1796820047117-6c2b283f","1796823628041-cc485bda","1796823882305-1bd5c2af","1796824051835-49e9518e","1796824182432-a1121f2a","1796824227277-c0406e66","1796824323839-69ca6113","1796824385270-6f30c444","1796824516408-8cc00999","1796824940446-f476ffe6","1796825098702-9b519473","1796825128258-82028bfb","1796825426913-6ca291da","1796825575465-6a63b9cf","1796827638547-aa584cfe","1796827745896-6171bede","1796828042195-dc37281a","1796828141981-4d5226d3","1796828286848-b01f5b63","1796828474919-2e234da8","1796828739218-ff1844a9","1796838996537-8e0a1fa6","1796839041304-948057bd","1796839097924-e458e297","1796839101955-93ce54a8","1796839224044-15bc33b4","1796839231134-e4c13ebe","1796839322275-d303f4ee","1796839423024-5d7a0a38","1796839473492-6fd64e76","1796839478468-45d1df9a","1796839583011-b1002363","1796839592625-041d87d0","1796839666978-824d88ed","1796839681486-7f6fad2c","1796839743804-df693678","1796839753047-e6f71dbb","1f630371-96e8-4c0d-9597-b56b45ca71ee","2c39efb7-9233-441f-9727-2eedd2f49cc0","2cebe9f5-61fa-48df-913e-318aea7b4211","43ecd342-de69-4277-adb9-908e47b0c478","49ad6f30-357c-451f-9c9f-022257d3eabf","6575d9d9-0859-4c97-82ab-9be94917a840","8e0ca5cd-8a57-4fad-876d-a10426acb438","9b288e4c-b89b-451f-91a4-6eeb7b8ed749","9d394c2e-7351-4c7c-bf2f-d4f2a507164c","a73f65f0-f5ee-4054-ae72-3734fa5a0037","bb76cf50-0c03-455b-a64b-4ca04ea94ec6","bc85a469-1f95-4652-90cc-bba5c41e3841","dfa4cfc1-76df-44fe-bf68-99ef861603fc"]};
+    const DRIP_IMG_US = new Set(Object.entries(DRIP_IMG_U).flatMap(([f, a]) => a.map(x => f + '/' + x)));
+    const DRIP_IMG_SS = new Set(Object.entries(DRIP_IMG_S).flatMap(([f, a]) => a.map(x => f + '/' + x)));
+    function dripImgResolve(s) {
+      let m = s.match(/\/storage\/v1\/object\/public\/drip-images\/(products|general|banners)\/([A-Za-z0-9-]+)\.(?:jpe?g|png|webp)(?:\?[^#]*)?$/);
+      let k = m ? m[1] + '/' + m[2] : null;
+      if (!k) { m = s.match(/^(?:https:\/\/(?:www\.)?dripsyr\.com)?\/assets\/img\/s\/(products|general|banners)_([A-Za-z0-9-]+)\.webp$/); k = m ? m[1] + '/' + m[2] : null; }
+      if (!k) { m = s.match(/^(?:https:\/\/(?:www\.)?dripsyr\.com)?\/assets\/img\/(product-p-\d+)\.webp$/); k = m ? 'img/' + m[1] : null; }
+      if (!k) return null;
+      const file = k.replace('/', '_') + '.webp';
+      if (DRIP_IMG_US.has(k)) return '/assets/img/u/' + file;
+      if (DRIP_IMG_SS.has(k)) return '/assets/img/s/' + file;
+      return null;
+    }
     function safeMediaUrl(url, fallback) {
       const s = String(url || '').trim();
       if (!s) return fallback;
+      const mapped = dripImgResolve(s);
+      if (mapped) return mapped;
       if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
       if (/^\/(assets\/)?[A-Za-z0-9._-]+\.(png|jpe?g|webp)$/.test(s)) return s;
       try {
@@ -2193,11 +2219,11 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       return `
         <div class="product-card ${widthClass} p-3 flex flex-col justify-between relative">
           <div>
-            <div class="relative aspect-square rounded-xl bg-stone-50/70 overflow-hidden mb-2.5 flex items-center justify-center">
+            <div class="relative aspect-square rounded-xl overflow-hidden mb-2.5 flex items-center justify-center" style="background:#FFF5F3">
               ${hasDiscount ? `<span class="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full brand-bg text-white text-[10px] font-extrabold">-${discountPct}%</span>` : ''}
               ${safeMediaUrl(p.image2, '') ? `<span class="absolute bottom-2 right-2 z-10 text-[10px] font-extrabold text-stone-600 bg-white/90 px-2 py-0.5 rounded-full border border-stone-100">2 صور</span>` : ''}
               ${safeBrand ? `<span class="absolute top-2 left-2 z-10 text-[10px] font-extrabold text-stone-500 bg-white/90 px-2 py-0.5 rounded-full border border-stone-100">${safeBrand}</span>` : ''}
-              <img src="${safeImg}" alt="${safeName}" loading="lazy" decoding="async" data-id="${safeId}" onclick="openQuickView(this.dataset.id)" class="w-full h-full object-contain p-2 cursor-pointer transition hover:scale-105">
+              <img src="${safeImg}" alt="${safeName}" loading="lazy" decoding="async" data-id="${safeId}" onclick="openQuickView(this.dataset.id)" class="w-full h-full object-contain cursor-pointer transition hover:scale-105">
               <div class="absolute bottom-2 left-2 flex flex-col gap-1.5 z-10">
                 <button type="button" data-id="${safeId}" onclick="toggleFavorite(this.dataset.id)" aria-label="مفضلة" class="w-8 h-8 rounded-full bg-white shadow border border-stone-100 flex items-center justify-center ${isFav ? 'brand-text' : 'text-stone-500 hover:text-stone-800'} transition">
                   <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
@@ -2212,7 +2238,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
               <span class="text-base font-black brand-text">${fmtUSD(p.price)}</span>
               ${hasDiscount ? `<span class="text-xs text-stone-400 line-through">${fmtUSD(p.oldPrice)}</span>` : ''}
             </div>
-            <div class="text-[11px] font-bold text-stone-500 mt-0.5 min-h-[1rem]" data-usd="${Number(p.price)}"></div>
+            ${getAdminSypRate() > 0 ? '' : `<div class="text-[11px] font-bold text-stone-500 mt-0.5 min-h-[1rem]" data-usd="${Number(p.price)}"></div>`}
           </div>
           <button type="button" ${outOfStock ? 'disabled' : ''} data-id="${safeId}" onclick="addToCart(this.dataset.id)" class="mt-3 w-full py-2.5 rounded-full text-xs font-extrabold transition flex items-center justify-center gap-1 ${outOfStock ? 'bg-stone-200 text-stone-500 cursor-not-allowed' : 'brand-bg brand-bg-hover text-white shadow-sm'}">
             ${outOfStock ? 'نفدت الكمية' : '<span>+ أضف إلى السلة</span>'}
@@ -2227,31 +2253,20 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       document.getElementById('dealsCarousel').innerHTML = deals.map(p => productCardHTML(p)).join('');
 
       const best = storeData.products.filter(p => p.isBestSeller);
-      document.getElementById('bestSellersSection').classList.toggle('hidden', best.length === 0);
+      // قسم «الأكثر طلباً» بيطلع بس إذا في 3 منتجات أو أكتر معلَّمة إنها الأكثر طلباً
+      document.getElementById('bestSellersSection').classList.toggle('hidden', best.length < 3);
       document.getElementById('bestSellersCarousel').innerHTML = (best.length ? best : storeData.products.slice(0, 6)).map(p => productCardHTML(p)).join('');
 
       const news = storeData.products.filter(p => p.isNew);
       document.getElementById('newArrivalsSection').classList.toggle('hidden', news.length === 0);
       document.getElementById('newArrivalsCarousel').innerHTML = (news.length ? news : storeData.products.slice(-4)).map(p => productCardHTML(p)).join('');
 
+      // منتجات كل قسم صارت بصفحة القسم؛ بالرئيسية منعرض بس أزرار الأقسام
       const dynBox = document.getElementById('dynamicCategorySections');
       dynBox.innerHTML = storeData.categories.map(cat => {
-        const items = storeData.products.filter(p => p.categoryId === cat.id);
-        if (!items.length) return '';
-        return `
-          <section class="max-w-6xl mx-auto px-4 py-4">
-            <div class="flex items-end justify-between mb-4">
-              <div>
-                <h2 class="text-xl font-black text-stone-900">${escapeHTML(cat.name)}</h2>
-                <div class="w-10 h-1 brand-bg rounded-full mt-1"></div>
-              </div>
-              <button type="button" data-id="${escapeHTML(cat.id)}" onclick="selectCategory(this.dataset.id)" class="text-xs font-bold px-3.5 py-1.5 rounded-full brand-soft-bg brand-text hover:opacity-85 transition">عرض المزيد</button>
-            </div>
-            <div class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 snap-x">
-              ${items.map(p => productCardHTML(p)).join('')}
-            </div>
-          </section>
-        `;
+        const n = storeData.products.filter(p => p.categoryId === cat.id).length;
+        if (!n) return '';
+        return `<button type="button" data-id="${escapeHTML(cat.id)}" onclick="selectCategory(this.dataset.id)" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-stone-200 text-sm font-bold text-stone-800 hover:border-stone-400 transition">${escapeHTML(cat.name)}<span class="text-[11px] font-extrabold brand-text brand-soft-bg px-2 py-0.5 rounded-full">${n}</span></button>`;
       }).join('');
 
       if (activeCategoryId) {
@@ -2341,7 +2356,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       }
       box.innerHTML = items.map(p => `
         <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200">
-          <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
+          <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain" style="background:#FFF5F3">
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 truncate">${escapeHTML(p.name)}</div>
             <div class="text-sm font-black brand-text mt-0.5">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}"></span></div>
@@ -3585,7 +3600,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         if (item.bundle) badges.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">ضمن البكج −${kbPercent()}%</span>`);
         return `
         <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 bg-white">
-          <img loading="lazy" decoding="async" src="${safeMediaUrl(item.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain bg-stone-50 p-1">
+          <img loading="lazy" decoding="async" src="${safeMediaUrl(item.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain" style="background:#FFF5F3">
           <div class="flex-1 min-w-0">
             <div class="text-xs font-bold text-stone-900 line-clamp-2">${escapeHTML(item.name)}</div>
             ${badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : ''}
@@ -4188,7 +4203,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       }
       box.innerHTML = matches.map(p => `
         <div data-id="${escapeHTML(p.id)}" onclick="closeAllOverlays(); openQuickView(this.dataset.id);" class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-stone-50 cursor-pointer border border-stone-100">
-          <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-12 h-12 rounded-xl object-contain bg-stone-50 p-1">
+          <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-12 h-12 rounded-xl object-contain" style="background:#FFF5F3">
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold text-stone-900 truncate">${escapeHTML(p.name)}</div>
             <div class="text-xs font-black brand-text">${fmtUSD(p.price)} <span class="text-[11px] font-bold text-stone-500 mr-1" data-usd="${Number(p.price)}"></span></div>
@@ -5400,7 +5415,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         main = `
           <div class="rounded-2xl border border-stone-200 p-3 space-y-3">
             <div class="flex items-center gap-3">
-              <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-cover bg-stone-100">
+              <img loading="lazy" decoding="async" src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" class="w-16 h-16 rounded-xl object-contain" style="background:#FFF5F3">
               <div class="min-w-0 flex-1"><div class="text-sm font-black text-stone-900">${escapeHTML(p.name)}</div><div class="text-xs font-extrabold brand-text">${moMoney(o, unit)}</div></div>
             </div>
             ${colors.length ? `<div class="flex flex-wrap gap-1.5">${colors.map(c => `<button type="button" data-v="${escapeHTML(c.name)}" onclick="moAddPick('color', this.dataset.v)" ${getProductEffectiveStock(p, c.name, pick.weight) <= 0 ? 'disabled' : ''} class="px-3 h-8 rounded-full border text-xs font-bold disabled:opacity-30 ${pick.color === c.name ? 'brand-bg text-white border-transparent' : 'border-stone-200'}">${escapeHTML(c.name)}</button>`).join('')}</div>` : ''}
@@ -5428,7 +5443,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="space-y-2">
             ${list.length ? list.map(p => `
               <button type="button" data-id="${escapeHTML(p.id)}" onclick="moAddChoose(this.dataset.id)" class="w-full flex items-center gap-3 rounded-2xl border border-stone-200 p-2 text-right hover:border-stone-400">
-                <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" loading="lazy" class="w-12 h-12 rounded-xl object-cover bg-stone-100 shrink-0">
+                <img src="${safeMediaUrl(p.image, ASSETS.v60)}" alt="" loading="lazy" class="w-12 h-12 rounded-xl object-contain shrink-0" style="background:#FFF5F3">
                 <span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-stone-900 truncate">${escapeHTML(p.name)}</span><span class="block text-xs font-bold brand-text">${moMoney(o, Number(p.price) || 0)}</span></span>
                 <span class="w-8 h-8 rounded-full brand-soft-bg flex items-center justify-center shrink-0"><i data-lucide="plus" class="w-4 h-4 brand-text"></i></span>
               </button>`).join('') : '<div class="py-6 text-center text-xs font-bold text-stone-400">ما لقينا منتج بهالاسم</div>'}
