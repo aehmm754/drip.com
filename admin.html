@@ -85,7 +85,7 @@
       .no-print { display: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="/assets/tw-admin.css?v=6a38b625">
+  <link rel="stylesheet" href="/assets/tw-admin.css?v=6d44fbf5">
 </head>
 <body class="pb-24">
 
@@ -464,9 +464,9 @@
             <input id="sfShamQr" type="hidden">
             <label class="block text-xs font-bold text-stone-600 mt-3 mb-1">أجرة التوصيل الافتراضية ($)</label>
             <input id="sfShipping" type="number" step="0.5" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none">
-            <label class="block text-xs font-bold text-stone-600 mt-3 mb-1">رسوم إضافية على كل شحنة بابل (ل.س — العملة القديمة)</label>
-            <input id="sfBabelSurcharge" type="number" step="500" min="0" max="1000000" placeholder="15000" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none" dir="ltr">
-            <div class="text-[11px] text-stone-400 mt-1">تُضاف تلقائياً على أجرة بابل للزبون وتُحسب على السيرفر (الافتراضي 15,000).</div>
+            <label class="block text-xs font-bold text-stone-600 mt-3 mb-1">رسوم إضافية لك فوق أجرة بابل (ل.س — العملة القديمة)</label>
+            <input id="sfBabelSurcharge" type="number" step="500" min="0" max="1000000" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none" dir="ltr">
+            <div class="text-[11px] text-stone-400 mt-1">أجرة بابل الحقيقية (شحن + توصيل + استلام الطرد من المحل) بتنحسب لحالها وبتنطلب من الزبون مرة وحدة. هالرسوم بتنضاف فوقها وبتوصلك ضمن مبلغ التحصيل، فخليها 0 إذا ما بدك تزيد شي.</div>
             <label class="mt-3 flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border border-stone-200 bg-white cursor-pointer">
               <span class="text-xs font-bold text-stone-700">توصيل دمشق وريفها عبر وديلي (دراجة نارية: فوري / توفيري)</span>
               <input id="sfWadily" type="checkbox" class="w-5 h-5 accent-[#9A3815]">
@@ -1795,8 +1795,13 @@
 
     function formatSyrianPhoneForBabel(rawPhone) {
       let digits = String(rawPhone || '').replace(/\D/g, '');
-      if (digits.startsWith('00963')) digits = digits.slice(5);
-      else if (digits.startsWith('963')) digits = digits.slice(3);
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('963')) digits = digits.slice(3);
+      else if (digits.length > 10) {
+        // رقم أجنبي (مثلاً إمارات 971 / سعودية 966 / تركيا 90): بابل بدها رمز الدولة لحال والرقم لحال
+        const cc = ['971', '966', '965', '974', '973', '968', '962', '961', '964', '90', '20', '49', '46', '31', '33', '44', '1'].find(c => digits.startsWith(c));
+        if (cc) return { country: cc, phone: digits.slice(cc.length) };
+      }
       if (digits.startsWith('0')) digits = digits.slice(1);
       return { country: '963', phone: digits };
     }
@@ -1810,16 +1815,16 @@
       return Math.max(0.25, Number(total.toFixed(2)));
     }
 
-    function calcBabelCodPayload(order) {
+    function calcBabelCodPayload(order, realBabelFee) {
       const currency = String(order.shippingCurrency || 'SYP').toUpperCase();
       const isNewSYP = Boolean(order.isNewSyp);
       if (order.paymentMethod === 'shamcash') {
         return { amount: 0, currency, isNewSYP };
       }
       const totalUsd = Number(order.total) || 0;
-      // الزبون يدفع أجرة بابل للمندوب مباشرة (payer: receiver) — فنطرحها من مبلغ التحصيل
-      // حتى لا تُحسب مرتين. الرسوم الإضافية تبقى ضمن التحصيل وتصل للمتجر.
-      const babelFee = Math.max(0, Number(order.shippingCost) || 0);
+      // الزبون بيدفع أجرة بابل للمندوب مباشرة (payer: receiver)، فمنطرح أجرة بابل «الحقيقية» لهالشحنة
+      // (فيها أجرة الاستلام من المحل) من مبلغ التحصيل — هيك الزبون بيدفع بالضبط الإجمالي اللي شافه بالموقع.
+      const babelFee = Math.max(0, Number(realBabelFee != null ? realBabelFee : order.shippingCost) || 0);
       if (currency === 'USD') {
         return { amount: Math.max(0, Number((totalUsd - babelFee).toFixed(2))), currency: 'USD', isNewSYP: false };
       }
@@ -1981,10 +1986,13 @@
               </div>
               <div class="text-[11px] text-stone-600 font-bold flex items-center gap-1.5 flex-wrap">
                 <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 brand-text font-extrabold">${o.deliveryType === 'branch' ? 'استلام من الفرع' : 'توصيل للبيت (مندوب)'}</span>${isCancelledShip ? '<span class="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 font-extrabold">تم إلغاء الشحنة السابقة</span>' : ''}
-                <span>${shipLabel ? `أجرة بابل: ${escapeHTML(shipLabel)} — ` : ''}${Number(o.shippingSurchargeSyp) > 0 ? `رسوم إضافية: ${Math.round(Number(o.shippingSurchargeSyp)).toLocaleString('en-US')} ل.س — ` : ''}الوزن: ${calcOrderWeightKg(o)} كغ</span>
+                <span>${shipLabel ? `أجرة بابل: ${escapeHTML(shipLabel)} — ` : ''}${Number(o.shippingSurchargeSyp) > 0 ? `رسوم إضافية: ${Math.round(Number(o.shippingSurchargeSyp) / (o.isNewSyp ? 100 : 1)).toLocaleString('en-US')} ل.س — ` : ''}الوزن: ${calcOrderWeightKg(o)} كغ</span>
               </div>
             </div>
-            <button type="button" data-id="${safeId}" onclick="sendOrderToBabel(this.dataset.id, this)" class="px-3.5 py-2 rounded-xl brand-bg brand-bg-hover text-white text-xs font-extrabold shadow-xs transition">إرسال إلى Babel Express</button>
+            <div class="flex items-center gap-2">
+              <button type="button" data-id="${safeId}" onclick="linkBabelAwb(this.dataset.id)" class="px-3 py-2 rounded-xl bg-white border border-orange-200 text-[11px] font-extrabold text-stone-700 hover:bg-orange-50 transition">عندي رقم بوليصة</button>
+              <button type="button" data-id="${safeId}" onclick="sendOrderToBabel(this.dataset.id, this)" class="px-3.5 py-2 rounded-xl brand-bg brand-bg-hover text-white text-xs font-extrabold shadow-xs transition">إرسال إلى Babel Express</button>
+            </div>
           </div>
         `;
       }
@@ -2028,9 +2036,22 @@
       }
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'جارٍ الإرسال...'; }
       try {
-        const codObj = calcBabelCodPayload(ord);
-        const itemsSummary = (ord.items || []).map(it => `${it.name} x${it.qty}`).join('، ') || 'منتجات متجر Drip';
         const apiDeliveryType = (ord.deliveryType === 'branch' || ord.deliveryType === 'hub') ? 'hub' : 'address';
+        const weightKg = calcOrderWeightKg(ord);
+        // أجرة بابل الحقيقية لهالشحنة بالذات (شحن + توصيل + استلام من المحل) — مو التسعيرة القديمة وقت الطلب
+        const q = await callBabelProxyAdmin('/calculatePrice', {
+          delivery: {
+            receiver: { neighbourhood: { id: Number(ord.babelNeighbourhoodId) } },
+            type: 'box', parts: [{ weight: weightKg }], deliveryType: apiDeliveryType, pickupType: 'address', payer: 'receiver'
+          }
+        });
+        let realFee = Number(q && q.price);
+        if (!Number.isFinite(realFee) || realFee < 0) throw new Error('تعذّر حساب أجرة بابل الحالية، جرّب مرة تانية');
+        const codIsNew = Boolean(ord.isNewSyp);
+        if (String(q.currency || 'SYP').toUpperCase() === 'SYP' && Boolean(q.isNewSYP) !== codIsNew) realFee = codIsNew ? realFee / 100 : realFee * 100;
+        const prepaid = ord.paymentMethod === 'shamcash';
+        const codObj = calcBabelCodPayload(ord, realFee);
+        const itemsSummary = (ord.items || []).map(it => `${it.name} x${it.qty}`).join('، ') || 'منتجات متجر Drip';
         const payload = {
           shipment: {
             reference: String(ord.id),
@@ -2043,11 +2064,12 @@
             type: 'box',
             contents: itemsSummary,
             description: itemsSummary,
-            parts: [{ weight: calcOrderWeightKg(ord) }],
+            parts: [{ weight: weightKg }],
             pickupType: 'address',
             deliveryType: apiDeliveryType,
-            // الزبون يدفع أجرة بابل للمندوب + مبلغ التحصيل (المنتجات + الرسوم الإضافية)
-            payer: 'receiver',
+            // الدفع عند الاستلام: الزبون بيدفع للمندوب التحصيل + أجرة بابل = إجمالي الموقع بالضبط
+            // شام كاش: الزبون دفع كل شي سلفاً (مع الشحن) فبابل بتاخد أجرتها من حساب المتجر، مو من الزبون مرة تانية
+            payer: prepaid ? 'reseller' : 'receiver',
             cod: codObj,
             notes: ord.notes || ('طلب متجر Drip رقم ' + ord.id)
           }
@@ -2060,10 +2082,40 @@
         ord.status = 'shipped';
         try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
         renderOrders();
-        showToast('تم إنشاء الشحنة بنجاح برقم تتبع: ' + ord.awbNumber);
+        const n = v => Math.round(Number(v) || 0).toLocaleString('en-US');
+        showToast(prepaid
+          ? `تم إنشاء الشحنة ${ord.awbNumber} — مدفوعة سلفاً، أجرة بابل ${n(realFee)} ل.س من حساب المتجر`
+          : `تم إنشاء الشحنة ${ord.awbNumber} — الزبون بيدفع للمندوب ${n(codObj.amount + realFee)} ل.س (تحصيل ${n(codObj.amount)} + أجرة بابل ${n(realFee)})`);
       } catch (e) {
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'إرسال إلى Babel Express'; }
-        showToast(e.message || 'تعذر إنشاء الشحنة عبر بابل إكسبريس');
+        const msg = String((e && e.message) || '');
+        if (/used in another shipment/i.test(msg)) {
+          // الشحنة منشأة من قبل عند بابل بس رقمها ما انحفظ عندنا — لا تنعمل شحنة تانية (بتندفع الأجرة مرتين)
+          showToast('هالطلب إله شحنة من قبل عند بابل. لا تعمل شحنة جديدة؛ حط رقم البوليصة من تطبيق بابل');
+          linkBabelAwb(oid);
+          return;
+        }
+        showToast(msg || 'تعذر إنشاء الشحنة عبر بابل إكسبريس');
+      }
+    }
+
+    // ربط رقم بوليصة موجود عند بابل بالطلب (للشحنات اللي انعملت وما انحفظ رقمها)
+    async function linkBabelAwb(oid) {
+      const ord = storeData.orders.find(o => o.id === oid);
+      if (!ord) return;
+      const awb = String(window.prompt('رقم البوليصة (AWB) من تطبيق بابل لهالطلب ' + oid + ':', '') || '').replace(/\s+/g, '');
+      if (!awb) return;
+      if (!/^[A-Za-z0-9-]{4,64}$/.test(awb)) { showToast('رقم البوليصة غير صالح'); return; }
+      try {
+        const data = await callBabelProxyAdmin('/linkAwb', { awb }, ord.id);
+        ord.awbNumber = awb;
+        ord.shippingStatus = data.shipping_status || 'تم إنشاء الشحنة';
+        if (['new', 'confirmed'].includes(ord.status)) ord.status = 'shipped';
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(storeData)); } catch (e) {}
+        renderOrders();
+        showToast('انربطت البوليصة ' + awb + ' بالطلب');
+      } catch (e) {
+        showToast((e && e.message) || 'تعذّر ربط رقم البوليصة');
       }
     }
 
