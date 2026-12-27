@@ -211,5 +211,28 @@
       "destination": "/admin.html",
       "permanent": false
     }
-  ]
+  ],
+  "images": {
+    "sizes": [
+      640,
+      828,
+      1080
+    ],
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "^biuhdyjzekfxyoxkewvg\\.supabase\\.co$",
+        "port": "",
+        "pathname": "^/storage/v1/object/public/drip-images/.*$",
+        "search": ""
+      }
+    ],
+    "minimumCacheTTL": 2678400,
+    "formats": [
+      "image/webp"
+    ],
+    "qualities": [
+      75
+    ]
+  }
 }
