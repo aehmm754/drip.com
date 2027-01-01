@@ -76,19 +76,6 @@
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
-    },
-    {
-      "source": "/orders.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, max-age=0"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
     }
   ],
   "redirects": [
@@ -226,24 +213,7 @@
     },
     {
       "source": "/orders.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "dripsyr.com"
-        }
-      ],
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/orders.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.dripsyr.com"
-        }
-      ],
-      "destination": "/",
+      "destination": "/admin.html",
       "permanent": false
     }
   ],
