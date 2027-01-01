@@ -274,6 +274,10 @@
     {
       "source": "/api/t/:path*",
       "destination": "https://drip-temp-api.qasioun-coffee.workers.dev/:path*"
+    },
+    {
+      "source": "/api/ph/:path*",
+      "destination": "https://photon.komoot.io/:path*"
     }
   ]
 }

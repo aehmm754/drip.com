@@ -1832,8 +1832,30 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         sub: String(r.sub || '').slice(0, 140), label: String(r.label || ''), isArea: !!r.isArea
       })).filter(r => r.name && inDamBox(r.lat, r.lng));
     }
-    function photonSearch(q, signal) { return placeRpc('drip_place_search', { p_q: q }, signal); }
-    function overpassLandmarks(lat, lng) { return placeRpc('drip_place_landmarks', { p_lat: lat, p_lng: lng }); }
+    function photonSearch(q, signal) { return tmp.on ? tmpPlaces({ q }, signal) : placeRpc('drip_place_search', { p_q: q }, signal); }
+    function overpassLandmarks(lat, lng) { return tmp.on ? tmpPlaces({ lat, lng }) : placeRpc('drip_place_landmarks', { p_lat: lat, p_lng: lng }); }
+
+    // الوضع المؤقت: البحث بيمر من رابط الموقع نفسه لخدمة Photon (OpenStreetMap)
+    const TMP_PLACE_LABELS = { fuel: 'كازية', place_of_worship: 'جامع / كنيسة', hospital: 'مشفى', clinic: 'مستوصف', school: 'مدرسة', university: 'جامعة', college: 'معهد', kindergarten: 'روضة', bank: 'بنك', pharmacy: 'صيدلية', marketplace: 'سوق', police: 'مخفر', townhall: 'بلدية', restaurant: 'مطعم', cafe: 'مقهى', fast_food: 'مطعم', mall: 'مول', supermarket: 'سوبرماركت', square: 'ساحة', park: 'حديقة', bus_station: 'كراج', post_office: 'بريد', hotel: 'فندق', stadium: 'ملعب', bakery: 'فرن', town: 'بلدة', village: 'قرية', suburb: 'حي', neighbourhood: 'حي', quarter: 'حي', city: 'مدينة', hamlet: 'قرية', subdistrict: 'ناحية' };
+    const TMP_PLACE_RANK = ['square', 'fuel', 'mall', 'hospital', 'place_of_worship', 'university', 'marketplace', 'park', 'bus_station', 'townhall', 'school', 'police', 'bank', 'supermarket', 'bakery', 'clinic', 'pharmacy', 'hotel', 'restaurant', 'cafe', 'kindergarten'];
+    const TMP_PLACE_TAGS = ['amenity:fuel', 'amenity:place_of_worship', 'amenity:hospital', 'amenity:clinic', 'amenity:school', 'amenity:university', 'amenity:college', 'amenity:bank', 'amenity:pharmacy', 'amenity:marketplace', 'amenity:police', 'amenity:townhall', 'amenity:bus_station', 'amenity:restaurant', 'amenity:cafe', 'place:square', 'shop:mall', 'shop:supermarket', 'shop:bakery', 'leisure:park', 'leisure:stadium', 'tourism:hotel'];
+    async function tmpPlaces({ q, lat, lng }, signal) {
+      const near = q === undefined;
+      const url = near
+        ? `/api/ph/reverse?limit=50&radius=2&lang=default&lat=${lat}&lon=${lng}` + TMP_PLACE_TAGS.map(t => '&osm_tag=' + t).join('')
+        : '/api/ph/api?limit=14&lang=default&lat=33.5138&lon=36.2765&bbox=35.75,32.85,37.35,34.1&q=' + encodeURIComponent(q);
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error('search');
+      const seen = new Set();
+      return ((await res.json()).features || []).map((e, i) => {
+        const p = e.properties || {}, c = (e.geometry && e.geometry.coordinates) || [];
+        const r = { lat: Number(c[1]), lng: Number(c[0]), name: cleanPlaceQuery(p.name || p.street).slice(0, 90), label: TMP_PLACE_LABELS[p.osm_value] || '', isArea: p.osm_key === 'place' || p.osm_key === 'boundary' };
+        r.sub = [...new Set([p.street, p.district, p.locality, p.city, p.county, p.state].filter(v => v && v !== r.name))].join(' - ').slice(0, 140);
+        const k = TMP_PLACE_RANK.indexOf(p.osm_value);
+        r.score = near ? (k < 0 ? 30 : k + 1) * 0.12 + Math.hypot((r.lat - lat) * 111, (r.lng - lng) * 92) : (r.isArea ? 0 : 100) + i;
+        return r;
+      }).filter(r => r.name && inDamBox(r.lat, r.lng) && !seen.has(r.name) && seen.add(r.name)).sort((a, b) => a.score - b.score).slice(0, near ? 15 : 10);
+    }
 
     function sugRowHTML(r, i, icon) {
       return `<button type="button" data-i="${i}" class="place-sug">
