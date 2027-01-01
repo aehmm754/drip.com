@@ -942,13 +942,13 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
                     <option value="">اختر المحافظة</option>
                   </select>
                 </div>
-                <div>
+                <div id="babelAreaCell">
                   <label class="block text-[11px] font-bold text-stone-600 mb-1">المنطقة *</label>
                   <select id="babelAreaSelect" onchange="onBabelAreaChange(this.value)" disabled class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white outline-none disabled:bg-stone-100 disabled:text-stone-400">
                     <option value="">اختر المنطقة</option>
                   </select>
                 </div>
-                <div>
+                <div id="babelNbCell">
                   <label class="block text-[11px] font-bold text-stone-600 mb-1">الحي *</label>
                   <select id="babelNeighbourhoodSelect" onchange="onBabelNeighbourhoodChange(this.value)" disabled class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white outline-none disabled:bg-stone-100 disabled:text-stone-400">
                     <option value="">اختر الحي</option>
@@ -960,6 +960,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
                 <label id="chkGovAddressLabel" class="block text-[11px] font-bold text-stone-600 mb-1">العنوان التفصيلي للشحن *</label>
                 <input id="chkGovAddress" type="text" maxlength="160" placeholder="الشارع، البناء، أقرب علامة مميزة" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs outline-none focus:border-stone-500">
               </div>
+
+              <div id="babelManualNote" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-[11.5px] font-bold text-amber-900 leading-relaxed">أجرة بابل تختلف حسب المنطقة. سنؤكدها معك قبل إرسال الشحنة، وتدفعها للمندوب عند الاستلام فوق إجمالي الطلب.</div>
 
               <div id="babelServiceAlert" class="hidden rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-bold text-red-700"></div>
 
@@ -1457,6 +1459,94 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       return { url, key, enabled: Boolean(url && key && url.startsWith('https://')) };
     }
 
+    // ===== الوضع المؤقت: إذا Supabase موقوف (402) بتمشي الطلبات على خادم Cloudflare، وبيرجع كل شي لحاله أول ما يرجع Supabase =====
+    const TMP_API = '/api/t';
+    const TMP_ORDERS_KEY = 'drip_tmp_orders_v1';
+    const tmp = { on: false, babel: false, at: 0, p: null, sig: '', ref: '' };
+    const tmpManualGov = () => tmp.on && !tmp.babel;
+    function tmpCheck() {
+      if (tmp.p) return tmp.p;
+      if (tmp.at && Date.now() - tmp.at < 60000) return Promise.resolve(tmp.on);
+      tmp.p = fetch(TMP_API + '/status', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+        tmp.p = null;
+        if (d && typeof d.down === 'boolean') { tmp.at = Date.now(); setTmpMode(d.down, d.babel === true); }
+        return tmp.on;
+      });
+      return tmp.p;
+    }
+    async function sbFetch(u, opts = {}) {
+      const path = u.slice(u.indexOf('.supabase.co') + 12);
+      if (tmp.on && Date.now() - tmp.at > 300000) await tmpCheck();
+      if (!tmp.on) {
+        let res = null, err = null;
+        try { res = await fetch(u, opts); } catch (e) { err = e; }
+        if (res && res.status !== 402) return res;
+        if (err && err.name === 'AbortError') throw err;
+        if (!(await tmpCheck())) { if (res) return res; throw err; }
+      }
+      // بيانات حسابات الزباين ما بتنبعت للخادم المؤقت أبداً
+      if (/\/rpc\/(customer_|save_push)|\/send-drip-push/.test(path)) {
+        return new Response(JSON.stringify({ message: 'حسابات الزبائن متوقفة مؤقتاً وسترجع قريباً' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+      }
+      const r = await fetch(TMP_API + path, { method: opts.method || 'GET', headers: opts.body ? { 'Content-Type': 'application/json' } : {}, body: opts.body, signal: opts.signal, cache: 'no-store' });
+      if (r.status === 409 && r.headers.get('X-Drip-Up')) {
+        tmp.at = Date.now();
+        setTmpMode(false, false);
+        if (!opts.body) return fetch(u, opts);
+      }
+      return r;
+    }
+    function setTmpMode(on, babel) {
+      if (tmp.on === on && tmp.babel === babel) return;
+      tmp.on = on;
+      tmp.babel = babel;
+      // التسعيرات القديمة بتخص الخادم التاني، فلازم تنحسب من جديد
+      Object.assign(babelShippingState, { cities: [], areas: [], neighbourhoods: [], cityId: null, cityName: '', areaId: null, areaName: '', neighbourhoodId: null, neighbourhoodName: '', hasService: true, calculated: false, quoteId: '', price: 0, usdEquivalent: 0 });
+      [['babelAreaSelect', 'اختر المنطقة'], ['babelNeighbourhoodSelect', 'اختر الحي']].forEach(([id, t]) => { const el = document.getElementById(id); el.innerHTML = `<option value="">${t}</option>`; el.disabled = true; });
+      selectBabelDeliveryType(babelShippingState.deliveryType);
+      updateBabelPriceUI();
+      if (babelShippingState.mode === 'governorates') loadBabelCities();
+      if (wadilyState.quoteId || wadilyState.error) { resetWadilyQuote(); scheduleWadilyQuote(); }
+      renderCartDrawer();
+      syncCheckoutTotalsUI();
+      const wa = document.getElementById('confWhatsappLink');
+      wa.querySelector('span').textContent = on ? 'أرسل لنا رقم طلبك عبر واتساب' : 'متابعة الطلب عبر واتساب';
+      if (!document.getElementById('myOrdersOverlay').classList.contains('hidden')) renderMyOrders(true);
+    }
+    function tmpOrderRef(payload) {
+      const sig = JSON.stringify({ ...payload, receipt_path: '', wadily_quote_id: '', shipping_quote_id: '' });
+      if (sig !== tmp.sig || !tmp.ref) {
+        const h = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+        tmp.sig = sig;
+        tmp.ref = [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
+      }
+      return tmp.ref;
+    }
+    async function renderTmpOrders() {
+      const body = document.getElementById('moBody');
+      document.getElementById('moSub').textContent = '';
+      const ids = loadLocal(TMP_ORDERS_KEY, []).filter(x => /^DRP-\d{6,10}$/.test(x)).slice(0, 6);
+      const waNum = (storeData.settings.whatsapp || '963949084316').replace(/\D/g, '');
+      body.innerHTML = `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-4 text-right space-y-3">
+          <div class="text-sm font-black text-stone-900">حسابات الزبائن متوقفة لأيام قليلة</div>
+          <p class="text-xs font-bold text-stone-500 leading-relaxed">المتجر يستقبل الطلبات بشكل عادي، وحسابك وطلباتك السابقة محفوظة وسترجع كما كانت. لتعديل طلب أو إلغائه راسلنا عبر واتساب.</p>
+          <a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-full bg-[#25D366] text-white font-extrabold text-sm flex items-center justify-center gap-2">راسلنا عبر واتساب</a>
+          <button type="button" onclick="openPhoneTrackSearch()" class="w-full py-3 rounded-full border border-stone-300 text-sm font-extrabold text-stone-700">تتبع طلب برقم الطلب أو الجوال</button>
+        </div>
+        <div id="moList" class="space-y-3"></div>`;
+      if (!ids.length) return;
+      const { url } = getSupaCreds();
+      const rows = (await Promise.all(ids.map(id => sbFetch(`${url}/rest/v1/rpc/track_drip_order`, { method: 'POST', body: JSON.stringify({ p_query: id }) }).then(r => r.json()).catch(() => [])))).flat().filter(o => o && o.id);
+      const list = document.getElementById('moList');
+      if (!list || !tmp.on) return;
+      list.innerHTML = rows.map(o => `
+        <div class="bg-white rounded-3xl border border-stone-200/70 p-4 shadow-sm flex items-center justify-between gap-2">
+          <div><div class="text-sm font-black brand-text" dir="ltr">${escapeHTML(o.id)}</div><div class="text-[11px] font-bold text-stone-400 mt-0.5">${escapeHTML(o.order_date || '')} · ${fmtSYP(o.total)}</div></div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full brand-soft-bg brand-text">${ORDER_STATUS_LABEL[o.status] || ''}</span>
+        </div>`).join('');
+    }
+
     function loadStoreData() {
       const saved = loadLocal(STORE_KEY, null);
       if (!saved) {
@@ -1497,7 +1587,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       try {
         let remoteUpdatedAt = '';
         if (!force && hasCachedStore && meta.updatedAt) {
-          const headRes = await fetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=updated_at`, {
+          const headRes = await sbFetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=updated_at`, {
             headers: supaHeaders(key)
           });
           if (headRes.ok) {
@@ -1509,11 +1599,14 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
             }
           }
         }
-        const res = await fetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=payload,updated_at`, {
+        const res = await sbFetch(`${url}/rest/v1/drip_store_public?id=eq.main&select=payload,updated_at`, {
           headers: supaHeaders(key)
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
+        }).catch(() => null);
+        let rows = res && res.ok ? await res.json().catch(() => null) : null;
+        if (!(rows && rows[0] && rows[0].payload) && storeData.products[0] && storeData.products[0].id === 'p1') {
+          const fb = await fetch('/assets/store-fallback.json');
+          if (fb.ok) rows = [{ payload: await fb.json(), updated_at: 'fallback' }];
+        }
         if (rows && rows[0] && rows[0].payload) {
           const pub = sanitizeObject(rows[0].payload);
           if (Array.isArray(pub.products)) checkNewProductsAndNotify(pub.products);
@@ -1727,7 +1820,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     async function placeRpc(fn, args, signal) {
       const { url, key, enabled } = getSupaCreds();
       if (!enabled) throw new Error('offline');
-      const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      const res = await sbFetch(`${url}/rest/v1/rpc/${fn}`, {
         method: 'POST', signal,
         headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
         body: JSON.stringify(args)
@@ -1922,7 +2015,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         if (enabled && subJson && subJson.endpoint) {
           const cust = role === 'customer' ? getCustomer() : null;
           if (cust) {
-            await fetch(`${url}/rest/v1/rpc/customer_save_push`, {
+            await sbFetch(`${url}/rest/v1/rpc/customer_save_push`, {
               method: 'POST',
               headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
               body: JSON.stringify({
@@ -1932,7 +2025,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
                 p_auth: (subJson.keys && subJson.keys.auth) || ''
               })
             }).catch(() => {});
-          } else await fetch(`${url}/rest/v1/rpc/save_push_subscription`, {
+          } else await sbFetch(`${url}/rest/v1/rpc/save_push_subscription`, {
             method: 'POST',
             headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
             body: JSON.stringify({
@@ -1980,7 +2073,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
       });
-      if (busy) return;
+      if (busy || tmp.on) return;
       const state = loadLocal(NOTIF_DISMISSED_KEY, '');
       if (state === 'granted') return;
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -2000,7 +2093,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (!enabled) return;
       lastBroadcastCheckAt = now;
       try {
-        const res = await fetch(`${url}/rest/v1/drip_broadcasts?select=id,title,body&order=created_at.desc&limit=1`, {
+        const res = await sbFetch(`${url}/rest/v1/drip_broadcasts?select=id,title,body&order=created_at.desc&limit=1`, {
           headers: supaHeaders(key)
         });
         if (!res.ok) return;
@@ -3122,7 +3215,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     async function callBabelProxy(action, payload = {}) {
       const { url, key, enabled } = getSupaCreds();
       if (!enabled) throw new Error('خدمة الشحن غير متصلة بالخادم حالياً');
-      const res = await fetch(`${url}/functions/v1/babel-proxy`, {
+      const res = await sbFetch(`${url}/functions/v1/babel-proxy`, {
         method: 'POST',
         headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ action, payload })
@@ -3153,6 +3246,15 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const weightEl = document.getElementById('babelWeightInfo');
       const priceEl = document.getElementById('babelPriceDisplay');
       const usdEl = document.getElementById('babelPriceUsdDisplay');
+      const manual = tmpManualGov();
+      ['babelAreaCell', 'babelNbCell', 'babelGpsBtn'].forEach(id => document.getElementById(id).classList.toggle('hidden', manual));
+      document.getElementById('babelManualNote').classList.toggle('hidden', !manual);
+      if (manual) {
+        const a = document.getElementById('chkGovAddress');
+        a.required = babelShippingState.mode === 'governorates';
+        a.placeholder = 'المنطقة، الحي، الشارع، أقرب علامة مميزة';
+        document.getElementById('chkGovAddressLabel').textContent = babelShippingState.deliveryType === 'branch' ? 'منطقتك وأقرب فرع لك *' : 'المنطقة والعنوان التفصيلي *';
+      }
       if (weightEl) weightEl.textContent = `الوزن التقديري للسلة: ${calcCartWeightKg()} كغ`;
       if (!priceEl || !usdEl) return;
       if (babelShippingState.loading) {
@@ -3160,6 +3262,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         usdEl.textContent = '';
         return;
       }
+      if (manual) { priceEl.textContent = 'نؤكدها معك'; usdEl.textContent = ''; return; }
       if (!babelShippingState.calculated) {
         priceEl.textContent = babelShippingState.hasService ? 'اختر الحي لحساب الأجرة' : 'الخدمة غير متوفرة';
         usdEl.textContent = '';
@@ -3216,6 +3319,13 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     async function loadBabelCities() {
       const citySel = document.getElementById('babelCitySelect');
       if (!citySel) return;
+      if (tmpManualGov()) {
+        babelShippingState.cities = ['حلب', 'حمص', 'حماة', 'اللاذقية', 'طرطوس', 'إدلب', 'درعا', 'السويداء', 'القنيطرة', 'دير الزور', 'الحسكة', 'الرقة'].map((name, i) => ({ id: i + 1, name }));
+        citySel.innerHTML = '<option value="">اختر المحافظة</option>' + babelShippingState.cities.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        citySel.disabled = false;
+        setBabelAlert('');
+        return;
+      }
       citySel.innerHTML = '<option value="">جارٍ تحميل المحافظات...</option>';
       citySel.disabled = true;
       setBabelAlert('');
@@ -3252,6 +3362,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       renderCartDrawer();
       syncCheckoutTotalsUI();
 
+      if (tmpManualGov()) return;
       nbSel.innerHTML = '<option value="">اختر الحي</option>';
       nbSel.disabled = true;
       if (!babelShippingState.cityId) {
@@ -3447,6 +3558,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (babelShippingState.mode === 'governorates' && babelShippingState.neighbourhoodId && babelShippingState.hasService) {
         calculateBabelShippingPrice();
       }
+      if (tmpManualGov()) updateBabelPriceUI();
     }
 
     async function calculateBabelShippingPrice() {
@@ -3533,7 +3645,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
       if (enabled) {
         try {
-          const res = await fetch(`${url}/rest/v1/rpc/validate_drip_coupon`, {
+          const res = await sbFetch(`${url}/rest/v1/rpc/validate_drip_coupon`, {
             method: 'POST',
             headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
             body: JSON.stringify({ p_code: code, p_items: totalItems })
@@ -3623,7 +3735,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       updateCodFeeUI();
       renderWadilyBox();
       document.getElementById('cartShipping').textContent = babelShippingState.mode === 'governorates'
-        ? (babelShippingState.calculated ? formatBabelCurrencyLabel(babelShippingState.price, babelShippingState.currency, babelShippingState.isNewSYP) : 'يُحسب حسب الحي')
+        ? (babelShippingState.calculated ? formatBabelCurrencyLabel(babelShippingState.price, babelShippingState.currency, babelShippingState.isNewSYP) : (tmpManualGov() ? 'نؤكدها معك' : 'يُحسب حسب الحي'))
         : (isWadilyEnabled() && !selectedWadilyService() ? 'حسب موقعك' : (shipping === 0 ? 'مجاني' : money(shipping)));
       document.getElementById('cartTotal').textContent = money(total);
       const ctSyp = document.getElementById('cartTotalSyp');
@@ -3732,7 +3844,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
     async function uploadReceiptToServer(dataUrl) {
       const { url, key } = getSupaCreds();
-      const res = await fetch(`${url}/functions/v1/drip-receipts`, {
+      const res = await sbFetch(`${url}/functions/v1/drip-receipts`, {
         method: 'POST',
         headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ action: 'upload', dataUrl })
@@ -3768,7 +3880,11 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const isGov = babelShippingState.mode === 'governorates';
       const parsedNbId = Number(babelShippingState.neighbourhoodId);
       const parsedBabelPrice = Number(babelShippingState.price);
-      if (isGov) {
+      const manualGov = isGov && tmpManualGov();
+      if (manualGov) {
+        if (!babelShippingState.cityId) { showToast('يرجى اختيار المحافظة'); return; }
+        if (!String(document.getElementById('chkGovAddress').value || '').trim()) { showToast('يرجى إدخال المنطقة والعنوان'); return; }
+      } else if (isGov) {
         if (!Number.isInteger(parsedNbId) || parsedNbId <= 0 || !babelShippingState.hasService || !babelShippingState.calculated || !Number.isFinite(parsedBabelPrice)) {
           showToast('يرجى اختيار حي مشمول بالخدمة لحساب أجرة الشحن عبر بابل إكسبريس أولاً');
           return;
@@ -3804,7 +3920,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         showToast('يرجى إرفاق صورة وصل التحويل بصيغة JPEG أو PNG أو WEBP أولاً');
         return;
       }
-      if (isGov && !babelShippingState.quoteId) {
+      if (isGov && !manualGov && !babelShippingState.quoteId) {
         showToast('يرجى إعادة اختيار الحي لحساب أجرة الشحن');
         return;
       }
@@ -3853,7 +3969,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         coupon_code: appliedCoupon && appliedCoupon.code ? String(appliedCoupon.code).trim() : '',
         is_governorates: Boolean(isGov),
         delivery_type: isGov ? (babelShippingState.deliveryType === 'branch' ? 'branch' : 'address') : 'address',
-        babel_neighbourhood_id: isGov ? Math.trunc(parsedNbId) : null,
+        babel_neighbourhood_id: isGov && !manualGov ? Math.trunc(parsedNbId) : null,
         shipping_quote_id: isGov ? String(babelShippingState.quoteId || '') : '',
         wadily_quote_id: !isGov && isWadilyEnabled() ? wadilyState.quoteId : '',
         wadily_service_id: !isGov && isWadilyEnabled() ? wadilyState.selectedId : '',
@@ -3866,12 +3982,13 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         }))
       };
 
+      if (tmp.on) orderPayload.client_ref = tmpOrderRef(orderPayload);
       const cartSnapshot = cart.map(x => ({ name: x.name, qty: x.qty, price: x.price, color: x.color || '', weight_label: x.weight_label || '' }));
       let orderId = '';
       let finalTotal = 0;
       let serverOrder = null;
       try {
-        const res = await fetch(`${url}/rest/v1/rpc/submit_drip_order`, {
+        const res = await sbFetch(`${url}/rest/v1/rpc/submit_drip_order`, {
           method: 'POST',
           headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ p_order: orderPayload })
@@ -3884,7 +4001,8 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           orderId = String(data.id);
           finalTotal = Number(data.total) || 0;
           serverOrder = data;
-          fetch(`${url}/functions/v1/send-drip-push`, {
+          if (tmp.on) { tmp.sig = ''; tmp.ref = ''; saveLocal(TMP_ORDERS_KEY, [orderId, ...loadLocal(TMP_ORDERS_KEY, [])].slice(0, 20)); }
+          sbFetch(`${url}/functions/v1/send-drip-push`, {
             method: 'POST',
             headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
             body: JSON.stringify({ type: 'new_order', orderId: orderId })
@@ -3935,7 +4053,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       document.getElementById('checkoutStepForm').classList.add('hidden');
       document.getElementById('orderSuccessView').classList.remove('hidden');
       document.getElementById('confOrderId').textContent = orderId;
-      document.getElementById('confOrderTotal').textContent = fmtSYP(finalTotal) ? fmtSYP(finalTotal) : (fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal));
+      document.getElementById('confOrderTotal').textContent = (fmtSYP(finalTotal) ? fmtSYP(finalTotal) : (fmtSYP(finalTotal) ? `${fmtUSD(finalTotal)} (${fmtSYP(finalTotal)})` : fmtUSD(finalTotal))) + (serverOrder.shipping_pending ? ' + أجرة الشحن' : '');
       document.getElementById('confOrderPay').textContent = payMethod === 'shamcash' ? 'شام كاش (تم إرفاق الوصل)' : 'الدفع عند الاستلام';
       lastInvoiceData = {
         id: orderId,
@@ -3953,15 +4071,16 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
         shipping: Number(serverOrder && serverOrder.shipping) || 0,
         cod_fee: Number(serverOrder && serverOrder.cod_fee) || 0,
         total: finalTotal,
+        shipping_pending: serverOrder.shipping_pending === true,
         shipping_label: usedWadily ? (usedWadily.label || 'وديلي') : (orderPayload.is_governorates ? 'بابل إكسبريس' : '')
       };
       linkOrderToCustomer(orderId, orderPayload.phone).then(() => {
         const nb = document.getElementById('confNotifBtn');
-        if (nb) nb.classList.toggle('hidden', typeof Notification === 'undefined' || Notification.permission !== 'default');
+        if (nb) nb.classList.toggle('hidden', tmp.on || typeof Notification === 'undefined' || Notification.permission !== 'default');
       });
 
       const cleanWa = (storeData.settings.whatsapp || '963949084316').replace(/\D/g, '');
-      const waMsg = encodeURIComponent(`مرحباً متجر Drip، قمت بتأكيد طلب جديد:\nرقم الطلب: ${orderId}\nالاسم: ${orderPayload.customer_name}\nالمحافظة: ${orderPayload.city}\nالإجمالي: ${fmtUSD(finalTotal)}\nالدفع: ${payMethod === 'shamcash' ? 'شام كاش' : 'عند الاستلام'}`);
+      const waMsg = encodeURIComponent(`مرحباً متجر Drip، قمت بتأكيد طلب جديد:\nرقم الطلب: ${orderId}\nالاسم: ${orderPayload.customer_name}\nالمحافظة: ${orderPayload.city}\nالإجمالي: ${fmtUSD(finalTotal)}${serverOrder.shipping_pending ? ' (بدون أجرة الشحن)' : ''}\nالدفع: ${payMethod === 'shamcash' ? 'شام كاش' : 'عند الاستلام'}`);
       document.getElementById('confWhatsappLink').href = `https://wa.me/${cleanWa}?text=${waMsg}`;
       lucide.createIcons();
     }
@@ -4225,7 +4344,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const { url, key, enabled } = getSupaCreds();
       if (enabled) {
         try {
-          const res = await fetch(`${url}/rest/v1/rpc/track_drip_order`, {
+          const res = await sbFetch(`${url}/rest/v1/rpc/track_drip_order`, {
             method: 'POST',
             headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
             body: JSON.stringify({ p_query: q })
@@ -4339,7 +4458,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       wadilyState.error = '';
       renderWadilyBox();
       try {
-        const res = await fetch(`${url}/functions/v1/wadily-proxy`, {
+        const res = await sbFetch(`${url}/functions/v1/wadily-proxy`, {
           method: 'POST',
           headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ action: 'quote', lat, lng })
@@ -4519,7 +4638,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
           <div class="iv-totals">
             ${line('المجموع الفرعي', fmtUSD(d.subtotal))}
             ${Number(d.discount) > 0 ? line('الخصم', '-' + fmtUSD(d.discount), 'iv-green') : ''}
-            ${line('الشحن والتوصيل' + ((d.shipping_label || d.wadily_service_name) ? ` <small style="color:#A8A29E">(${escapeHTML(d.shipping_label || ('وديلي — ' + d.wadily_service_name))})</small>` : ''), Number(d.shipping) > 0 ? fmtUSD(d.shipping) : 'مجاني')}
+            ${line('الشحن والتوصيل' + ((d.shipping_label || d.wadily_service_name) ? ` <small style="color:#A8A29E">(${escapeHTML(d.shipping_label || ('وديلي — ' + d.wadily_service_name))})</small>` : ''), Number(d.shipping) > 0 ? fmtUSD(d.shipping) : (d.shipping_pending ? 'تُؤكَّد معك' : 'مجاني'))}
             ${Number(d.cod_fee) > 0 ? line('رسوم الدفع عند الاستلام', fmtUSD(d.cod_fee)) : ''}
             <div class="iv-grand">
               <span>الإجمالي</span>
@@ -4677,7 +4796,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     async function customerRpc(fn, args) {
       const { url, key, enabled } = getSupaCreds();
       if (!enabled) throw new Error('الخادم غير متصل');
-      const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      const res = await sbFetch(`${url}/rest/v1/rpc/${fn}`, {
         method: 'POST',
         headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
         body: JSON.stringify(args)
@@ -4689,6 +4808,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
 
     // يُستدعى بعد نجاح الطلب مباشرة: ينشئ الحساب أو يضيف الطلب إليه
     async function linkOrderToCustomer(orderId, phone) {
+      if (tmp.on) return false;
       const cur = getCustomer();
       try {
         const r = await customerRpc('customer_link_order', { p_token: cur ? cur.token : null, p_order_id: orderId, p_phone: phone });
@@ -4903,6 +5023,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       const body = document.getElementById('moBody');
       const sub = document.getElementById('moSub');
       const c = getCustomer();
+      if (tmp.on) return renderTmpOrders();
       if (moView === 'account') return renderAccountView(c, load);
       if (!c) {
         sub.textContent = 'تتبّع طلباتك ووصول الشحنة';
@@ -4965,7 +5086,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
       if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
       try {
         const { url, key } = getSupaCreds();
-        const res = await fetch(`${url}/functions/v1/babel-proxy`, {
+        const res = await sbFetch(`${url}/functions/v1/babel-proxy`, {
           method: 'POST',
           headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ action: '/customerTrack', token: c.token, orderId })
@@ -5260,7 +5381,7 @@ html.map-full-lock, html.map-full-lock body{overflow:hidden!important;overscroll
     function notifyOrderChange(changeId) {
       try {
         const { url, key } = getSupaCreds();
-        fetch(`${url}/functions/v1/send-drip-push`, {
+        sbFetch(`${url}/functions/v1/send-drip-push`, {
           method: 'POST', headers: supaHeaders(key, { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ type: 'order_change', changeId: Number(changeId) })
         }).catch(() => {});
