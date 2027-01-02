@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>كلمة مرور جديدة — إدارة Drip</title>
+  <link rel="icon" href="/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --brand: #9A3815; --brand-dark: #78290D; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #FAF7F4; color: #1C1917; font-family: Cairo, system-ui, sans-serif; }
+    main { width: 100%; max-width: 420px; background: #fff; border: 1px solid #E9E1DB; border-radius: 24px; padding: 28px 24px; }
+    img { display: block; width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px; }
+    h1 { margin: 0 0 6px; font-size: 20px; font-weight: 900; text-align: center; }
+    p { margin: 0 0 18px; font-size: 14px; line-height: 1.8; color: #57534E; text-align: center; }
+    label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #57534E; }
+    input[type=password], input[type=text] { width: 100%; margin: 0 0 14px; padding: 13px 16px; border: 1px solid #D6D3D1; border-radius: 16px; background: #FAFAF9; font: 700 16px Cairo, system-ui, sans-serif; text-align: left; direction: ltr; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #E7B9A6; outline-offset: 1px; }
+    .show { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; cursor: pointer; }
+    .show input { width: 20px; height: 20px; accent-color: var(--brand); }
+    button, .go { display: block; width: 100%; padding: 14px; border: 0; border-radius: 16px; background: var(--brand); color: #fff; font: 800 15px Cairo, system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+    button:hover, .go:hover { background: var(--brand-dark); }
+    button:disabled { opacity: .6; cursor: default; }
+    #msg { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #FECACA; border-radius: 12px; background: #FEF2F2; color: #B91C1C; font-size: 13px; font-weight: 700; }
+    #msg:empty { display: none; }
+    bdi { font-weight: 800; color: #1C1917; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icon-192.png" alt="Drip">
+    <div id="ask">
+      <h1>كلمة مرور جديدة</h1>
+      <p>اختار كلمة مرور للوحة الإدارة، 10 أحرف أو أكثر. الرابط بيشتغل مرة وحدة.</p>
+      <form id="f">
+        <label for="a">كلمة المرور الجديدة</label>
+        <input id="a" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+        <label for="b">اكتبها مرة ثانية</label>
+        <input id="b" type="password" autocomplete="new-password" maxlength="72" required>
+        <label class="show"><input id="s" type="checkbox"> إظهار كلمة المرور</label>
+        <p id="msg" role="alert"></p>
+        <button id="go" type="submit">احفظ كلمة المرور</button>
+      </form>
+    </div>
+    <div id="done" hidden>
+      <h1>انحفظت كلمة المرور</h1>
+      <p>ادخل باسم المستخدم <bdi id="u" dir="ltr"></bdi> وكلمة المرور الجديدة.</p>
+      <a class="go" href="/admin.html">افتح لوحة الإدارة</a>
+    </div>
+  </main>
+  <script src="/assets/bcrypt.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id), key = location.hash.slice(1);
+    const say = (t) => { $('msg').textContent = t; };
+    if (!/^[0-9a-f]{64}$/.test(key)) { say('الرابط ناقص. افتحه كامل مثل ما وصلك.'); $('go').disabled = true; }
+    $('s').onchange = () => { $('a').type = $('b').type = $('s').checked ? 'text' : 'password'; };
+    $('f').onsubmit = async (e) => {
+      e.preventDefault();
+      const p = $('a').value;
+      if (p.length < 10) return say('كلمة المرور لازم تكون 10 أحرف أو أكثر.');
+      if (p !== $('b').value) return say('الكلمتين مو متطابقتين.');
+      say(''); $('go').disabled = true; $('go').textContent = 'عم تنحفظ…';
+      await new Promise((ok) => setTimeout(ok, 50));
+      try {
+        // كلمة المرور ما بتطلع من الجهاز: بتنبعت بصمتها بس
+        const hash = bcrypt.hashSync(p, '$2a$10$' + bcrypt.genSaltSync(10).slice(7));
+        const r = await fetch('/api/t/rest/v1/rpc/admin_reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_reset: key, p_hash: hash }) });
+        const d = await r.json();
+        if (d.ok) { history.replaceState(null, '', location.pathname); $('u').textContent = d.username; $('ask').hidden = true; $('done').hidden = false; return; }
+        say(d.error || 'ما انحفظت، جرّب مرة ثانية.');
+      } catch (err) { say('ما في اتصال بالخادم، جرّب مرة ثانية.'); }
+      $('go').disabled = false; $('go').textContent = 'احفظ كلمة المرور';
+    };
+  </script>
+</body>
+</html>

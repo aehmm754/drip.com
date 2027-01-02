@@ -43,6 +43,19 @@
       ]
     },
     {
+      "source": "/reset.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {
@@ -214,6 +227,28 @@
     {
       "source": "/orders.html",
       "destination": "/admin.html",
+      "permanent": false
+    },
+    {
+      "source": "/reset.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "dripsyr.com"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/reset.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dripsyr.com"
+        }
+      ],
+      "destination": "/",
       "permanent": false
     }
   ],

@@ -909,7 +909,7 @@
       return fetch(TMP_API + u.slice(u.indexOf('.supabase.co') + 12), { method: 'POST', headers, body: opts.body, cache: 'no-store' });
     }
     // نفس اسم المستخدم وكلمة المرور، بس كلمة المرور نفسها ما بتنبعت: المتصفح بيحسب بصمتها وبيبعت البصمة
-    async function tmpLoginBody(b) {
+    async function tmpBcrypt() {
       if (!window.bcrypt) await new Promise((ok, no) => {
         const el = document.createElement('script');
         el.src = '/assets/bcrypt.js';
@@ -917,10 +917,18 @@
         el.onerror = () => no(new Error('تعذّر تحميل ملف الدخول'));
         document.head.appendChild(el);
       });
-      const r = await fetch(TMP_API + '/rest/v1/rpc/admin_salt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: b.p_username }) });
+      return window.bcrypt;
+    }
+    async function tmpProof(user, pass) {
+      const bc = await tmpBcrypt();
+      const r = await fetch(TMP_API + '/rest/v1/rpc/admin_salt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: user }) });
       const d = await r.json();
       if (!d.salt) throw new Error(d.error || 'salt');
-      return { p_username: b.p_username, p_proof: window.bcrypt.hashSync(b.p_password, d.salt) };
+      return bc.hashSync(pass, d.salt);
+    }
+    async function tmpNewHash(pass) {
+      const bc = await tmpBcrypt();
+      return bc.hashSync(pass, '$2a$10$' + bc.genSaltSync(10).slice(7));
     }
 
     // للعرض فقط: الصور بتنعرض من نسخ الموقع بدل Supabase، والرابط المحفوظ بيضل مثل ما هو
@@ -1136,8 +1144,8 @@
       const { url, key, enabled } = getSupaCreds();
       if (!enabled) return null;
       if (await tmpMode()) {
-        if (fnName === 'admin_login') body = await tmpLoginBody(body);
-        if (fnName === 'admin_change_credentials') body = { p_token: body.p_token };
+        if (fnName === 'admin_login') body = { p_username: body.p_username, p_proof: await tmpProof(body.p_username, body.p_password) };
+        if (fnName === 'admin_change_credentials') body = { p_token: body.p_token, p_new_username: body.p_new_username, p_proof: await tmpProof(adminUsername, body.p_current_password), p_hash: await tmpNewHash(body.p_new_password) };
       }
       const res = await sbFetch(`${url}/rest/v1/rpc/${fnName}`, {
         method: 'POST',
